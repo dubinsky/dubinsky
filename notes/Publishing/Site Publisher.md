@@ -114,7 +114,7 @@ Code lives in `site-publisher`.
 Dialect conversion sits next to `XxxMarkup`; shared IR sits in `markup/` (`Citation`, `Bibliography`, `Footnote`,
 `Glossary`, `Section`, `Transclusion`, …).
 Page chrome and generated indexes sit in `page/` (`PageHeader`, `PagedList`, `CollectionIndex`, `EntityLists.generate`).
-The header and footer markup is `SiteChrome` and `Site` forwards.
+The header markup is `SiteChrome` and `Site` forwards.
 The page graph and link/asset lookup sit in `site/` (`Pages.resolve`, `Pages.resolveAsset`, `BackLink` / `BackLinks`,
 `TransclusionEdge`).
 There is no `feature/` package.
@@ -408,11 +408,12 @@ How to write `abbr` / `expan`: README **TEI choice**.
 
 ### Footer
 
-The footer does not repeat the site title.
-Column 3 is `div.footer-description`, not a `p`, so its first line meets the contact list and the social list.
-`license` is one record (`name`, `link`, `holder`, `holder-link`).
-It emits the head `<link rel="license">` and, when set, `div.footer-license` (holder, then license name).
-The feed is an icon-only `a.footer-feed` on the line after that.
+There is no site footer.
+`author` is the Atom author name and the page author when the page sets none.
+`email` is the Atom author email.
+`attribution` is the copied citation and the stamped TEI `authority`.
+`license` is the head `<link rel="license">`, the copied citation, and the stamped TEI `availability`.
+A site that wants those lines visible puts them on its entrance page.
 
 ### Messages
 
@@ -713,8 +714,7 @@ Fetches are sequential.
 A broken link is logged and listed.
 Generation still finishes, same as `Unresolved` and `UnknownCitation`.
 
-Outside the walk: iframes, facsimile JPEGs, and footer chrome (social, license, holder link, feed, sitemap, footer
-`mailto:`).
+Outside the walk: iframes, facsimile JPEGs, and generated head links (license, feed, sitemap).
 How to enable: README **External links**.
 
 ### Collection aliases (static hosting)
@@ -972,7 +972,7 @@ Store indexes stay lists.
 
 Collector used a second stylesheet (`wide.css`, `$content-width: 1800px`) for `Collection` pages.
 We put `class="wide"` on `<html>` when `Content.wide` (`StoreContent.isCollection`) and override `--content-width` on
-`.page-content > .wrapper` only (header/footer stay 800px).
+`.page-content > .wrapper` only (the header stays 800px).
 Settings JS adds classes with `classList`, so it does not drop `wide`.
 
 Site config `home` (absolute path, resolved with `Pages.find` after the tree including chunks exists) occupies
@@ -1184,8 +1184,7 @@ Collection **Страницы** numbers stay on the transcription `#p{n}`.
 `{base}-{xx}` translations share the original's viewer.
 Viewer photos link back `target="text"`.
 Not collector facets, not `/collection/facsimile/P` as the *emitted* URL, not a 1060×1586 `resize: both` box.
-`html.facsimile` fills the window; `.facsimile-scroller` is the inner scrollport (`100dvh` under the header; footer
-hidden).
+`html.facsimile` fills the window; `.facsimile-scroller` is the inner scrollport (`100dvh` under the header).
 Inbound old `/alias/facsimile/P` still resolves (see Collection aliases).
 
 ### Stamped TEI
