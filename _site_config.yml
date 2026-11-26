@@ -17,8 +17,3 @@ graph:
   enabled: true
   exclude-path-prefixes:
     - days
-
-social:
-  github:  dubinsky
-  twitter: leoniddubinsky
-  linkedin: leoniddubinsky
