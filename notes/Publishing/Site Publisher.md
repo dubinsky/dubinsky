@@ -1175,7 +1175,8 @@ When it is set, each `DocumentContent` with a non-missing `pb` gets a synthetic 
 (registered next to `PdfPage`; parent overridden like chunks so `/P/` is not a directory listing).
 Published path follows collection `alias` (`/rgada/003/facsimile.html`).
 JPEG `src` is `{facsimiles-url}{TEI source directory}/{n}.jpg` (the collection folder in the GCS tree, not
-`publishedPath`); `pb@facs` wins.
+`publishedPath`), and the viewer `img` also has `loading="lazy"`; `.facsimile-scroller figure` is `width: 100%` of the
+column, and the img reserves `aspect-ratio: 2 / 3` against that figure; `pb@facs` wins.
 Missing `pb`s are omitted from the scroller.
 
 `TeiMarkup` emits `a.pb` with `id="p{n}"` and the FA solid `images` icon (Regular is Pro and would be blank); it does
