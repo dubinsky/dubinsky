@@ -412,6 +412,7 @@ There is no site footer.
 `author` is the Atom author name and the page author when the page sets none.
 `email` is the Atom author email.
 `attribution` is the copied citation and the stamped TEI `authority`.
+`attribution.url` is a site address in the same form as `url`.
 `license` is the head `<link rel="license">`, the copied citation, and the stamped TEI `availability`.
 A site that wants those lines visible puts them on its entrance page.
 
