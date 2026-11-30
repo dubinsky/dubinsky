@@ -150,7 +150,7 @@ Frigate `compose.yml` already has the render node commented out.
 `config.yaml` has no `ffmpeg.hwaccel_args`.
 Do not pass the HDMI audio device (`00:1f.3` on this host).
 
-**Blast radius:** Phase 0 needs a **PVE host reboot** (HA, docker, Cloudflare, UniFi OS all drop).
+**Blast radius:** Phase 0 needs a **PVE host reboot** (HA, docker, UniFi OS all drop).
 After passthrough the host has no iGPU; PVE web UI is fine; a monitor on the PVE box will stay blank.
 Intel iGPU reset risk: a **guest** reboot can wedge `00:02.0` until the **host** reboots (`rombar=0`, no `x-vga`).
 
