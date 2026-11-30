@@ -27,8 +27,10 @@ Exact versions and the config copies are in the private repository `dubinsky/hom
 
 ## Access
 
-On the LAN the UI is plain HTTP: http://192.168.1.239:5000.
+Since 2026-11-30 the LAN URL is plain HTTP: http://192.168.1.239.
+Port 5000 is still published for old bookmarks and the Genealogy bot's SSH tunnel.
 Travel is https://gramps.tailc87f26.ts.net, via `tailscale serve`, tailnet only.
+`tailscale serve` still proxies to 127.0.0.1:5000.
 The node uses `--accept-dns=false`.
 Leave Tailscale Funnel off.
 Funnel would publish that URL on the public internet.

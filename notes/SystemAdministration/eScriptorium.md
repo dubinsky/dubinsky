@@ -6,7 +6,7 @@ tags:
 The engine is Kraken.
 Both run on their own [[ProxMox]] container.
 SSH is root with the [[YubiKey]] key.
-Access is http://192.168.1.238:8080 on the LAN and https://escriptorium.tailc87f26.ts.net on the tailnet.
+Access is http://192.168.1.238 on the LAN and https://escriptorium.tailc87f26.ts.net on the tailnet.
 
 ## Why an LXC
 
@@ -65,7 +65,10 @@ The Compose file in the clone is unchanged.
 Local settings are `variables.env` (mode 600, gitignored) and `docker-compose.override.yml`.
 The override pins `registry.gitlab.com/scripta/escriptorium:v26.07`, sets Kraken training and inference to CPU, and
 turns Flower off so port 5555 is not published.
-The only published port is `8080`.
+nginx publishes 80 and 8080.
+Port 80 was added 2026-11-30 via `docker-compose.override.yml`.
+`http://192.168.1.238` was added to `CSRF_TRUSTED_ORIGINS`.
+`tailscale serve` still proxies to 127.0.0.1:8080.
 Checked 2026-11-18: `/health` returned ok.
 
 Named volumes for static files, media, and Postgres are bind mounts under `/srv/htr/data`.
@@ -85,7 +88,7 @@ Tailscale is installed and logged in.
 `/dev/net/tun` is passed in.
 Login was `tailscale up` with SSH off, no subnet routes, and without accepting Tailscale DNS, so LAN DNS stays the
 gateway.
-`tailscale serve` fronts the UI for the tailnet only, proxying to local port 8080.
+`tailscale serve` fronts the UI for the tailnet only, proxying to 127.0.0.1:8080.
 Leave Tailscale Funnel off.
 Funnel would publish that URL on the public internet.
 The LAN URL still answers.
