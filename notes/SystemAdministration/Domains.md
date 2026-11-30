@@ -284,3 +284,8 @@ That route is not the assistant path.
 Grok Bot comes in as a forwarding-only user on the same container, and that user can open SSH only on a short
 allow-list.
 Assistant access is [[Grok Bot Access]].
+
+Publishing a web UI is a separate choice.
+`tailscale serve` stays on the tailnet, and Funnel is off.
+No Cloudflare Tunnel is running.
+See [[Tailscale]].

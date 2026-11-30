@@ -106,3 +106,14 @@ State stays in the buckets from the desktop `pulumi up`.
 The bot does not run `pulumi up`.
 Remove an old plugin only after state no longer names it.
 A stack that still records the old version makes the next preview download that plugin again.
+
+## Tunnels
+
+No Cloudflare Tunnel is running.
+The old tunnel container (LXC 104) was destroyed.
+See [[ProxMox]].
+A tunnel for a homelab web app, a name on `podval.org`, and Cloudflare Access in front of it, would be DNS and Access
+on this bot's Cloudflare account.
+I would run `pulumi up` on this desktop.
+The bot does not.
+How that compares with Tailscale Funnel is in [[Tailscale]].

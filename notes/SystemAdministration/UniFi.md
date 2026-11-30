@@ -80,7 +80,7 @@ UPnP is off.
 An old note proposed forwarding 22, 80, and 443 to a LAN host.
 That was never applied.
 Remote admin is Tailscale, not port forwarding.
-See [[Domains]].
+See [[Domains]] and [[Tailscale]].
 
 ### Addresses
 
