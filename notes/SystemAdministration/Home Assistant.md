@@ -454,6 +454,11 @@ Do not write that user's password in these notes.
 
 ## TODO
 
+**Frigate integration before Core 2027.5.** It uses `CONN_CLASS_LOCAL_PUSH`, which Home Assistant Core removes in
+2027.5.
+Update the integration before that.
+See [[Frigate]].
+
 **Move the refrigerator to the IoT Wi‑Fi, then make people Wi‑Fi 5 GHz only.** See [[UniFi]] § Later.
 The ratgdo is already on the IoT network.
 

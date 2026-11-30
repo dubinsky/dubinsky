@@ -3,6 +3,7 @@ tags:
   - sysadmin
 ---
 Standalone Proxmox node.
+Public house notes are here. Exact versions and config copies are in the private repository `dubinsky/homelab`.
 
 PVE storage: `local` (dir `/var/lib/vz`, ISO/backup) and `local-lvm` (thin pool `pve/data` on the boot NVMe).
 Host iGPU stays on the hypervisor (not passed to the Frigate VM) until [[Frigate]] § iGPU passthrough is started.
@@ -18,17 +19,20 @@ Not 32G.
 An LXC for [[UniFi]] OS: privileged, 2 cores, 4G RAM, 20G disk.
 An LXC for Tailscale: unprivileged, 1G RAM, 1 core, 4G disk.
 An LXC for [[eScriptorium]]: unprivileged, 8 cores, 32G RAM, 512M swap, 32G disk.
+An LXC for [[Gramps]] (108, `gramps`, `192.168.1.239`): unprivileged, 2 cores, 4G RAM, 20G disk.
 All guests: `onboot: 1`, on the LAN bridge.
 
 The Tailscale and eScriptorium containers are unprivileged, with nesting.
 The UniFi OS container is privileged (nesting only).
 Checked 2026-11-18.
 The Tailscale and eScriptorium containers also have `keyctl=1` and `/dev/net/tun`, so Tailscale can open its tunnel.
+[[Gramps]] is unprivileged, with nesting, `keyctl=1`, and `/dev/net/tun`.
 
 The dynamic-DNS container ran for a while and was never used.
 It was destroyed 2026-11-18, in favour of Tailscale.
 The Cloudflare Tunnel container and the cloud-infrastructure container were destroyed.
 Do not recreate them.
+ID 108 is reused for [[Gramps]].
 See [[Domains]] and [[Cloud Infrastructure]].
 
 Remote access is the Tailscale container.
@@ -39,7 +43,8 @@ Assistant access is [[Grok Bot Access]].
 
 Snapshots taken 2026-11-11 are no longer on the host (checked 2026-11-18).
 eScriptorium cannot `pct snapshot` because of the bind mounts (facsimiles read-only, work dir read-write).
-Use a file backup on the host for that guest.
+[[Gramps]] cannot `pct snapshot` because its backup directory is a host bind mount.
+Use a file backup on the host for those guests.
 
 On **2026-09-01 12:45 EDT** the host itself came back from an **unclean** stop (no `reboot` in the journal, EFI dirty
 bit, journal “uncleanly shut down”, guest ext4 recovery).
@@ -71,6 +76,19 @@ Inside the VM, Docker is likewise ordered after the `/frigate` mount (ordering o
 still starts if NFS is down at boot).
 The exact files are in the inventory.
 
+## Root mail
+
+Postfix on the host relays via Gmail.
+`relayhost` is `[smtp.gmail.com]:587`.
+SASL and TLS are required.
+The login is `dub@podval.org`.
+The app password is only in `/etc/postfix/sasl_passwd` (mode 600).
+The password is not in these notes.
+`/etc/aliases` has `root: dub@podval.org`.
+The PVE notification target `mail-to-root` works.
+Set up 2026-11-29.
+The host has no IPv6, so Postfix logs IPv6-unreachable and then uses IPv4.
+
 ## Community Scripts
 
 There is a lot of extremely helpful scripts for installing various things on ProxMox:
@@ -97,6 +115,8 @@ $ bash -c "$(wget -qLO - https://github.com/community-scripts/ProxmoxVE/raw/main
 I use this VM to run [[Frigate]].
 
 [[eScriptorium]] and Kraken run in their own LXC.
+Do not move that stack onto this VM.
+[[Gramps]] runs in its own LXC.
 Do not move that stack onto this VM.
 
 Passing the host iGPU into that VM for Frigate VAAPI is planned (not done): see [[Frigate]] § iGPU passthrough.
@@ -184,6 +204,9 @@ The array is **stopped**.
 `/etc/mdadm/mdadm.conf` ignores it (`AUTO -all`).
 Do not start it.
 Superblocks not wiped.
+Unused `md127` member `/dev/sdb` has 295 pending sectors.
+The disk is failing.
+Replace it.
 
 An old backup disk is not mounted.
 No vzdump/PBS jobs.

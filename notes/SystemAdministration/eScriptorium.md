@@ -6,6 +6,7 @@ tags:
 The engine is Kraken.
 Both run on their own [[ProxMox]] container.
 SSH is root with the [[YubiKey]] key.
+Access is http://192.168.1.238:8080 on the LAN and https://escriptorium.tailc87f26.ts.net on the tailnet.
 
 ## Why an LXC
 

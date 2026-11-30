@@ -13,6 +13,8 @@ Neither assistant makes a change without my approval.
 
 Grok Bot is off the LAN.
 Its SSH aliases `pve`, `frigate`, and `ha` use `ProxyJump` through `grokbot@homelab-tailscale`.
+LXC 108 [[Gramps]] is `ssh gramps`: `root@192.168.1.239`, with `ProxyJump pve`.
+That hop is from `pve`, not through the jump host.
 
 `homelab-tailscale` is the Proxmox Tailscale container.
 See [[ProxMox]].
@@ -27,6 +29,9 @@ There is no sudoers entry.
 `sshd` itself allows TCP forwarding.
 The key options are what limit it: `restrict`, `port-forwarding`, and `permitopen` to port 22 only.
 The hosts are Proxmox (`pve`), the Frigate VM (`frigate`), Home Assistant (`ha`), and UniFi OS.
+The `permitopen` allow-list stays those four: `192.168.1.40`, `192.168.1.187`, `192.168.1.209`, and
+`192.168.1.184`.
+`gramps` is not on that list.
 An `unifi` alias was not part of the intended client config.
 
 `restrict` turns off a pty, agent forwarding, and the other extras.
