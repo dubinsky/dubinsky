@@ -17,7 +17,7 @@ One VM for [[Home Assistant]] OS (`ssh ha`): 4G RAM, 2 cores, 32G disk.
 One VM for [[Frigate]] (Proxmox name `frigate`, guest hostname `frigate`, `ssh frigate`): 4G RAM, 4 cores, 100G disk.
 Not 32G.
 An LXC for [[UniFi]] OS: privileged, 2 cores, 4G RAM, 20G disk.
-An LXC for Tailscale: unprivileged, 1G RAM, 1 core, 4G disk.
+An LXC for Tailscale (106, `homelab-tailscale`): unprivileged, 1G RAM, 1 core, 4G disk.
 An LXC for [[eScriptorium]]: unprivileged, 8 cores, 32G RAM, 512M swap, 32G disk.
 An LXC for [[Gramps]] (108, `gramps`, `192.168.1.239`): unprivileged, 2 cores, 4G RAM, 20G disk.
 All guests: `onboot: 1`, on the LAN bridge.
@@ -28,9 +28,9 @@ Checked 2026-11-18.
 The Tailscale and eScriptorium containers also have `keyctl=1` and `/dev/net/tun`, so Tailscale can open its tunnel.
 [[Gramps]] is unprivileged, with nesting, `keyctl=1`, and `/dev/net/tun`.
 
-The dynamic-DNS container ran for a while and was never used.
+The dynamic-DNS container (LXC 103) ran for a while and was never used.
 It was destroyed 2026-11-18, in favour of Tailscale.
-The Cloudflare Tunnel container and the cloud-infrastructure container were destroyed.
+The Cloudflare Tunnel container (LXC 104) and the cloud-infrastructure container were destroyed.
 Do not recreate them.
 ID 108 is reused for [[Gramps]].
 See [[Domains]] and [[Cloud Infrastructure]].
@@ -40,6 +40,7 @@ It does not run Grok, is not an exit node, and does not use Tailscale SSH.
 It still advertises a subnet route, and that route is what my own machines use off the LAN.
 An assistant does not get the LAN through that route.
 Assistant access is [[Grok Bot Access]].
+See [[Tailscale]].
 
 Snapshots taken 2026-11-11 are no longer on the host (checked 2026-11-18).
 eScriptorium cannot `pct snapshot` because of the bind mounts (facsimiles read-only, work dir read-write).

@@ -33,8 +33,8 @@ Travel is https://gramps.tailc87f26.ts.net, via `tailscale serve`, tailnet only.
 `tailscale serve` still proxies to 127.0.0.1:5000.
 The node uses `--accept-dns=false`.
 Leave Tailscale Funnel off.
-Funnel would publish that URL on the public internet.
 The tree has data on living people, so this is not public.
+See [[#Internet access (not enabled)]].
 
 The Grok bot's admin path is `ssh gramps`: `root@192.168.1.239`, with `ProxyJump pve`.
 See [[Grok Bot Access]].
@@ -62,3 +62,52 @@ No vzdump.
 
 Imported 2026-11-29 from a MyHeritage GEDCOM: 191 people and 67 families.
 2 alternate names, about 30 census/draft citation lines, and the 28 media files did not come through.
+
+## Internet access (not enabled)
+
+The UI is not on the public Internet.
+On the LAN it is http://192.168.1.239.
+On the tailnet it is https://gramps.tailc87f26.ts.net, via `tailscale serve` to `127.0.0.1:5000`.
+Funnel is off.
+That is deliberate.
+The tree holds data on living people.
+The house rule is in [[Tailscale]].
+
+### Tailscale Funnel
+
+`tailscale funnel` on this node would publish https://gramps.tailc87f26.ts.net to the whole Internet.
+The certificate would be valid.
+The router would not change.
+
+That is the wrong gate for this tree.
+Funnel has no auth layer in front, so the only gate would be the Gramps login.
+It is against the house rule.
+The name would put the tailnet's `ts.net` name on the public Internet.
+Traffic goes through Tailscale's relay, and that path has bandwidth limits.
+Funnel only serves ports 443, 8443, and 10000.
+There is no WAF and no rate limiting.
+
+### Cloudflare Tunnel
+
+`cloudflared` in this container would dial out.
+No port has to be opened on the router.
+The name would be one on `podval.org`, such as `gramps.podval.org`.
+The Cloud Infrastructure bot would own the Cloudflare side.
+See [[Cloud Infrastructure]].
+
+Cloudflare Access can sit in front: an email one-time code, or a Google login, and an allow-list of people.
+A stranger would not reach the Gramps login.
+The same front can do WAF and rate limiting, and the name is ours.
+
+Cloudflare terminates TLS and sees the traffic.
+`cloudflared` is another daemon, and the service then depends on Cloudflare.
+The config is split between the Cloudflare dashboard and Pulumi.
+
+### Verdict
+
+For anything that holds data on living people, Tunnel plus Access is the cleaner and safer of the two.
+Funnel is for throwaway or already-public content.
+See [[Tailscale]].
+
+If this is opened, turn off self-registration and use strong passwords.
+Passwords are not in these notes.

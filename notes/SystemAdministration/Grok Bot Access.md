@@ -16,8 +16,8 @@ Its SSH aliases `pve`, `frigate`, and `ha` use `ProxyJump` through `grokbot@home
 LXC 108 [[Gramps]] is `ssh gramps`: `root@192.168.1.239`, with `ProxyJump pve`.
 That hop is from `pve`, not through the jump host.
 
-`homelab-tailscale` is the Proxmox Tailscale container.
-See [[ProxMox]].
+`homelab-tailscale` is the Proxmox Tailscale container, LXC 106.
+See [[Tailscale]] and [[ProxMox]].
 
 The key file name is `~/.ssh/grokbot_homelab`.
 The jump host has one key in `/home/grokbot/.ssh/authorized_keys`.

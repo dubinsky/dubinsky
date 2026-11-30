@@ -91,6 +91,7 @@ gateway.
 `tailscale serve` fronts the UI for the tailnet only, proxying to 127.0.0.1:8080.
 Leave Tailscale Funnel off.
 Funnel would publish that URL on the public internet.
+The house rule is in [[Tailscale]].
 The LAN URL still answers.
 Do not move this stack onto the Docker VM.
 
