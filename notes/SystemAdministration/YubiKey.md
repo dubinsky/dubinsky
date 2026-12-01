@@ -337,8 +337,8 @@ I am not doing that.
 ## Websites, passkeys, and Bitwarden
 
 A site security key is FIDO U2F or FIDO2.
-Register both physical keys on each account that matters (Google, GitHub, the Bitwarden account, the registrar), and
-store that site's backup codes in [[Bitwarden]].
+Both physical keys are registered on Google, GitHub, the [[Bitwarden]] account, and Cloudflare, the registrar.
+Backup codes for those accounts are in [[Bitwarden]].
 A second-factor security key uses no slot.
 A passkey is a discoverable FIDO2 credential.
 It uses one slot, asks for the FIDO PIN, and does not sync.

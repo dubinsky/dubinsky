@@ -45,7 +45,9 @@ code, or YubiKey.
 YubiKey in that menu is the OTP string typed by a key.
 It is not a FIDO touch, and it does not use the FIDO PIN or the OpenPGP PIN.
 This account's CLI two-step method is YubiKey.
-A backup key is accepted at that prompt only after its OTP is registered in the web vault's two-step settings.
+Both hardware keys have their OTP registered, so either one can answer that prompt.
+Both are also registered as FIDO2 security keys for the website.
+The CLI cannot use the FIDO2 method.
 
 ```shell
 $ bw login
