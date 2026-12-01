@@ -58,6 +58,38 @@ Media files are not backed up yet.
 The bind mount means `pct snapshot` does not work.
 No vzdump.
 
+## Desktop Gramps
+
+Desktop Gramps can edit the same tree.
+Do not open the SQLite file in the container.
+The web app and Celery keep that file open, and a second writer can corrupt it.
+The file is a Docker volume, not a host mount.
+
+The way in is the third-party addon [GrampsWebApiDb](https://gramps-project.org/wiki/index.php/Addon:GrampsWebApiDb)
+(beta).
+It needs desktop Gramps 6.0, the same major line as the server.
+Install it from Edit → Addon Manager, then Tools → Utilities → Generate Gramps Web API key.
+The server URL is `https://gramps.tailc87f26.ts.net/api`, with the `dub` account.
+Name the family tree `dub@gramps.tailc87f26.ts.net`.
+The addon keeps a local SQLite copy and sends each edit to the server as you make it.
+The browser sees those edits, and the desktop picks up edits made in the browser.
+The key is a refresh token with the full rights of that account.
+Treat it as a password.
+The LAN address works too, but the key would travel in clear text.
+
+A one-way copy is the other option.
+Import a nightly Gramps XML export from [[#Backups]] into a local tree.
+Edits stay on that copy until you export them and import them back with the web containers stopped.
+
+Desktop Gramps is the place for work the web app does not expose.
+Preferences → Genealogical Symbols can replace the death mark.
+The web app only switches the whole set between the dagger (`†`) and `d.`.
+After the MyHeritage import, the desktop tools are the duplicate finder, merge, Verify the Data, and Check and Repair
+Database.
+Reports and books, bulk editing, the clipboard, custom filters, and name and date formats are there too.
+So is most of the addon set.
+For looking people up, the web app is enough.
+
 ## Import
 
 Imported 2026-11-29 from a MyHeritage GEDCOM: 191 people and 67 families.
