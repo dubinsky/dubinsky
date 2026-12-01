@@ -114,10 +114,10 @@ plaintext in the repo.
 |---|---|
 | Patterns | `~/.config/yadm/encrypt` |
 | Ciphertext | `~/.local/share/yadm/archive` (tracked) |
-| Recipient | [[YubiKey]] OpenPGP `049DC4EF6FB97468` (`yadm.gpg-recipient`) |
-| Public key | `~/.config/yadm/yubikey-openpgp.asc` |
+| Recipient | [[YubiKey]] OpenPGP `049DC4EF6FB97468` and `5643F2497D805A8B` (`yadm.gpg-recipient`) |
+| Public key | `~/.config/yadm/yubikey-openpgp.asc` and `~/.config/yadm/yubikey-5nfc-openpgp.asc` |
 
-Private material is **only** on the 5C.
+Private material is **only** on the 5C and the 5 NFC.
 The serial is not in these notes.
 Decrypt needs the card, the User PIN, and a touch (`uif` decrypt=on).
 The PIN is not written in these notes.

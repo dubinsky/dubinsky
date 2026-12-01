@@ -11,8 +11,11 @@ blogger_id: tag:blogger.com,1999:blog-8681083740214020499.post-32293729784740698
 blogger_orig_url: https://blog.dub.podval.org/2015/01/yubikey-neo-2-factor-authentication-u2f.html
 ---
 
-The daily driver is a YubiKey 5C (USB-C).
-A YubiKey 5 NFC (USB-A, with NFC) is on the desk and still at factory settings.
+The 5 NFC stays plugged into the desktop.
+The 5C hangs on a keyring.
+OpenPGP and a resident SSH key are on the 5 NFC.
+SSH offers the 5 NFC first.
+GitHub and the house accept that key and the 5C.
 Serials, firmware, and USB ids live in the private homelab inventory, not in this note.
 PINs live in [[Bitwarden]], not here.
 
@@ -56,18 +59,25 @@ During an SSH or browser prompt the FIDO module answers the challenge.
 With the OTP application still enabled, a touch that no application is waiting on types the OTP string into the focused
 window.
 
-The 5 NFC shipped with every application enabled over USB and over NFC.
-The FIDO2 PIN is not set.
-The OpenPGP user PIN, admin PIN, and the PIV PIN, PUK, and management key are still the factory defaults.
-OTP slot 1 is programmed.
-Slot 2 is empty.
+The 5 NFC shipped with every application enabled.
+It is now:
 
-What I want from a key is FIDO (U2F and FIDO2) and OpenPGP.
-OTP stays only if [[Bitwarden]] CLI login actually uses the YubiKey method.
-OATH, PIV, and YubiHSM Auth can be disabled on USB and on NFC.
-Over NFC I only want FIDO U2F and FIDO2, so a phone can use the key as a security key and cannot reach the OpenPGP key.
-The 5C has not been changed to match this.
-The 5 NFC has not been changed yet either.
+| Application | USB | NFC |
+|---|---|---|
+| Yubico OTP | Enabled | Disabled |
+| FIDO U2F | Enabled | Enabled |
+| FIDO2 | Enabled | Enabled |
+| OpenPGP | Enabled | Disabled |
+| OATH | Disabled | Disabled |
+| PIV | Disabled | Disabled |
+| YubiHSM Auth | Disabled | Disabled |
+
+USB interfaces are still OTP, FIDO, and CCID, because OTP and OpenPGP need them.
+The FIDO2 PIN and both OpenPGP PINs are set.
+The values are in [[Bitwarden]].
+OTP slot 1 is the factory Yubico OTP, registered on the [[Bitwarden]] account.
+Slot 2 is empty.
+The 5C has not been changed to match this lockdown.
 
 ## Linux
 
@@ -83,8 +93,14 @@ logind then grants the console user access.
 `ykman` and `fido2-token` already see both keys as my user.
 
 `pcscd.socket` is enabled.
-The service starts when something opens the smart card.
-That is what OpenPGP needs.
+`ykman` uses it.
+GnuPG's built-in CCID driver does not see the card while `pcscd` holds it, so `~/.gnupg/scdaemon.conf` is:
+
+```
+disable-ccid
+pcsc-shared
+```
+
 FIDO uses USB HID and does not need `pcscd`.
 
 Packages that are installed and enough:
@@ -124,7 +140,8 @@ The OpenPGP reset code is not set.
 Leave it unset.
 The admin PIN already unblocks the user PIN.
 
-On this 5 NFC, `ykman fido info` reports a minimum FIDO PIN length of 4 and a maximum of 63.
+On the 5 NFC the three PINs above are set, with 8 FIDO tries and 3 OpenPGP tries remaining.
+`ykman fido info` reports a minimum FIDO PIN length of 4 and a maximum of 63.
 `Always Require UV` is off.
 I am leaving that off.
 Yubico's own SSH guide prefers `-O verify-required`, which asks for the FIDO PIN on every signature.
@@ -173,6 +190,7 @@ PIV and the OpenPGP authentication slot are not on this path.
 
 ```
 IdentitiesOnly yes
+IdentityFile ~/.ssh/id_ed25519_sk_5nfc.pub
 IdentityFile ~/.ssh/id_ed25519_sk.pub
 IdentityAgent /run/user/1000/ssh-agent.socket
 ```
@@ -194,11 +212,13 @@ the new key.
 It does not need a long-term private stub.
 `ssh-keygen` will write one beside the public key.
 After `ssh-add -K` has loaded it, that stub can be removed, which matches the 5C.
-The name I would use is `~/.ssh/id_ed25519_sk_5nfc.pub`, with application `ssh:dub@podval.org-yk5nfc-fido2`, so the two
+The public key is `~/.ssh/id_ed25519_sk_5nfc.pub`, with application `ssh:dub@podval.org-yk5nfc-fido2`, so the two
 resident keys stay distinct when both are loaded.
 Touch stays required.
 No passphrase on the stub: the stub is not the secret.
-This key has not been generated yet.
+That key was generated on 2026-11-30.
+The stub was removed after `ssh-add -K` loaded it.
+The same public key is in this repo as `keys/yubikey-5nfc.pub`, without the comment.
 
 ```shell
 $ ssh-keygen -t ed25519-sk -O resident -O application=ssh:dub@podval.org-yk5nfc-fido2 -O user=dub@podval.org -f ~/.ssh/id_ed25519_sk_5nfc
@@ -206,8 +226,10 @@ $ ssh-add -K
 $ ssh-add -L
 ```
 
-House sshd and GitHub get the new `.pub` only when I say so.
-Until then the 5C remains the only key they accept.
+GitHub account `dubinsky` has this key, titled `ssh:dub@podval.org-yk5nfc-fido2`.
+`root` on Home Assistant, Proxmox, Frigate, and UniFi has it in `authorized_keys`.
+The 5C key is still accepted there.
+The 5 NFC is offered first because it is the key that stays in the desktop.
 
 `no-touch-required` is rejected by OpenSSH's default and by GitHub.
 I am not using it.
@@ -228,18 +250,29 @@ Touch policy on that card: sign off, decrypt on, auth off.
 The public key is `keys/yubikey-openpgp.asc` in this repo and `~/.config/yadm/yubikey-openpgp.asc` on the machine.
 Algorithms on that card: Ed25519 for sign and authenticate, Cv25519 for decrypt.
 
-That private key cannot be copied onto the 5 NFC.
-The backup is a second OpenPGP key, generated on the 5 NFC, plus a `yadm` archive encrypted to both public keys.
+The 5 NFC carries OpenPGP key `5643F2497D805A8B`, created on that card on 2026-11-30.
+The on-disk copies are stubs (`sec>`).
+There is no off-card private key.
+Algorithms are the same: Ed25519 for sign and authenticate, Cv25519 for decrypt.
+Touch policy is the same: sign off, decrypt on, auth off.
+KDF is off.
+GnuPG stored a revocation certificate on this machine when it generated the key.
+That file is not a copy of the private key.
+The public key is `keys/yubikey-5nfc-openpgp.asc` in this repo and `~/.config/yadm/yubikey-5nfc-openpgp.asc` on the
+machine.
+
+That private key on the 5C cannot be copied onto the 5 NFC.
+The backup is the 5 NFC key, plus a `yadm` archive encrypted to both public keys.
 Either card can then decrypt.
 An off-card copy of the new private key is a third copy of the secret.
 I am not planning to keep one.
 The other YubiKey is the backup.
 If both keys are lost, the archive is unreadable.
-That is the same shape as today, except today there is only one key.
+That is what losing the 5C alone used to mean.
 
 `yadm` 3.5 takes several recipients, separated by spaces, in `yadm.gpg-recipient`.
 The man page says so.
-Today the only recipient is `049DC4EF6FB97468`.
+The recipients are `049DC4EF6FB97468` and `5643F2497D805A8B`.
 Decrypt with one key plugged in.
 Two cards at once make GnuPG lose the card.
 
@@ -254,9 +287,10 @@ The sign and auth slots that `generate` also creates can sit unused.
 Do not publish this key to a keyserver.
 It is the `yadm` recipient, not an email identity.
 
-KDF for the OpenPGP PIN is off on the factory 5 NFC.
-Turn it on during setup if `gpg --edit-card` offers `kdf-setup` cleanly, before relying on the card.
-I will confirm that command against this GnuPG before running it.
+KDF stays off.
+GnuPG 2.4.9's `kdf-setup` writes hashes of the factory PINs `123456` and `12345678`, not the PINs already set on the
+card.
+Running it after the PIN change would make those new PINs stop working.
 
 ### yadm
 
@@ -317,22 +351,12 @@ OATH copies the same problem onto the key and puts both factors on one device.
 Disk unlock and sudo can be bound to a YubiKey.
 That is easy to lock yourself out of, and it is not part of this setup.
 
-## Not done yet
+## 5 NFC setup
 
-On the 5 NFC, in order, after the PINs are in [[Bitwarden]]:
-
-1. Set the FIDO2 PIN.
-2. Decide OTP from whether `bw login` uses the YubiKey method.
-   Disable OATH, PIV, and YubiHSM Auth.
-   Disable OTP too if the CLI does not need it.
-   Leave NFC as FIDO U2F and FIDO2 only.
-3. Unplug the 5C.
-   Set the OpenPGP user and admin PINs.
-   Enable KDF if the card command is clean.
-   Generate Ed25519 and Cv25519 on the card, with no off-card backup.
-   Decrypt touch on.
-4. Export the new public key, add it as a second `yadm` recipient, re-encrypt, and decrypt once with each key alone.
-5. Generate the resident SSH key, load it with `ssh-add -K`, and add the new `.pub` as a second `IdentityFile`.
-   Register it with GitHub and the house only when I say so.
-
-The 5C stays as it is through all of that.
+Done on the 5 NFC: the three PINs, the application lockdown in the table above, factory slot 1 OTP registered on the
+[[Bitwarden]] account, and OpenPGP key `5643F2497D805A8B`.
+That key is Ed25519, Cv25519, Ed25519, with no off-card backup, decrypt touch on, and KDF off.
+`bw login` offers YubiKey, so OTP stays on USB.
+Both cards decrypted the `yadm` archive on 2026-11-30, one key plugged in at a time.
+The 5 NFC SSH key is registered on GitHub and on the four house hosts, and it is offered first.
+The 5C stays as it is.
