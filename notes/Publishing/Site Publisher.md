@@ -160,7 +160,7 @@ The wholesale replacement of OpenTorah `ElementTo`/`Parser`/`Unparser` is planne
 `xml-codec-plan.md`.
 
 `XmlParser.parseXml` / `parseResource` load a document from a string or classpath resource.
-`xi:include` stays in the tree (store/collection indexes use `@href` as a page ref).
+`xi:include` stays in the tree (the parser does not expand it).
 
 A catalog is a named wrapper whose children are one record type: `codec.decodeCatalog(root, name)` or
 `XmlParser.loadCatalog(from, codec)` (`Foo` → `Foo.xml` / `<Foo>`).
@@ -246,8 +246,8 @@ transclusion edges.
 `storeProse` is below.
 Indexes still use an empty root, so generated listing hrefs stay display-only.
 
-`StoreContent.bind` takes scanned pages, resolves `xi:include/@href`, sets directory children, and reports `NotInStore`
-(not translation files).
+`StoreContent.bind` takes scanned pages, resolves `<file>` paths (legacy `xi:include` too) against the indexed
+directory, sets directory children, and reports `NotInStore` (not translation files).
 Empty includes keep filesystem listing; a collection without includes still binds originals (not `{base}-{xx}`
 translations) for prev/next.
 `CollectionIndex` is generated at render (`StoreContent.markupBody`), like `EntityLists`.
@@ -336,6 +336,29 @@ the existing home and equal-to-site-title short circuit.
 Sidecar paragraphs are not search text.
 `SearchJson.kindOf` stays `None` for a non-collection store.
 A collection hit stays the TEI title and abstract, and its title stays `page.title`.
+
+Store membership is `<file>path</file>`.
+The path is relative to the indexed directory: the store file's path, or that path without the last segment when the
+file name is `index`.
+`archive.xml` lists `books.xml` for `archive/books.xml`.
+`archive/rgada.xml` lists `category/VII.xml`.
+`manual/index.xml` lists `about.md` for `manual/about.md`.
+After that join, a listed file matches by source-path equality.
+A listed path longer than a directory is a prefix, so the scan enters a child store's directory and a by-hop such as
+`note/`.
+`reportUnlisted` still prefixes the store file's path, not the indexed directory, so `manual/index` does not cover
+`manual/about.md`.
+Scan already rejects an unlisted sibling, and that sibling is not a page, so the post-pass does not report it again.
+Empty `hrefs` stay a filesystem listing.
+`+reg` readings and translations stay exempt.
+`StoreIndex.hrefs` is transient.
+Decode gathers `<file>` text in document order, ignoring namespace and a `href` attribute, and still gathers
+`xi:include/@href`.
+A `<file>` with no text is not a reference.
+A bare `<include>` is not an include.
+Encode appends `<file>` as a direct child after `<by>`.
+Pretty-print does not re-encode, so a `<file>` authored inside `<by>` stays there.
+`XmlCodec.Include` and `XmlName.isInclude` are unchanged.
 
 ### SEO
 
@@ -1008,7 +1031,7 @@ Date cells use `PageHeader.dateCell` (see TEI dates).
 `part from="…"` title rows split originals; `{base}-{xx}` files (dash at length 3, `xml:lang` must match) are
 translations: not rows, Язык links, `[lang]` on the original, prev/next skip them.
 Documents under a store or collection (not only the index pages) use the same collector header.
-`StoreContent.bind` reports files under the indexed directory not named in the includes as `PageError.NotInStore`
+`StoreContent.bind` reports a page under the store file's path that is not a listed file as `PageError.NotInStore`
 (translation files are not).
 Intermediate selector folders (`book/`, `volume/`, `fund/`) are hops in the href, not pages (`/archive/books/book` stays
 404); `Page.parent` skips them so `up` from Державин is `/archive/books`.
