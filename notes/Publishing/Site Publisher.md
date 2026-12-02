@@ -962,7 +962,9 @@ one id sequence), not inline at the reference.
 
 `<part from="000">` title rows split originals.
 A sibling `{base}-{xx}` is not a row.
-The Язык cell lists the code of each other reading.
+The Язык cell lists each reading's autonym, the original first, then the other readings in code order.
+More than one name is its own line.
+One name stays one line.
 The header link is the autonym.
 Prev/next stays on originals.
 A site-root language directory is the other way to name a reading.
@@ -1024,7 +1026,10 @@ There is no redirect and no `Accept-Language`.
 A page with no other reading emits no `hreflang`.
 
 The collection Язык cell is a catalog column.
-It stays the code (`he ru`) so the column stays narrow and matches the file suffix.
+Its text is the same autonym as the header link, not the file suffix.
+Every language in the catalog has a self-name.
+A code the catalog cannot autonym stays the code.
+More than one name is a separate line, so the column's minimum is the longest name.
 The header is navigation between readings, so its text is the autonym (`русский`): `forDefaultName(code).names` in that
 language's own spec, or the raw code when the catalog has none.
 The original's code is that page's stored `lang`, which is already a code.
