@@ -240,8 +240,7 @@ Per document:
 
 `PageHeader` composes the HTML header from ancestor stores plus pieces on `Content` (store chrome, `documentHeader`
 table).
-A store, an entity list, an entity, or a TEI document uses collector chrome, including when a store is an ancestor.
-A markup note keeps the ordinary header.
+Which page gets collector chrome is in Store notes, prose sidecars, and file references.
 `Site.load` walks absorbed authored prose and `inlineListProse` for backlinks (not transclude stubs) and transclusion
 edges.
 Indexes still use an empty root, so generated listing hrefs stay display-only.
