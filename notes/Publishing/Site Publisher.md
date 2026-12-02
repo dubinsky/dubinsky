@@ -248,8 +248,10 @@ Indexes still use an empty root, so generated listing hrefs stay display-only.
 
 `StoreContent.bind` takes scanned pages, resolves each listed path, sets directory children, and reports `NotInStore`
 (not translation files).
-Empty includes keep filesystem listing; a collection without includes still binds originals (not `{base}-{xx}`
-translations) for prev/next.
+Empty includes keep filesystem listing; a collection without includes still binds originals (not a known-code
+`{base}-{xx}` translation) for prev/next.
+`DirectoryPage.navList` skips those translations in every directory.
+The directory listing is a different list.
 `CollectionIndex` is generated at render (`StoreContent.markupBody`), like `EntityLists`.
 Same-stem prose is prepended there.
 `EntityListsContent` buckets entity files site-wide (kind and role) and, when more than one list is non-empty, creates
@@ -300,6 +302,7 @@ The sidecar does not suppress that.
 
 The prose path is not a page, not an include target, and not a `NotInStore` miss, and `bySource` does not contain it.
 Listing it from the store is `PageError.Unresolved`.
+A relative asset or link in that prose resolves from the published page, not from the sidecar's source directory.
 
 `Site.load` pins `storeProse` next to `inlineListProse`.
 `AuthoredHarvest.linkContents` and `ReaderFeatures.absorbMarkup` fold it the same way, so a reader-feature scan and
@@ -357,12 +360,20 @@ Scan already rejects an unlisted sibling, and that sibling is not a page, so the
 Empty `hrefs` stay a filesystem listing when no name was rejected.
 A rejected name is still a list.
 `+reg` readings and translations stay exempt.
+After bind, the bound-child graph is walked with a stack on `treeItem`, `collectionsUnder`, and `aliasesIn`.
+A page that lists its own index is `PageError.StoreCycle`.
+The message is the path chain, and the edge is left in place.
+`aliasesIn` runs before `throwIfErrors`.
 `StoreIndex.hrefs` is transient and holds the authored names.
 Decode gathers `<file>` text in document order, ignoring namespace and a `href` attribute.
 `xi:include` is not a member reference.
 A `<file>` with no text is not a reference.
 A bare `<include>` is not an include.
-Encode appends `<file>` as a direct child after `<by>` and writes the name only.
+Encode writes each accepted file back inside the `<by>` it was read from, in zip order.
+A leading unsuffixed `<file>` stays ahead of the axis `<by>`.
+The empty axis `<by>` is inserted unless the first emitted `<by>` already has that selector.
+A later `<by>` of the same selector does not take the axis, and its files stay in that later `<by>`.
+Rejected names are dropped.
 Pretty-print does not re-encode store membership, so a `<file>` authored inside `<by>` stays there.
 `XmlCodec.Include` and `XmlName.isInclude` are unchanged.
 
@@ -879,6 +890,10 @@ Cloudflare Worker uses the generated table (prefix routes, rewrite not 301).
 Local media refs are not page links.
 `AssetRef` rewrites `img@src`, `video`/`audio`/`source@src`, and `object@data` to the published path (relative to the
 linking page, then exact `Pages` match).
+A beside-file sidecar is not a second base.
+`archive.md` next to `archive.xml` is published at `/archive/index.html`, so a relative path resolves from `/archive/`,
+the same place `archive/index.md` uses.
+Resolving from the source directory would make those two files disagree.
 Wiki embeds (`![[file]]`) are marked, then a vault path (`folder/file`) is from site root and a bare name falls back to
 a unique `findByFileName`.
 Missing files: `PageError.MissingAsset` and class `unresolved-asset`.
@@ -1033,8 +1048,8 @@ A `collection` sets `suppressDirectoryListing` and `markupBody` is `CollectionIn
 same columns as the live [rgada](https://www.alter-rebbe.org/rgada) index).
 Date cells use `PageHeader.dateCell` (see TEI dates).
 `Страницы` page numbers link to `pb` ids (`p{n}`) in the text.
-`part from="…"` title rows split originals; `{base}-{xx}` files (dash at length 3, `xml:lang` must match) are
-translations: not rows, Язык links, `[lang]` on the original, prev/next skip them.
+`part from="…"` title rows split originals; `{base}-{xx}` files (dash at length 3, `xx` a known catalog code, `xml:lang`
+must match) are translations: not rows, Язык links, `[lang]` on the original, prev/next skip them.
 Documents under a store or collection (not only the index pages) use the same collector header.
 `StoreContent.bind` reports a page under the store file's path that is not a listed file as `PageError.NotInStore`
 (translation files are not).
@@ -1073,12 +1088,15 @@ Footer lists `pb@missing` empty vs non-empty photos.
 one id sequence), not inline at the reference.
 
 `<part from="000">` title rows split originals.
-A sibling `{base}-{xx}` is not a row.
+A sibling `{base}-{xx}` is not a row when `xx` is a known catalog code.
+An unknown pair stays a row.
 The Язык cell lists each reading's autonym, the original first, then the other readings in code order.
 More than one name is its own line.
 One name stays one line.
 The header link is the autonym.
-Prev/next stays on originals.
+Prev/next stays on originals in a collection and in an ordinary directory.
+The slot is `DirectoryPage.position`: a translation uses the original's neighbors.
+The directory listing and this table are a different list, so the file stays visible there.
 A site-root language directory is the other way to name a reading.
 See Alternates.
 A `+reg` file is not a row either.
@@ -1101,8 +1119,15 @@ Does not flatten the chunk tree onto `/`.
 A page has another reading in exactly two ways.
 
 The suffix `{base}-{xx}` sits in the same source directory, with the same extension.
-`splitLang` is unchanged.
-The two letters are the code even when `forDefaultName` does not know them.
+`splitLang` keeps that pair only when `Language.forDefaultName` knows the two characters (`en`, `ru`, `pl`, `fr`, `de`,
+`lt`, `he`, `la`, `sv`, `yi`).
+The gate sits inside `splitLang` so every caller, including prev/next, the collection row, and the facsimile viewer,
+sees the same stem.
+An unknown pair, including digits (`re-eh`, `2020-10-23`), is not a filename suffix.
+`Language.forName` is not used.
+A miss there would keep the token, which is what a day name and `re-eh` were doing.
+`rewrite.js` hardcodes the same ten codes.
+There is no codegen from the Scala enum.
 
 The directory is a site-root prefix.
 The first segment counts only when `Language.forDefaultName` returns a language: `en`, not `English`, and not `zz`.
@@ -1149,7 +1174,7 @@ A Russian site note with no front matter is therefore `ru` / `русский`, n
 
 ### +reg
 
-`splitLang` means one thing: a dash at `length - 3` is a language code.
+`splitLang` means one thing: a dash at `length - 3` is a language code when `forDefaultName` knows the two characters.
 A regularized reading is not a language.
 `doc+reg` stays the whole stem with no language, and so does `doc-ru+reg`, even though `doc-ru` is Russian.
 That keeps the reading out of the translation row, the alternate cluster, and `hreflang`.
@@ -1211,6 +1236,8 @@ That is too broad next to footnote/glossary/citation tips, so the publisher wrap
 print — the table is not a parenthetical gloss).
 
 `TeiDate` reads `when`, `from`, `to`, `notBefore`, and `notAfter`.
+When the years are equal, `bothEnds` treats an earlier month, or an earlier day in that month, as undated, with the
+same-year label, before `sameYearSlots` files a month.
 `endsTable` columns match the ends present.
 Headers are `Date`, `From`, `To`, `Not before`, and `Not after`.
 There is no empty cell.
