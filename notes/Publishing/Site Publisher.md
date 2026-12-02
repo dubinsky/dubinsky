@@ -343,8 +343,6 @@ file name is `index`.
 `archive.xml` lists `books.xml` for `archive/books.xml`.
 `archive/rgada.xml` lists `category/VII.xml`.
 `manual/index.xml` lists `about.md` for `manual/about.md`.
-An `xi:include` href stays relative to the store file's parent (`Path.resolveFrom`), so `archive.xml` still lists
-`archive/books.xml`.
 After that join, a listed file matches by source-path equality.
 A listed path longer than a directory is a prefix, so the scan enters a child store's directory and a by-hop such as
 `note/`.
@@ -354,8 +352,8 @@ Scan already rejects an unlisted sibling, and that sibling is not a page, so the
 Empty `hrefs` stay a filesystem listing.
 `+reg` readings and translations stay exempt.
 `StoreIndex.hrefs` is transient.
-Decode gathers `<file>` text in document order, ignoring namespace and a `href` attribute, and still gathers
-`xi:include/@href`.
+Decode gathers `<file>` text in document order, ignoring namespace and a `href` attribute.
+`xi:include` is not a member reference.
 A `<file>` with no text is not a reference.
 A bare `<include>` is not an include.
 Encode appends `<file>` as a direct child after `<by>`.
@@ -674,7 +672,7 @@ Page embed, not media.
 `WikiLink.embed` still consumes image / audio / video / PDF at `prepareAuthored`; remaining stubs are page
 transclusions.
 Expand is IR, so a hand-written HTML stub of that shape also embeds.
-AsciiDoc `include::` is Asciidoctor source include at convert time; store `xi:include/@href` is a child page ref (never
+AsciiDoc `include::` is Asciidoctor source include at convert time; store `<file>` text is a child page ref (never
 XInclude).
 Neither is this.
 
@@ -991,8 +989,7 @@ in front matter).
 
 TEI `store` / `collection` as `dir.xml` beside `dir/` is `StoreContent` (same as live
 [alter-rebbe.org collections](https://www.alter-rebbe.org/archive-collections.html) / `/archive/books`).
-`xi:include/@href` is a page reference resolved with `Path.resolveFrom` from the store file; StAX does not expand
-XInclude.
+`<file>` text is a page reference relative to the indexed directory; StAX does not expand XInclude.
 `StoreIndex` is the parsed include/name/title/abstract/body/`collection` data inside `StoreContent` (plus collection
 `part`s and `pageType`).
 Header chrome is `PageHeader.collectorPageHeader` (`header.store-header`).
