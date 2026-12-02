@@ -337,27 +337,33 @@ Sidecar paragraphs are not search text.
 `SearchJson.kindOf` stays `None` for a non-collection store.
 A collection hit stays the TEI title and abstract, and its title stays `page.title`.
 
-Store membership is `<file>path</file>`.
-The path is relative to the indexed directory: the store file's path, or that path without the last segment when the
-file name is `index`.
-`archive.xml` lists `books.xml` for `archive/books.xml`.
-`archive/rgada.xml` lists `category/VII.xml`.
-`manual/index.xml` lists `about.md` for `manual/about.md`.
-After that join, a listed file matches by source-path equality.
+A `<file>` is a file name.
+The store directory is the indexed directory: the store file's path, or that path without the last segment when the file
+name is `index`.
+Inside `<by selector="S">`, the directory is `S`, unless the store directory already ends with `S`.
+`archive.xml` lists `books.xml`, which is `archive/books.xml`, not `archive/archive/books.xml`.
+`archive/rgada.xml` lists `VII.xml`, which resolves to `archive/rgada/category/VII.xml`.
+`archive/books.xml` lists `derzhavin.xml`, which resolves to `archive/books/book/derzhavin.xml`.
+The dropped directory is `by/@selector`, not `store/@ref`.
+No `<by>` (the manual: `about.md` and the other four notes) stays in the indexed directory.
+A slash, `.`, or `..` is rejected (`file name`).
+It is not a second spelling.
+After that resolution, a listed file matches by source-path equality.
 A listed path longer than a directory is a prefix, so the scan enters a child store's directory and a by-hop such as
 `note/`.
 `reportUnlisted` still prefixes the store file's path, not the indexed directory, so `manual/index` does not cover
 `manual/about.md`.
 Scan already rejects an unlisted sibling, and that sibling is not a page, so the post-pass does not report it again.
-Empty `hrefs` stay a filesystem listing.
+Empty `hrefs` stay a filesystem listing when no name was rejected.
+A rejected name is still a list.
 `+reg` readings and translations stay exempt.
-`StoreIndex.hrefs` is transient.
+`StoreIndex.hrefs` is transient and holds the authored names.
 Decode gathers `<file>` text in document order, ignoring namespace and a `href` attribute.
 `xi:include` is not a member reference.
 A `<file>` with no text is not a reference.
 A bare `<include>` is not an include.
-Encode appends `<file>` as a direct child after `<by>`.
-Pretty-print does not re-encode, so a `<file>` authored inside `<by>` stays there.
+Encode appends `<file>` as a direct child after `<by>` and writes the name only.
+Pretty-print does not re-encode store membership, so a `<file>` authored inside `<by>` stays there.
 `XmlCodec.Include` and `XmlName.isInclude` are unchanged.
 
 ### SEO
@@ -989,7 +995,7 @@ in front matter).
 
 TEI `store` / `collection` as `dir.xml` beside `dir/` is `StoreContent` (same as live
 [alter-rebbe.org collections](https://www.alter-rebbe.org/archive-collections.html) / `/archive/books`).
-`<file>` text is a page reference relative to the indexed directory; StAX does not expand XInclude.
+`<file>` text is a file name (see Store notes, prose sidecars, and file references); StAX does not expand XInclude.
 `StoreIndex` is the parsed include/name/title/abstract/body/`collection` data inside `StoreContent` (plus collection
 `part`s and `pageType`).
 Header chrome is `PageHeader.collectorPageHeader` (`header.store-header`).
