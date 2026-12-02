@@ -240,8 +240,8 @@ Per document:
 
 `PageHeader` composes the HTML header from ancestor stores plus pieces on `Content` (store chrome, `documentHeader`
 table).
-Collector chrome is a path property (this page is a store, or an ancestor is), not only this page’s type: markdown under
-a collection still gets `header.store-header`.
+A store, an entity list, an entity, or a TEI document uses collector chrome, including when a store is an ancestor.
+A markup note keeps the ordinary header.
 `Site.load` walks absorbed authored prose and `inlineListProse` for backlinks (not transclude stubs) and transclusion
 edges.
 Indexes still use an empty root, so generated listing hrefs stay display-only.
@@ -253,6 +253,21 @@ translations) for prev/next.
 `CollectionIndex` is generated at render (`StoreContent.markupBody`), like `EntityLists`.
 `EntityListsContent` buckets entity files site-wide (kind and role) and, when more than one list is non-empty, creates
 list pages at `/{prefix}/{n}.html` (`/name/{n}.html` for a directory catalog).
+
+### Store notes, prose sidecars, and file references
+
+A markup note keeps the ordinary page header (`header.page-header`, `h1.page-title` from `Page.title`) even when a store
+is an ancestor.
+The gate is `Content.asMarkup` (`MarkupContent`): Markdown, AsciiDoc, DocBook, and HTML.
+It is not a store attribute, a file extension, or a path such as `/manual`.
+A store, a collection, an entity list, an entity, and a TEI document keep `header.store-header` and `l.store-current`.
+`collectorAncestors` stays the store chain, so breadcrumbs and `StoreIndexes.isRootStore` do not change.
+`l.store-current` stays an `<l>`.
+A non-directory markup note keeps the GitHub link, because `SimpleMarkupPage.hasSyntheticContent` is false and
+`showsUtilities` stays true.
+A markup directory index under a store loses that link: `DirectoryPage.hasSyntheticContent` is true unless the index is
+pass-through, and there is no `showsUtilities` exception.
+A note one directory below the site root keeps an empty `page-path`.
 
 ### SEO
 
