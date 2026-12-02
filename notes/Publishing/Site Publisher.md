@@ -246,8 +246,8 @@ transclusion edges.
 `storeProse` is below.
 Indexes still use an empty root, so generated listing hrefs stay display-only.
 
-`StoreContent.bind` takes scanned pages, resolves `<file>` paths (legacy `xi:include` too) against the indexed
-directory, sets directory children, and reports `NotInStore` (not translation files).
+`StoreContent.bind` takes scanned pages, resolves each listed path, sets directory children, and reports `NotInStore`
+(not translation files).
 Empty includes keep filesystem listing; a collection without includes still binds originals (not `{base}-{xx}`
 translations) for prev/next.
 `CollectionIndex` is generated at render (`StoreContent.markupBody`), like `EntityLists`.
@@ -343,6 +343,8 @@ file name is `index`.
 `archive.xml` lists `books.xml` for `archive/books.xml`.
 `archive/rgada.xml` lists `category/VII.xml`.
 `manual/index.xml` lists `about.md` for `manual/about.md`.
+An `xi:include` href stays relative to the store file's parent (`Path.resolveFrom`), so `archive.xml` still lists
+`archive/books.xml`.
 After that join, a listed file matches by source-path equality.
 A listed path longer than a directory is a prefix, so the scan enters a child store's directory and a by-hop such as
 `note/`.
