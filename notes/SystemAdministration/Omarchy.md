@@ -1,5 +1,6 @@
 My notes on dotfiles in general and tweaks specific to [[Omarchy]] are in [[dotfiles]].
 
+
 * TOC {:toc}
 
 ## Links
@@ -19,6 +20,10 @@ Class 256 (Mountain Hairpin) since 2026-09-03.
 <p>
 <a href="https://omarchy.org/"><img alt="Omarchy Class 256 Patron" width="300" height="300" src="https://omarchy.org/assets/images/badges/256/preview.webp"/></a>
 </p>
+
+## OmaHCL
+
+https://omahcl.com/cards/14edee0a23feaa4e
 
 ## Screensaver
 
