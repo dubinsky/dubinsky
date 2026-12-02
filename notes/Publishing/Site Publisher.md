@@ -241,8 +241,9 @@ Per document:
 `PageHeader` composes the HTML header from ancestor stores plus pieces on `Content` (store chrome, `documentHeader`
 table).
 Which page gets collector chrome is in Store notes, prose sidecars, and file references.
-`Site.load` walks absorbed authored prose and `inlineListProse` for backlinks (not transclude stubs) and transclusion
-edges.
+`Site.load` walks absorbed authored prose, `inlineListProse`, and `storeProse` for backlinks (not transclude stubs) and
+transclusion edges.
+`storeProse` is below.
 Indexes still use an empty root, so generated listing hrefs stay display-only.
 
 `StoreContent.bind` takes scanned pages, resolves `xi:include/@href`, sets directory children, and reports `NotInStore`
@@ -250,6 +251,7 @@ Indexes still use an empty root, so generated listing hrefs stay display-only.
 Empty includes keep filesystem listing; a collection without includes still binds originals (not `{base}-{xx}`
 translations) for prev/next.
 `CollectionIndex` is generated at render (`StoreContent.markupBody`), like `EntityLists`.
+Same-stem prose is prepended there.
 `EntityListsContent` buckets entity files site-wide (kind and role) and, when more than one list is non-empty, creates
 list pages at `/{prefix}/{n}.html` (`/name/{n}.html` for a directory catalog).
 
@@ -268,11 +270,79 @@ A markup directory index under a store loses that link: `DirectoryPage.hasSynthe
 pass-through, and there is no `showsUtilities` exception.
 A note one directory below the site root keeps an empty `page-path`.
 
+A store or collection XML file and one Markdown or AsciiDoc file of the same stem are one page.
+The prose is a second `PageSource` on `MarkupPage` (`storeProse`), the same shape as `inlineListProse`.
+It does not replace `page.source`.
+The store XML stays the source, so `hrefs`, `by`, names, and parts remain.
+
+`Pages.forName` probes that XML with `XmlMarkup.readAndParse` and `recordErrors = false`.
+The probe records nothing.
+A store or collection root (`TeiMarkup.isStoreRoot`) makes the XML the page and the prose file `storeProse`.
+`addMarkup` builds that `PageSource` after `setSource`.
+Standalone YAML stays on the XML path.
+`Pages.resolveMarkup` reads the XML again with `firstReading` and `recordErrors` both true, then caches it, so a
+front-matter error is recorded once.
+A malformed placeholder (`XmlMarkup.name` is `XML`, class `malformed-XML`) is one `MalformedXml`, recorded directly as
+`malformed XML (XML)`.
+That file is not installed and is not read again.
+The prose file is the page, and the directory is not a store.
+
+Two Markdown or AsciiDoc files beside one store XML are `PageError.Duplicate` (`multiple prose sidecars for` the stem).
+The XML stays the page and no sidecar is attached.
+A third markup file, or a DocBook root, stays today's `multiple markup files` duplicate, and `markupSorted.head` remains
+the page.
+DocBook shares `.xml`, so it cannot be a second file of the same stem.
+`manual.md` beside `manual/` plus `manual/index.xml` is still the both-claim duplicate.
+Those are different stems.
+`archive.xml` plus `archive.md` beside `archive/`, with no `archive/index.xml`, is the external index plus a sidecar.
+An internal index still both-claims.
+The sidecar does not suppress that.
+
+The prose path is not a page, not an include target, and not a `NotInStore` miss, and `bySource` does not contain it.
+Listing it from the store is `PageError.Unresolved`.
+
+`Site.load` pins `storeProse` next to `inlineListProse`.
+`AuthoredHarvest.linkContents` and `ReaderFeatures.absorbMarkup` fold it the same way, so a reader-feature scan and
+backlinks see the prologue.
+`ownFrontMatter` and `inlineFrontMatter` do not.
+Sidecar tags, author, citation, and `lang` do not become the store page's chips, graph tags, SEO author, cite button, or
+page language.
+The GitHub icon stays `page.sourcePath`, the XML.
+
+Non-collection prose is `StoreContent.markupBody`.
+`ul.page-list` stays `DirectoryPage` synthetic content.
+Collection prose is prepended, inside `markupBody`, to `CollectionIndex.generate`.
+Both are wrapped in a `div` only when both exist.
+No sidecar leaves the collection index unwrapped.
+`proseThenList` is not used, because it would print the `h1` again.
+TEI `abstract` and `body` stay in the header.
+
+`HtmlMarkup.process` already strips the first `h1`.
+AsciiDoc uses that process.
+`displayTitle` is that `h1` text, else the sidecar front-matter title, else `Page.title`.
+Empty strings are skipped.
+`Page.title` stays the catalog title, so list labels, the archive tree, collection citation, and search hit titles do
+not pick up the prologue.
+When the sidecar has a title, `l.store-current` is only that text, through `documentLangGroup`.
+There is no selector word, no store name, and no TEI title on that line.
+A sidecar with no title keeps the catalog line.
+The paragraphs still render.
+
+The browser `<title>` is `Seo.documentTitle` of the display string: display title, then ` | `, then the site title, with
+the existing home and equal-to-site-title short circuit.
+`og:title`, `twitter:title`, and JSON-LD `name` and `headline` are the bare display string.
+`Seo.jsonLd` reads `page.displayTitle` itself.
+
+Sidecar paragraphs are not search text.
+`SearchJson.kindOf` stays `None` for a non-collection store.
+A collection hit stays the TEI title and abstract, and its title stays `page.title`.
+
 ### SEO
 
 `Seo.head` is the `{% seo %}` stand-in: derived `<head>` tags from site config and front matter, no extra keys.
-Document title is `Page | Site title` (home, or when they match, is just the site title).
-`og:title` / `twitter:title` stay the page title.
+Document title is `display title | site title` (home, or when they match, is just the site title).
+The display title is the sidecar title when a store or collection has one, and `Page.title` otherwise.
+`og:title` / `twitter:title` and JSON-LD `name` / `headline` are that bare display title.
 Description and author fall back to the site.
 Canonical and `og:url` are `site.url` + path.
 `og:type` is `article` when the page has a date, else `website`.
