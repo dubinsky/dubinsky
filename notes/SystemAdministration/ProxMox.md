@@ -3,7 +3,8 @@ tags:
   - sysadmin
 ---
 Standalone Proxmox node.
-Public house notes are here. Exact versions and config copies are in the private repository `dubinsky/homelab`.
+Public house notes are here.
+Exact versions and config copies are in the private repository `dubinsky/homelab`.
 
 PVE storage: `local` (dir `/var/lib/vz`, ISO/backup) and `local-lvm` (thin pool `pve/data` on the boot NVMe).
 Host iGPU stays on the hypervisor (not passed to the Frigate VM) until [[Frigate]] § iGPU passthrough is started.
@@ -37,14 +38,15 @@ See [[Domains]] and [[Cloud Infrastructure]].
 
 Remote access is the Tailscale container.
 It does not run Grok, is not an exit node, and does not use Tailscale SSH.
-It still advertises a subnet route, and that route is what my own machines use off the LAN.
+It still advertises a subnet route, and that route is what my own machines use when they are off the LAN.
+The desktop does not accept it.
 An assistant does not get the LAN through that route.
 Assistant access is [[Grok Bot Access]].
 See [[Tailscale]].
 
 Snapshots taken 2026-11-11 are no longer on the host (checked 2026-11-18).
-eScriptorium cannot `pct snapshot` because of the bind mounts (facsimiles read-only, work dir read-write).
-[[Gramps]] cannot `pct snapshot` because its backup directory is a host bind mount.
+eScriptorium cannot `pct snapshot` because of the bind mounts (facsimiles read-only, work dir read-write). [[Gramps]]
+cannot `pct snapshot` because its backup directory is a host bind mount.
 Use a file backup on the host for those guests.
 
 On **2026-09-01 12:45 EDT** the host itself came back from an **unclean** stop (no `reboot` in the journal, EFI dirty
@@ -64,8 +66,8 @@ The Frigate VM is Debian, timezone **America/New_York**.
 Frigate's recordings are NFS from `/mnt/data/apps/frigate` to that VM only.
 The guest mounts `/frigate`.
 
-Because the Frigate VM records onto an NFS share served by this host, guests must stop **before** the host's NFS
-server, and start after it.
+Because the Frigate VM records onto an NFS share served by this host, guests must stop **before** the host's NFS server,
+and start after it.
 Out of the box nothing orders the two, and at host shutdown `nfs-server` stopped a second before `pve-guests` began
 stopping guests.
 The VM's `hard` mount then waited forever on a server that was gone, and Proxmox killed the VM at its 180 s timeout on
@@ -116,8 +118,7 @@ $ bash -c "$(wget -qLO - https://github.com/community-scripts/ProxmoxVE/raw/main
 I use this VM to run [[Frigate]].
 
 [[eScriptorium]] and Kraken run in their own LXC.
-Do not move that stack onto this VM.
-[[Gramps]] runs in its own LXC.
+Do not move that stack onto this VM. [[Gramps]] runs in its own LXC.
 Do not move that stack onto this VM.
 
 Passing the host iGPU into that VM for Frigate VAAPI is planned (not done): see [[Frigate]] § iGPU passthrough.

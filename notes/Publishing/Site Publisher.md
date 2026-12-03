@@ -277,16 +277,16 @@ The prose is a second `PageSource` on `MarkupPage` (`storeProse`), the same shap
 It does not replace `page.source`.
 The store XML stays the source, so `hrefs`, `by`, names, and parts remain.
 
-`Pages.forName` probes that XML with `XmlMarkup.readAndParse` and `recordErrors = false`.
-The probe records nothing.
+`Pages.forName` probes that XML with `MarkupRead.read` and `recordErrors = false`.
+The read records nothing.
 A store or collection root (`TeiMarkup.isStoreRoot`) makes the XML the page and the prose file `storeProse`.
 `addMarkup` builds that `PageSource` after `setSource`.
 Standalone YAML stays on the XML path.
-`Pages.resolveMarkup` reads the XML again with `firstReading` and `recordErrors` both true, then caches it, so a
-front-matter error is recorded once.
-A malformed placeholder (`XmlMarkup.name` is `XML`, class `malformed-XML`) is one `MalformedXml`, recorded directly as
-`malformed XML (XML)`.
-That file is not installed and is not read again.
+`Pages.resolveMarkup` reads the XML again with `firstReading` and `recordErrors` both true, then caches a parsed body,
+so a front-matter error is recorded once.
+A `MarkupRead.Malformed` result with exactly one prose sidecar is one `MalformedXml`, recorded by the probe as
+`malformed XML (XML)` with no cause.
+That XML file is not installed and is not read again.
 The prose file is the page, and the directory is not a store.
 
 Two Markdown or AsciiDoc files beside one store XML are `PageError.Duplicate` (`multiple prose sidecars for` the stem).
@@ -448,7 +448,7 @@ an internal link `bibliographyTip` would tip, including one that sits only in a 
 `cite:[key]` does not.
 An expansions row is a `choice` outside `code`, including one that sits only in a footnote body or in a published
 collection-document header cell, and not one that remains only in `encodingDesc` or `revisionDesc`.
-A transclusion row is `toPage` on a full markup page, or the same harvest predicate on synthetic content and
+A transclusion row is `Target.Ok` on a full markup page, or the same harvest predicate on synthetic content and
 `inlineListProse`.
 A facsimile row is `Facsimile.needed` on any full page.
 Each apparatus group is a `span` whose `data-apparatus` is `add`, `del`, or `see`.

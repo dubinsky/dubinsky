@@ -11,7 +11,10 @@ The house rule is no Tailscale Funnel.
 
 LXC 106 `homelab-tailscale` on [[ProxMox]] is the subnet router and the SSH jump host.
 It advertises the house LAN, `192.168.1.0/24`.
-That route is what my own machines use off the LAN.
+That route is what my own machines use when they are off the LAN.
+The desktop stays on the LAN, so it does not accept the route.
+SSH from the desktop to Proxmox uses the cable.
+Accepting the route on the desktop sent `192.168.1.0/24` out Tailscale even while the machine was on that LAN.
 It is not an exit node, and Tailscale SSH is off, so admin login stays normal SSH plus the [[YubiKey]].
 An assistant does not get the LAN through that route.
 See [[Grok Bot Access]].
@@ -38,8 +41,7 @@ Funnel only serves ports 443, 8443, and 10000.
 There is no WAF and no rate limiting.
 
 Funnel is acceptable only for throwaway or already-public content.
-Anything with data on living people stays off it.
-[[Gramps]] is the case written down.
+Anything with data on living people stays off it. [[Gramps]] is the case written down.
 See [[Gramps#Internet access (not enabled)]].
 
 ## Cloudflare Tunnel

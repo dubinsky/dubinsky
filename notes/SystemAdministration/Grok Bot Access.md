@@ -29,8 +29,7 @@ There is no sudoers entry.
 `sshd` itself allows TCP forwarding.
 The key options are what limit it: `restrict`, `port-forwarding`, and `permitopen` to port 22 only.
 The hosts are Proxmox (`pve`), the Frigate VM (`frigate`), Home Assistant (`ha`), and UniFi OS.
-The `permitopen` allow-list stays those four: `192.168.1.40`, `192.168.1.187`, `192.168.1.209`, and
-`192.168.1.184`.
+The `permitopen` allow-list stays those four: `192.168.1.40`, `192.168.1.187`, `192.168.1.209`, and `192.168.1.184`.
 `gramps` is not on that list.
 An `unifi` alias was not part of the intended client config.
 
@@ -39,7 +38,9 @@ An `unifi` alias was not part of the intended client config.
 
 ## This is not the subnet route
 
-The Tailscale container still advertises one subnet route, and that route is what my own machines use off the LAN.
+The Tailscale container still advertises one subnet route, and that route is what my own machines use when they are off
+the LAN.
+The desktop does not accept it.
 They then SSH as they do on the LAN, with the [[YubiKey]].
 Grok Bot does not get that route.
 Its key cannot open the rest of the LAN, and it cannot open anything except port 22 on those four hosts.
