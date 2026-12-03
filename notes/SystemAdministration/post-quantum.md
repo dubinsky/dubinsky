@@ -19,7 +19,7 @@ No secret values are written here.
 | UniFi OS sshd (LXC 105) | `mlkem768x25519-sha256` first | OpenSSH 10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9. `ssh -Q kex` includes the hybrid, and `sshd -T` offers it. | None. Reached with `pct exec 105` from Proxmox. |
 | Jump host sshd (LXC 106) | `mlkem768x25519-sha256` | OpenSSH 10.0p2 Debian-7+deb13u4. A client session negotiated that group. | None. |
 | Tailscale on LXC 107 and LXC 108 | ML-KEM-768 in the WireGuard handshake (Noise `IKhfs`), from Tailscale 1.106.3 | Upgraded from 1.104.7 earlier the same day. | None. |
-| Tailscale on LXC 106 | 1.104.7, no ML-KEM handshake | Still 1.104.7. The node is online. | Do not upgrade from a session that arrives through this container's Tailscale. A restart of `tailscaled` drops that path, so `apt-get install tailscale=1.104.7` would have nothing to run on. |
+| Tailscale on LXC 106 | ML-KEM-768 in the WireGuard handshake (Noise `IKhfs`), from Tailscale 1.106.3 | Upgraded from 1.104.7 on 2026-12-03. The node came back online and the advertised route was unchanged. | None. Ran from Proxmox with `pct exec 106`, on an SSH session that does not arrive through this container. |
 | Tailscale on Aluminum | 1.104.2 | Older than 1.106.3. | Do not change. |
 | Tailscale on the Framework 13 | unknown; last seen 307 days ago | Offline since before 1.106.3 existed (1 Dec 2026). | Do not change. Out of date whenever it next connects. |
 | Tailscale on the Pixel 10 | unknown; Android; last seen 36 days ago | Offline since about 28 Oct 2026, before 1.106.3. | Do not change. Out of date. |
@@ -58,5 +58,5 @@ Org-level secret lists were denied to this token.
 Tailscale on Aluminum, the Framework, and the Pixel was not upgraded.
 Postfix `main.cf` was not edited.
 The yadm archive was not re-encrypted.
-LXC 106's Tailscale package was not upgraded.
+LXC 106's Tailscale package was upgraded from 1.104.7 to 1.106.3.
 `dubinsky/homelab` `configs.md` is unchanged because no copied config file changed.
