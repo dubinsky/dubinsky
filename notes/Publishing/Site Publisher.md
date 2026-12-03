@@ -377,6 +377,46 @@ Rejected names are dropped.
 Pretty-print does not re-encode store membership, so a `<file>` authored inside `<by>` stays there.
 `XmlCodec.Include` and `XmlName.isInclude` are unchanged.
 
+### Site domain
+
+`_site_config.yml` `domain` is the site's hostname, such as `www.alter-rebbe.org` or `alter-rebbe.org`.
+`attribution.domain` is the same kind of value and is optional.
+The `www` label is part of the host when it is written.
+The site is that host's root.
+The field has no scheme and no path.
+Surrounding space is an error, and so is a blank value.
+So is a scheme, a port, a user, a path, a query, a fragment, or a name with no dot.
+Parsing `https://` plus the value must yield that host and nothing else.
+The spelling in the file is kept.
+Host comparison ignores case.
+`url`, `attribution.url`, and `attribution.link` are not keys.
+`license.link` stays a full link.
+`facsimiles-url` stays a base URL with a scheme.
+
+`domain` on the configuration is `domain` on the site.
+The site property has that same name.
+One builder prefixes `https://` and appends a path that already starts with `/`.
+A link to the site itself is `https://` plus the domain plus `/`.
+
+The copied citation prints the domain after the site title, and `attribution.domain` after the party, each in
+parentheses.
+The page address in that citation is the canonical URL.
+
+A bare host is a relative path.
+The TEI publisher `ptr` takes the site link, and the authority `ptr` takes `https://` plus `attribution.domain` plus `/`,
+because `@target` is a URI.
+The same absolute `https` form is the canonical link, `og:url`, JSON-LD `url` and `@id`, `hreflang`, the sitemap `loc`,
+the Atom links and ids and `xml:base`, the `robots.txt` Sitemap line, and the mentions JSON href and url.
+The scheme is `https` for a site whose old `url` said `http`.
+
+A link whose host equals `domain` is a self-link, for `http` and for `https`.
+It is not fetched.
+`mailto:` has no host, so it is not a self-link.
+`www.alter-rebbe.org` and `alter-rebbe.org` are different hosts.
+
+Generation still reads `url` and `attribution.url`.
+The README still says `attribution.link`.
+
 ### SEO
 
 `Seo.head` is the `{% seo %}` stand-in: derived `<head>` tags from site config and front matter, no extra keys.
@@ -384,7 +424,8 @@ Document title is `display title | site title` (home, or when they match, is jus
 The display title is the sidecar title when a store or collection has one, and `Page.title` otherwise.
 `og:title` / `twitter:title` and JSON-LD `name` / `headline` are that bare display title.
 Description and author fall back to the site.
-Canonical and `og:url` are `site.url` + path.
+Canonical and `og:url` are `https://` plus `domain` plus the path.
+See Site domain.
 `og:type` is `article` when the page has a date, else `website`.
 JSON-LD `@type` is `WebSite` (home), `BlogPosting` (dated/post), or `WebPage`; the article `itemtype` matches.
 Generator is this publisher (`https://github.com/dubinsky/site-publisher`), including Atom `<generator>`.
@@ -536,7 +577,8 @@ There is no site footer.
 `author` is the Atom author name and the page author when the page sets none.
 `email` is the Atom author email.
 `attribution` is the copied citation and the stamped TEI `authority`.
-`attribution.url` is a site address in the same form as `url`.
+`attribution.domain` is a hostname in the same form as `domain`.
+See Site domain.
 `license` is the head `<link rel="license">`, the copied citation, and the stamped TEI `availability`.
 A site that wants those lines visible puts them on its entrance page.
 
@@ -824,7 +866,8 @@ The walk reads `a@href` and media `src` / `object@data` (`AssetRef`).
 It does not descend into `code` or `aside.transclusion`.
 An embed is checked on the source page.
 Same-host URLs are not fetched.
-`SelfLink` already covers them, and `config.url` is the live site.
+`SelfLink` already covers them, and `domain` is the live host.
+See Site domain.
 
 `HEAD`, then one `GET` (body discarded) on 403, 405, or 501.
 Redirects follow `HttpClient.Redirect.NORMAL`.
@@ -1126,8 +1169,10 @@ sees the same stem.
 An unknown pair, including digits (`re-eh`, `2020-10-23`), is not a filename suffix.
 `Language.forName` is not used.
 A miss there would keep the token, which is what a day name and `re-eh` were doing.
-`rewrite.js` hardcodes the same ten codes.
-There is no codegen from the Scala enum.
+`rewrite.js` loads the same ten codes from `language-codes.js`.
+`WorkerTables.languageCodesJs` writes that file from `Language.values`.
+The checked-in resource matches that method.
+The alias Worker deploy copies `language-codes.js` next to `rewrite.js`.
 
 The directory is a site-root prefix.
 The first segment counts only when `Language.forDefaultName` returns a language: `en`, not `English`, and not `zz`.
@@ -1355,8 +1400,8 @@ then `revisionDesc`.
 `profileDesc` replaces `langUsage` and `calendarDesc` and keeps `abstract`, `creation`, and `correspDesc`.
 New elements use the TEI root's namespace, so a later writer does not emit `xmlns=""`.
 
-`publicationStmt` is `publisher/ptr@target` set to `config.url` as stored, plus `availability@status=free` and
-`licence@target` (British spelling) from the nested `license` (`name`, `link`, and a `p` for `holder` when set).
+`publicationStmt` is `publisher/ptr@target` set to `https://` plus `domain` plus `/`, plus `availability@status=free`
+and `licence@target` (British spelling) from the nested `license` (`name`, `link`, and a `p` for `holder` when set).
 `date@when` is the build's HEAD commit time, the site zone via `Site.toOffsetDateTime`, as `YYYY-MM-DD`.
 It is omitted when the source directory is not in a git checkout.
 `sourceDesc` is one paragraph of the same path labels as the citation (the single root omitted, then this document),
@@ -1393,10 +1438,11 @@ There is no access date.
 When HEAD exists, the text then says `Git hash` and the full SHA, with a period.
 When `origin` is GitHub, it then gives the file blob URL, the same URL as the GitHub link, with no further period.
 That is not the commit URL.
-`Seo.canonical` is `site.uri` plus the published path, the same string as `<link rel="canonical">`.
-`Site.uri` is `URI(config.url)`.
-A `url` with no scheme is not rewritten, so a schemeless site URL stays schemeless in the citation, the canonical link,
-and the sitemap.
+`Seo.canonical` is `https://` plus `domain` plus the published path, the same string as `<link rel="canonical">`.
+The copied citation's page address is that URL.
+The site title and the attribution party are followed by the bare domain.
+The authority `ptr` is `https://` plus `attribution.domain` plus `/`.
+See Site domain.
 Facsimile and chunk headers are built from the document page, so the citation URL is the document.
 
 The GitHub link is on every authored page that has a source file: TEI documents, notes, entity records, stores, and
@@ -1878,4 +1924,4 @@ Each TEI document is published as generated XML beside the HTML.
 The header is stamped from site config and the build's HEAD commit.
 The git file stays the source.
 See Stamped TEI.
-A `url` with no scheme is not rewritten on the canonical URL.
+See Site domain.
