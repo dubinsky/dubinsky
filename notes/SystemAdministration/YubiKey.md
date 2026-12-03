@@ -359,4 +359,6 @@ That key is Ed25519, Cv25519, Ed25519, with no off-card backup, decrypt touch on
 `bw login` offers YubiKey, so OTP stays on USB.
 Both cards decrypted the `yadm` archive on 2026-11-30, one key plugged in at a time.
 The 5 NFC SSH key is registered on GitHub and on the four house hosts, and it is offered first.
+On 2026-12-03 it was also added for root on LXC 106 and LXC 107.
+LXC 108 has a separate ed25519 key and does not have either YubiKey.
 The 5C stays as it is.
