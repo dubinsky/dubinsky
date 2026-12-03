@@ -2,7 +2,8 @@
 tags:
   - sysadmin
 ---
-Google Analytics 4 for my sites: the decisions, the setup, and how to operate it.
+Analytics for my sites: the decisions, the setup, and how to operate it.
+Google Analytics 4, Search Console, and Cloudflare.
 Verified 2026-12-03.
 Measurement IDs and account IDs are public in the site HTML.
 No IP addresses, passwords, or tokens are written here.
@@ -122,3 +123,68 @@ For chumashquestions.org, use `/book/book/index.html` instead of `/`.
 ```shell
 $ curl -sL https://<host>/ | grep -o 'gtag/js?id=G-[A-Z0-9]*'
 ```
+
+## Search Console
+
+Five domain properties.
+Each was verified on 2026-12-03, and the login below is an owner.
+A domain property covers every subdomain, so `podval.org` covers `dub.podval.org` and `www.podval.org`.
+
+| Domain property | Login |
+|---|---|
+| `podval.org` | `dub@podval.org` |
+| `opentorah.org` | `dub@opentorah.org` |
+| `alter-rebbe.org` | `dub@opentorah.org` |
+| `chumashquestions.org` | `dub@opentorah.org` |
+| `cognomath.org` | `dub@cognomath.org` |
+
+Grok Bot reaches Search Console through one login per organization.
+The labels are the same as for Analytics.
+
+- default (Podval) is the `dub@podval.org` login
+- `cognomath` is the `dub@cognomath.org` login
+- `opentorah` is the `dub@opentorah.org` login
+
+The connector is read-only by preference.
+
+## Search Console links
+
+Link a GA4 web stream to its Search Console domain property.
+GA Admin > Product links > Search Console links > Link > Choose accounts (pick the domain property) > Confirm > Next >
+pick the web stream > Next > Submit.
+That needs Owner in Search Console and Editor in GA4.
+
+| Web stream | Domain property |
+|---|---|
+| `dub.podval.org` | `podval.org` |
+| `www.podval.org` | `podval.org` |
+| `www.alter-rebbe.org` | `alter-rebbe.org` |
+| `www.chumashquestions.org` | `chumashquestions.org` |
+| `www.opentorah.org` | `opentorah.org` |
+| `www.cognomath.org` | `cognomath.org` |
+
+The 2019 links to Universal Analytics properties for `alter-rebbe.org` and `dub.podval.org` are obsolete.
+
+## Verification
+
+Search Console domain ownership is a `google-site-verification` TXT record at each domain apex.
+The records are declared in the Pulumi infrastructure code.
+The [[Cloud Infrastructure]] bot manages that code.
+They are not added by hand, and not through Google's Cloudflare OAuth shortcut.
+Because the records are in that code, Pulumi does not remove them.
+Removing a record loses ownership.
+That is what happened earlier: the records were absent, so the personal logins saw "Add a website".
+The Terraform service accounts `terraform@podval-infra.iam.gserviceaccount.com` and
+`terraform@opentorah-infra.iam.gserviceaccount.com` were added as owners in July 2023.
+They were not the cause.
+The TXT values are not written here.
+
+## Cloudflare analytics
+
+Cloudflare has zone and traffic analytics (proxied traffic only), Web Analytics (cookie-free, beacon-based), and bot
+and security analytics.
+GA4 stays the primary source.
+Cloudflare bot analytics is how to judge bot traffic, such as the roughly 910 Singapore bot sessions on
+`www.alter-rebbe.org`.
+Engaged sessions are the honest measure.
+Cloudflare configuration stays with [[Cloud Infrastructure]].
