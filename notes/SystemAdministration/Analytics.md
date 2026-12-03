@@ -126,17 +126,23 @@ $ curl -sL https://<host>/ | grep -o 'gtag/js?id=G-[A-Z0-9]*'
 
 ## Search Console
 
-Five domain properties.
-Each was verified on 2026-12-03, and the login below is an owner.
-A domain property covers every subdomain, so `podval.org` covers `dub.podval.org` and `www.podval.org`.
+Five domain properties, plus two URL-prefix properties for the Podval hosts.
+Each domain property was verified on 2026-12-03, and the login below is an owner.
+A domain property covers every subdomain.
+A Search Console property can be linked to only one GA4 web stream.
+`podval.org` is not linked to a stream.
+I added two URL-prefix properties, one per host, and linked one stream to each.
+Both are verified through the `podval.org` domain property, and `dub@podval.org` is the owner.
 
-| Domain property | Login |
-|---|---|
-| `podval.org` | `dub@podval.org` |
-| `opentorah.org` | `dub@opentorah.org` |
-| `alter-rebbe.org` | `dub@opentorah.org` |
-| `chumashquestions.org` | `dub@opentorah.org` |
-| `cognomath.org` | `dub@cognomath.org` |
+| Property | Type | Login |
+|---|---|---|
+| `podval.org` | domain | `dub@podval.org` |
+| `https://dub.podval.org/` | URL prefix | `dub@podval.org` |
+| `https://www.podval.org/` | URL prefix | `dub@podval.org` |
+| `opentorah.org` | domain | `dub@opentorah.org` |
+| `alter-rebbe.org` | domain | `dub@opentorah.org` |
+| `chumashquestions.org` | domain | `dub@opentorah.org` |
+| `cognomath.org` | domain | `dub@cognomath.org` |
 
 Grok Bot reaches Search Console through one login per organization.
 The labels are the same as for Analytics.
@@ -149,15 +155,17 @@ The connector is read-only by preference.
 
 ## Search Console links
 
-Link a GA4 web stream to its Search Console domain property.
-GA Admin > Product links > Search Console links > Link > Choose accounts (pick the domain property) > Confirm > Next >
-pick the web stream > Next > Submit.
+Link a GA4 web stream to one Search Console property.
+GA Admin > Product links > Search Console links > Link > Choose accounts (pick the property) > Confirm > Next > pick
+the web stream > Next > Submit.
 That needs Owner in Search Console and Editor in GA4.
+One property, one stream: Podval uses the URL-prefix properties, and the other streams use the domain property.
+I linked each of these on 2026-12-03.
 
-| Web stream | Domain property |
+| Web stream | Search Console property |
 |---|---|
-| `dub.podval.org` | `podval.org` |
-| `www.podval.org` | `podval.org` |
+| `dub.podval.org` | `https://dub.podval.org/` |
+| `www.podval.org` | `https://www.podval.org/` |
 | `www.alter-rebbe.org` | `alter-rebbe.org` |
 | `www.chumashquestions.org` | `chumashquestions.org` |
 | `www.opentorah.org` | `opentorah.org` |
