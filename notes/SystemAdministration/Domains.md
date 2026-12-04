@@ -73,7 +73,8 @@ For each domain:
 ## Pulumi library
 
 Three organizations use `org.podval.tools:org.podval.tools.pulumi` ([github.com/dubinsky/pulumi](https://github.com/dubinsky/pulumi),
-checkout `~/Podval/pulumi`) from their `infra` repositories — GCP org, buckets, groups, and Cloudflare DNS:
+checkout `~/Podval/pulumi`) from their `infra` repositories — GCP org, buckets, groups, Cloudflare DNS, and Cloudflare
+Zero Trust ([[Pulumi]]):
 
 | Org | Checkout | Repo | Cloudflare account | Pulumi stack |
 |---|---|---|---|---|
@@ -129,6 +130,11 @@ SSL is Full (not strict).
 Always Use HTTPS, `min_tls_version` 1.2, DNSSEC `active`, and CAA are on everywhere.
 Email Routing is unconfigured.
 No tunnels, no Pages projects, and R2 is not enabled on any account.
+
+A tunnel for [[Gramps]] at `gramps.podval.org` is the pending setup: remotely-managed tunnel, proxied DNS, Access in
+front.
+It is not applied.
+See [[Pulumi]].
 
 ## Current state (podval)
 
@@ -192,8 +198,9 @@ That is the right kind for automation — keep them; do not switch to user token
 Each `.envrc` sets `CLOUDFLARE_API_TOKEN`.
 Grants are consistent enough to run `DnsZone`: Zone DNS Edit, Zone Edit, Zone Settings Edit, and Single Redirects
 (rulesets work).
-`GET /zones` also reports `#waf:edit` / Page Shield / SSL Read — WAF package APIs 403, tunnels list as empty 200; those
-are not extra checkboxes that matter.
+`GET /zones` also reports `#waf:edit` / Page Shield / SSL Read — WAF package APIs 403; those are not extra checkboxes
+that matter.
+Listing tunnels returns an empty 200.
 Page Rules API returns 1011 for the account-owned Pulumi tokens; a user-level OAuth connection returns an empty list (no
 page rules on any zone).
 Unused (Single Redirects instead).
@@ -202,6 +209,13 @@ All three Pulumi tokens can PATCH `always_use_https` (CognoMath used to 403; it 
 CognoMath can also read Universal SSL / certificate packs; Podval and OpenTorah 403 those — extra on CognoMath, not
 required.
 No expiry.
+
+Zero Trust needs three more account permissions, which I have not approved adding: Cloudflare Tunnel; Access: Apps and
+Policies; and Access: Organizations, Identity Providers, and Groups.
+`pulumi up` needs Edit on those.
+Read-only `pulumi preview` needs Read.
+The zone grants already on the token stay.
+See [[Pulumi]].
 
 Other tokens:
 
@@ -289,4 +303,7 @@ Assistant access is [[Grok Bot Access]].
 Publishing a web UI is a separate choice.
 `tailscale serve` stays on the tailnet, and Funnel is off.
 No Cloudflare Tunnel is running.
-See [[Tailscale]].
+[[Gramps]] at `gramps.podval.org` is the pending one.
+`cloudflared` runs on that guest.
+Remote SSH stays this tailnet.
+See [[Tailscale]] and [[Pulumi]].

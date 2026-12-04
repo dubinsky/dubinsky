@@ -43,6 +43,18 @@ On this desktop the files are in `~/<Org>/Keys/`.
 | OpenTorah | `terraform-opentorah-infra.json`, `opentorah-cloudflare-api-token.txt` | `grok-bot-opentorah-infra.json`, `grok-bot-opentorah-cloudflare-api-token.txt` |
 | CognoMath | `terraform-cognomath-infra.json`, `cognomath-cloudflare-api-token.txt` | `grok-bot-cognomath-infra.json`, `grok-bot-cognomath-cloudflare-api-token.txt` |
 
+The program no longer writes `grok-bot-<org>-infra.json`.
+That file is the secret stack output `grokBotKey`.
+After a `pulumi up` that includes the library, and again after a key rotation, I regenerate it on this desktop:
+
+```shell
+pulumi stack output --show-secrets grokBotKey > ~/<Org>/Keys/grok-bot-<org>-infra.json
+```
+
+The bot uses the file.
+It does not produce it.
+See [[Pulumi#Secrets]].
+
 The desktop runs Pulumi as `terraform@<project>.iam.gserviceaccount.com`.
 The bot runs as `grok-bot@<project>.iam.gserviceaccount.com`.
 At org level, `grok-bot` has only `roles/browser`, `roles/iam.securityReviewer`, `roles/iam.serviceAccountViewer`,
@@ -54,6 +66,10 @@ State is in `gs://state.podval.org`, `gs://state.opentorah.org`, and `gs://state
 The grok-bot Cloudflare token on each account is read-only.
 The grants are Zone, DNS, Zone Settings, and Single Redirect Read.
 Write attempts were verified to be denied.
+Preview of a tunnel or an Access app also needs Read on Cloudflare Tunnel, Access: Apps and Policies, and Access:
+Organizations, Identity Providers, and Groups.
+Those reads are not on the token.
+I have not approved adding them.
 
 Each org's `grok-bot` service account has the Google Workspace Groups Reader admin role.
 `grok-bot@podval-infra.iam.gserviceaccount.com` is assigned in the podval.org Workspace,
@@ -110,10 +126,18 @@ A stack that still records the old version makes the next preview download that 
 ## Tunnels
 
 No Cloudflare Tunnel is running.
-The old tunnel container (LXC 104) was destroyed.
+The old tunnel container was destroyed.
 See [[ProxMox]].
-A tunnel for a homelab web app, a name on `podval.org`, and Cloudflare Access in front of it, would be DNS and Access
-on this bot's Cloudflare account.
-I would run `pulumi up` on this desktop.
+
+The library can create a remotely-managed tunnel, proxied DNS to it, and a self-hosted Access application.
+`podval-infra` publishes [[Gramps]] at `gramps.podval.org` that way.
+`cloudflared` runs on the Gramps guest.
+Relatives sign in with Google.
+The allow list starts with me.
+Sessions last 24 hours.
+It is not applied.
+When it is applied, I run `pulumi up` on this desktop.
 The bot does not.
+The Cloudflare token still lacks Tunnel and Access permissions.
+See [[Pulumi]], [[Domains]], and [[Gramps]].
 How that compares with Tailscale Funnel is in [[Tailscale]].

@@ -119,27 +119,30 @@ Traffic goes through Tailscale's relay, and that path has bandwidth limits.
 Funnel only serves ports 443, 8443, and 10000.
 There is no WAF and no rate limiting.
 
-### Cloudflare Tunnel
+### Cloudflare Tunnel (pending)
 
-`cloudflared` in this container would dial out.
-No port has to be opened on the router.
-The name would be one on `podval.org`, such as `gramps.podval.org`.
-The Cloud Infrastructure bot would own the Cloudflare side.
-See [[Cloud Infrastructure]].
+`podval-infra` publishes this app at `gramps.podval.org`.
+`cloudflared` runs on this guest and dials out.
+No new port opens on the router.
+Pulumi creates a remotely-managed tunnel, proxied DNS, and a self-hosted Access application.
+Relatives sign in with Google.
+The allow list starts with me.
+Sessions last 24 hours.
+A stranger does not reach the Gramps login.
+It is not applied.
+See [[Pulumi]] and [[Cloud Infrastructure]].
 
-Cloudflare Access can sit in front: an email one-time code, or a Google login, and an allow-list of people.
-A stranger would not reach the Gramps login.
-The same front can do WAF and rate limiting, and the name is ours.
-
-Cloudflare terminates TLS and sees the traffic.
-`cloudflared` is another daemon, and the service then depends on Cloudflare.
-The config is split between the Cloudflare dashboard and Pulumi.
+Cloudflare terminates TLS.
+The service depends on Cloudflare.
+The Google OAuth clients are created once in the console.
+See [[Pulumi#Google OAuth clients]].
 
 ### Verdict
 
-For anything that holds data on living people, Tunnel plus Access is the cleaner and safer of the two.
-Funnel is for throwaway or already-public content.
+Tunnel plus Access is the gate for this tree.
+Funnel stays off.
+The `gramps.podval.org` setup above is not applied yet.
 See [[Tailscale]].
 
-If this is opened, turn off self-registration and use strong passwords.
+When it is applied, turn off self-registration and use strong passwords.
 Passwords are not in these notes.
