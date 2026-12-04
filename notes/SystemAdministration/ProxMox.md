@@ -230,6 +230,7 @@ No vzdump/PBS jobs.
 `/var/lib/vz/dump` is empty.
 Later: scheduled `vzdump` of the Home Assistant VM, the Frigate VM, and the UniFi container (and the small LXCs if
 wanted) onto that disk or PBS, not onto `local-lvm` next to the guests.
+See [[Backup]].
 
 ## Mount
 
