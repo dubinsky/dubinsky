@@ -414,9 +414,6 @@ It is not fetched.
 `mailto:` has no host, so it is not a self-link.
 `www.alter-rebbe.org` and `alter-rebbe.org` are different hosts.
 
-Generation still reads `url` and `attribution.url`.
-The README still says `attribution.link`.
-
 ### SEO
 
 `Seo.head` is the `{% seo %}` stand-in: derived `<head>` tags from site config and front matter, no extra keys.
