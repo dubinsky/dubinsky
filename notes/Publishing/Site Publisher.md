@@ -1661,9 +1661,9 @@ A supplied marker does not skip or reshuffle later notes.
 The same marker may appear on more than one note.
 A blank value is absent.
 
-**Errors** (all in `PageError.all`; kebab-case `Kind.id`): `UnknownFootnote`; `OrphanFootnote` (body with no tree site
-and no id in any harvested `nodes`); `FootnoteScopeConflict` (two tables, or table plus running text, or two nested
-parents; fallback Document); `FootnoteNesting`; `FootnoteCycle`.
+**Errors** (all in `PageErrorKind.all`; kebab-case `PageErrorKind.id`): `UnknownFootnote`; `OrphanFootnote` (body with
+no tree site and no id in any harvested `nodes`); `FootnoteScopeConflict` (two tables, or table plus running text, or
+two nested parents; fallback Document); `FootnoteNesting`; `FootnoteCycle`.
 
 ### Task lists
 
