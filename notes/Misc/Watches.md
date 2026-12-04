@@ -73,3 +73,13 @@ How to turn a NATO strap into a single-pass strap by snipping off the short unde
 quickly heat-sealing the cut edge with a lighter so it doesn't fray.
 That can't be undone, but afterward the buckle and keepers slide anywhere:
 [Crown & Buckle's how-to](https://www.crownandbuckle.com/blog/single-layer-natos/).
+
+The Casio MQ-24's stock spring bars are thick, and the gap under them is tight.
+An owner of the MQ-24-7B2LLJF found that a 1.2 mm NATO (Airself) would not go on with the bars that came with the strap,
+but 1.3 mm-diameter × 16 mm bars let it thread on smoothly:
+[日常グラフィティ](https://nichijou-graffiti.com/cassis-spring-bar-review/) (1 Feb 2024;
+install write-up: https://nichijou-graffiti.com/airself-nato-belt-review/).
+A later 2026 post by the same author says the bars eventually started coming out, possibly because the lug holes were
+stressed during the first install.
+US source for 1.30 mm extra-thin double-flanged 16 mm bars (pack of 10):
+https://www.esslinger.com/watch-band-pin-1-30mm-extra-thin-double-flanged-stainless-steel-spring-bars-package-of-10/
