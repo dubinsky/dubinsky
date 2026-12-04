@@ -67,7 +67,7 @@ dialog offers an RPM download.
 Start from the app menu or `grok-bot`.
 The app checks for updates on its own.
 Upgrade in-app: **Settings → Updates → Check for Updates**, then **Restart to Update**.
-`omarchy update` does not touch it.
-Its mise step updates Grok Build (`grok`).
+`omarchy update` does not touch the AppImage or the Grok Build CLI.
+The CLI is installed by [[dotfiles]] `bootstrap.d/grok.sh` and updates with `grok update`.
 
 Not Grok Build (`grok`).

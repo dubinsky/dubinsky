@@ -79,8 +79,10 @@ AUR packages that `bootstrap.d` installs:
 FreeCAD is official `freecad` plus `python-shapely`.
 IfcOpenShell is not installed.
 
-Grok Build (`grok`) is installed by `bootstrap.d/grok.sh` from the mise tool spec in `~/.config/mise/config.toml`.
-That is the official binary, not the npm package `npm:@xai-official/grok`.
+Grok Build (`grok`) is installed by `bootstrap.d/grok.sh`.
+That script runs the unified installer at `https://x.ai/cli/unified/install.sh`, which is the 2.x CLI.
+`~/.grok/config.toml` selects the `unified` channel, so later updates are `grok update`.
+It is not a mise tool, not the npm package `npm:@xai-official/grok`, and not Grok Bot.
 Grok Bot is not part of bootstrap.
 
 House skills live in `~/.grok/skills/` and are tracked in this dotfiles repo:
