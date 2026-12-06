@@ -602,9 +602,10 @@ The facsimile aside reads `data-missing` and `data-error` from its status elemen
 
 Supported: [[Markdown]], [[AsciiDoc]], HTML, [[TEI]], [[DocBook]].
 
-Site CSS (including `tei.css`) and MathJax ship on every HTML page so a transcluded fragment still has its dialect’s
-look and math.
+Site CSS (including `tei.css`) ships on every HTML page so a transcluded fragment still has its dialect’s look.
 We might later load less by calculating which dialects are actually present on the page.
+MathJax ships on every HTML page.
+The script adds `$...$` as inline math.
 See [[#Transclusion]].
 
 ### Front matter
@@ -915,8 +916,8 @@ Cloudflare does **not** auto longest-match.
 Slash-delimited patterns avoid `lvia1799-2` vs `lvia1799-2-2`.
 Same map drives find, link shortening, Worker, and local serve.
 
-**Pricing (Workers, 2026):** Free: 100k Worker requests/day, 10 ms CPU, $0.
-Paid: $5/month includes 10M requests then $ 0.30/million; no egress.
+**Pricing (Workers, 2026):** Free: 100k Worker requests/day, 10 ms CPU, <span>$0</span>.
+Paid: <span>$5</span>/month includes 10M requests then <span>$ 0.30</span>/million; no egress.
 Prefix-only routes should stay on Free for this archive; Paid is headroom if bots hit the short URLs hard.
 Confirm [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/).
 

@@ -1,7 +1,6 @@
 ---
 title: natural-deduction
 date: '2019-04-24T18:40:00.000-04:00'
-math: true
 ---
 
 ## Natural Deduction ##
@@ -45,11 +44,14 @@ $$ \frac {A \land B} A \land_E $$
 
 Assumption (premis $A$ of a hypothetical derivation of $C$): $ C (A) $
 
-$$ \frac {A \quad B}{(A \land B)} \land_I \qquad \qquad \frac {A \land B} A {\land_E}_1 \qquad \frac {A \land B} B {\land_E}_2 $$
+$$ \frac {A \quad B}{(A \land B)} \land_I \qquad \qquad \frac {A \land B} A {\land_E}_1 \qquad \frac {A \land B} B
+{\land_E}_2 $$
 
-$$ \frac A { A \lor B } {\lor_I}_1 \qquad \frac B { A \lor B } {\lor_I}_2 \qquad \qquad \frac { A \lor B \quad C (A) \quad C (B) } C \lor_E $$
+$$ \frac A { A \lor B } {\lor_I}_1 \qquad \frac B { A \lor B } {\lor_I}_2 \qquad \qquad \frac { A \lor B \quad C (A)
+\quad C (B) } C \lor_E $$
 
-$$ \frac { B (A) } { A \Rightarrow B }  \Rightarrow_I \qquad \qquad  \frac { A \quad A \Rightarrow B } B \Rightarrow_E $$
+$$ \frac { B (A) } { A \Rightarrow B }  \Rightarrow_I \qquad \qquad  \frac { A \quad A \Rightarrow B } B \Rightarrow_E
+$$
 
 TODO quantifiers
 
@@ -58,7 +60,7 @@ $$ \frac \bot A \bot^I \qquad \qquad \frac { \bot (~ A) } A \bot^C $$
 ## References ##
 
 ["Natural Deduction: A Proof-Theoretical Study"](https://www.amazon.com/Natural-Deduction-Proof-Theoretical-Study-Mathematics/dp/0486446557),
-  Dag Prawitz, 1965
+Dag Prawitz, 1965
   
 "Logical Basis of Metaphysics", Dummet, 1976
 
@@ -76,7 +78,9 @@ $$ \frac \bot A \bot^I \qquad \qquad \frac { \bot (~ A) } A \bot^C $$
 
 “Logical Frameworks - A Brief Introduction”, Pfenning, 2002.
 
-“Computation and Reasoning: a Type Theory for Computer Science”. Luo, 1994. (Not found online)
+“Computation and Reasoning: a Type Theory for Computer Science”.
+Luo, 1994.
+(Not found online)
 
 "A unifying theory of dependent types" (Luo)
 
@@ -108,6 +112,7 @@ $$ \frac \bot A \bot^I \qquad \qquad \frac { \bot (~ A) } A \bot^C $$
 
 "Type Theory and Formal Proof", Nederpelt & Geuvers, 2014
 
-"When is one thing equal to some other thing?" (Mazur)
+"When is one thing equal to some other thing?"
+(Mazur)
 
 "Isomorphism is Equality" (Coquand)
