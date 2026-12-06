@@ -54,6 +54,7 @@ DNS and Access are Pulumi on the Podval Cloudflare account.
 I run `pulumi up` on this desktop.
 The bot does not.
 It was applied on 2026-12-05.
+I verified it end to end on 2026-12-06.
 See [[Pulumi]], [[Cloud Infrastructure]], and [[Gramps]].
 
 Access sits in front: Google login, and an allow-list that starts with me.

@@ -66,10 +66,11 @@ State is in `gs://state.podval.org`, `gs://state.opentorah.org`, and `gs://state
 The grok-bot Cloudflare token on each account is read-only.
 The grants are Zone, DNS, Zone Settings, and Single Redirect Read.
 Write attempts were verified to be denied.
-Preview of a tunnel or an Access app also needs Read on Cloudflare Tunnel, Access: Apps and Policies, and Access:
-Organizations, Identity Providers, and Groups.
-Those reads are not on the token.
-I have not approved adding them.
+On the Podval account the read-only token also has Read on Cloudflare One Connector: cloudflared, Access: Apps,
+Access: Policies, Access: Identity Providers, and Access: Organizations.
+That is what `pulumi preview` of the [[Gramps]] tunnel and Access application needs.
+The Pulumi token on that account has Edit on the same policies.
+OpenTorah and CognoMath do not.
 
 Each org's `grok-bot` service account has the Google Workspace Groups Reader admin role.
 `grok-bot@podval-infra.iam.gserviceaccount.com` is assigned in the podval.org Workspace,
@@ -136,8 +137,9 @@ Relatives sign in with Google.
 The allow list starts with me.
 Sessions last 24 hours.
 It was applied on 2026-12-05.
+I verified it end to end on 2026-12-06.
 I run `pulumi up` on this desktop.
 The bot does not.
-The grok-bot Cloudflare token still lacks Tunnel and Access permissions.
-See [[Pulumi]], [[Domains]], and [[Gramps]].
+The Podval grok-bot token has Read on the tunnel and Access policies.
+See [[Pulumi]], [[Domains#API tokens]], and [[Gramps]].
 How that compares with Tailscale Funnel is in [[Tailscale]].

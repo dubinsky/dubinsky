@@ -131,9 +131,10 @@ Always Use HTTPS, `min_tls_version` 1.2, DNSSEC `active`, and CAA are on everywh
 Email Routing is unconfigured.
 No tunnels, no Pages projects, and R2 is not enabled on any account.
 
-A tunnel for [[Gramps]] at `gramps.podval.org` is the pending setup: remotely-managed tunnel, proxied DNS, Access in
-front.
-It is not applied.
+Since 2026-12-05 the Podval account has a remotely-managed tunnel `gramps` for [[Gramps]] at `gramps.podval.org`:
+proxied CNAME `gramps` to `<tunnel>.cfargotunnel.com`, and Access in front.
+I verified it end to end on 2026-12-06.
+OpenTorah and CognoMath still have no tunnels.
 See [[Pulumi]].
 
 ## Current state (podval)
@@ -145,7 +146,7 @@ Pulumi stack `podval-infra` / `dev` is clean.
 
 | Zone | Role |
 |---|---|
-| `podval.org` | GitHub Pages, orange-cloud CNAME `@` → `www` → `dubinsky.github.io` + Always Use HTTPS. Extra CNAMEs stay grey: Workspace `calendar`, `docs`, `drive`, `email`, `groups`, `hangouts`, `mail`, `sheets`, `slides` → `ghs.googlehosted.com` (DNS-only), `dub` → GitHub Pages, `nina` → `ghs.google.com` (Blogger), `ha` + its ACME name → Nabu Casa. |
+| `podval.org` | GitHub Pages, orange-cloud CNAME `@` → `www` → `dubinsky.github.io` + Always Use HTTPS. Extra CNAMEs stay grey: Workspace `calendar`, `docs`, `drive`, `email`, `groups`, `hangouts`, `mail`, `sheets`, `slides` → `ghs.googlehosted.com` (DNS-only), `dub` → GitHub Pages, `nina` → `ghs.google.com` (Blogger), `ha` + its ACME name → Nabu Casa. Proxied CNAME `gramps` → `<tunnel>.cfargotunnel.com` ([[Gramps]]). |
 | `podval.dev` | Auxiliary: dummy A + 301 → `https://www.podval.org` |
 
 Dynamic DNS was configured for a while.
@@ -200,7 +201,8 @@ Grants are consistent enough to run `DnsZone`: Zone DNS Edit, Zone Edit, Zone Se
 (rulesets work).
 `GET /zones` also reports `#waf:edit` / Page Shield / SSL Read — WAF package APIs 403; those are not extra checkboxes
 that matter.
-Listing tunnels returns an empty 200.
+OpenTorah and CognoMath list no tunnels.
+Podval has the `gramps` tunnel.
 Page Rules API returns 1011 for the account-owned Pulumi tokens; a user-level OAuth connection returns an empty list (no
 page rules on any zone).
 Unused (Single Redirects instead).
@@ -210,11 +212,12 @@ CognoMath can also read Universal SSL / certificate packs; Podval and OpenTorah 
 required.
 No expiry.
 
-Zero Trust needs three more account permissions, which I have not approved adding: Cloudflare Tunnel; Access: Apps and
-Policies; and Access: Organizations, Identity Providers, and Groups.
-`pulumi up` needs Edit on those.
-Read-only `pulumi preview` needs Read.
+On the Podval account, the Pulumi token and the read-only token both have these account policies: Cloudflare One
+Connector: cloudflared; Access: Apps; Access: Policies; Access: Identity Providers; Access: Organizations.
+The Pulumi token has Edit.
+The read-only token has Read.
 The zone grants already on the token stay.
+OpenTorah and CognoMath have no tunnel, and those account policies are not on their tokens.
 See [[Pulumi]].
 
 Other tokens:
@@ -302,8 +305,7 @@ Assistant access is [[Grok Bot Access]].
 
 Publishing a web UI is a separate choice.
 `tailscale serve` stays on the tailnet, and Funnel is off.
-No Cloudflare Tunnel is running.
-[[Gramps]] at `gramps.podval.org` is the pending one.
-`cloudflared` runs on that guest.
+[[Gramps]] is on the Internet at `gramps.podval.org`, through the tunnel on that guest.
+Applied 2026-12-05, and I verified it end to end on 2026-12-06.
 Remote SSH stays this tailnet.
 See [[Tailscale]] and [[Pulumi]].
