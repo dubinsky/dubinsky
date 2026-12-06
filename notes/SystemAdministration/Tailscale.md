@@ -42,7 +42,7 @@ There is no WAF and no rate limiting.
 
 Funnel is acceptable only for throwaway or already-public content.
 Anything with data on living people stays off it. [[Gramps]] is the case written down.
-See [[Gramps#Internet access (not enabled)]].
+See [[Gramps#Internet access]].
 
 ## Cloudflare Tunnel
 
@@ -53,7 +53,7 @@ For [[Gramps]] that name is `gramps.podval.org`.
 DNS and Access are Pulumi on the Podval Cloudflare account.
 I run `pulumi up` on this desktop.
 The bot does not.
-It is not applied.
+It was applied on 2026-12-05.
 See [[Pulumi]], [[Cloud Infrastructure]], and [[Gramps]].
 
 Access sits in front: Google login, and an allow-list that starts with me.
@@ -74,7 +74,7 @@ LXC 103 (`cloudflare-ddns`) updated a Cloudflare A record.
 Nothing used it.
 It was destroyed 2026-11-18.
 Do not recreate either container.
-The pending [[Gramps]] tunnel runs `cloudflared` on the Gramps guest.
+The [[Gramps]] tunnel runs `cloudflared` on the Gramps guest.
 Remote SSH is this tailnet, not a tunnel and not a port forward.
 See [[Domains]] and [[ProxMox]].
 
