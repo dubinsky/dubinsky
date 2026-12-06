@@ -125,7 +125,7 @@ A stack that still records the old version makes the next preview download that 
 
 ## Tunnels
 
-No Cloudflare Tunnel is running.
+The [[Gramps]] tunnel is running.
 The old tunnel container was destroyed.
 See [[ProxMox]].
 
@@ -135,9 +135,9 @@ The library can create a remotely-managed tunnel, proxied DNS to it, and a self-
 Relatives sign in with Google.
 The allow list starts with me.
 Sessions last 24 hours.
-It is not applied.
-When it is applied, I run `pulumi up` on this desktop.
+It was applied on 2026-12-05.
+I run `pulumi up` on this desktop.
 The bot does not.
-The Cloudflare token still lacks Tunnel and Access permissions.
+The grok-bot Cloudflare token still lacks Tunnel and Access permissions.
 See [[Pulumi]], [[Domains]], and [[Gramps]].
 How that compares with Tailscale Funnel is in [[Tailscale]].

@@ -33,8 +33,8 @@ Travel is https://gramps.tailc87f26.ts.net, via `tailscale serve`, tailnet only.
 `tailscale serve` still proxies to 127.0.0.1:5000.
 The node uses `--accept-dns=false`.
 Leave Tailscale Funnel off.
-The tree has data on living people, so this is not public.
-See [[#Internet access (not enabled)]].
+The tree has data on living people.
+See [[#Internet access]].
 
 The Grok bot's admin path is `ssh gramps`: `root@192.168.1.239`, with `ProxyJump pve`.
 See [[Grok Bot Access]].
@@ -95,9 +95,9 @@ For looking people up, the web app is enough.
 Imported 2026-11-29 from a MyHeritage GEDCOM: 191 people and 67 families.
 2 alternate names, about 30 census/draft citation lines, and the 28 media files did not come through.
 
-## Internet access (not enabled)
+## Internet access
 
-The UI is not on the public Internet.
+Since 2026-12-05 the public URL is https://gramps.podval.org.
 On the LAN it is http://192.168.1.239.
 On the tailnet it is https://gramps.tailc87f26.ts.net, via `tailscale serve` to `127.0.0.1:5000`.
 Funnel is off.
@@ -119,17 +119,21 @@ Traffic goes through Tailscale's relay, and that path has bandwidth limits.
 Funnel only serves ports 443, 8443, and 10000.
 There is no WAF and no rate limiting.
 
-### Cloudflare Tunnel (pending)
+### Cloudflare Tunnel
 
 `podval-infra` publishes this app at `gramps.podval.org`.
-`cloudflared` runs on this guest and dials out.
+The tunnel is named `gramps`.
+It is remotely managed.
+Pulumi in `podval-infra` defines it.
+`cloudflared` runs as a systemd service on this guest and dials out.
+It forwards to `127.0.0.1:5000`.
 No new port opens on the router.
-Pulumi creates a remotely-managed tunnel, proxied DNS, and a self-hosted Access application.
-Relatives sign in with Google.
-The allow list starts with me.
+Cloudflare Access sits in front.
+Sign-in is Google only.
+The allow list is email addresses.
+It starts with me.
 Sessions last 24 hours.
-A stranger does not reach the Gramps login.
-It is not applied.
+A stranger does not reach Gramps.
 See [[Pulumi]] and [[Cloud Infrastructure]].
 
 Cloudflare terminates TLS.
@@ -137,12 +141,31 @@ The service depends on Cloudflare.
 The Google OAuth clients are created once in the console.
 See [[Pulumi#Google OAuth clients]].
 
+### Gramps Web sign-in
+
+Gramps Web's own Google sign-in (OIDC) is on.
+`GRAMPSWEB_BASE_URL` is https://gramps.podval.org.
+Self-registration is off.
+Local password login stays.
+The `genealogy` editor, used by the Genealogy Grok bot, needs it.
+There is no group or role mapping.
+Passwords are not in these notes.
+
+Google sign-in in Gramps works only on the public URL.
+The LAN and tailnet URLs keep working with password login.
+
+### Adding a relative
+
+Add their Google email to the Access allow list in Pulumi.
+They sign in with Google twice: Cloudflare, then Gramps.
+Gramps creates a disabled account `google_<email>`.
+An owner activates it in Settings → Administration → Manage users.
+The role is read-only.
+
+My own Google login creates a separate account, unless I first link Google to my local account under User Settings → Linked sign-in methods.
+
 ### Verdict
 
 Tunnel plus Access is the gate for this tree.
 Funnel stays off.
-The `gramps.podval.org` setup above is not applied yet.
 See [[Tailscale]].
-
-When it is applied, turn off self-registration and use strong passwords.
-Passwords are not in these notes.
