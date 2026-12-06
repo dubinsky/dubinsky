@@ -33,6 +33,7 @@ Travel is https://gramps.tailc87f26.ts.net, via `tailscale serve`, tailnet only.
 `tailscale serve` still proxies to 127.0.0.1:5000.
 The node uses `--accept-dns=false`.
 Leave Tailscale Funnel off.
+On the Internet it is https://gramps.podval.org, since 2026-12-05.
 The tree has data on living people.
 See [[#Internet access]].
 
@@ -98,6 +99,7 @@ Imported 2026-11-29 from a MyHeritage GEDCOM: 191 people and 67 families.
 ## Internet access
 
 Since 2026-12-05 the public URL is https://gramps.podval.org.
+I verified that path end to end on 2026-12-06.
 On the LAN it is http://192.168.1.239.
 On the tailnet it is https://gramps.tailc87f26.ts.net, via `tailscale serve` to `127.0.0.1:5000`.
 Funnel is off.
@@ -125,14 +127,23 @@ There is no WAF and no rate limiting.
 The tunnel is named `gramps`.
 It is remotely managed.
 Pulumi in `podval-infra` defines it.
-`cloudflared` runs as a systemd service on this guest and dials out.
+It was applied on 2026-12-05.
+`cloudflared` runs on this guest as `cloudflared-gramps.service` and dials out.
+The package comes from Cloudflare's apt repository.
+The unit reads the connector token from a root-only file with `--token-file`.
+It holds 4 connections to two nearby Cloudflare edge locations, for redundancy.
+On 2026-12-06 those were `bos01`, `bos03`, `ewr15`, and `ewr16` (Boston and Newark).
+Those names are Cloudflare data centers.
 It forwards to `127.0.0.1:5000`.
 No new port opens on the router.
-Cloudflare Access sits in front.
-Sign-in is Google only.
-The allow list is email addresses.
+Cloudflare Access is the edge gate.
+Only an allow-listed Google account reaches this guest.
+Sign-in is Google only, and the browser is sent straight to Google.
+The allow list is the reusable policy `allow-emails`.
 It starts with me.
-Sessions last 24 hours.
+The Access application session in code is 24 hours.
+The Zero Trust organization has its own session length.
+Gramps has a third, in its own config.
 A stranger does not reach Gramps.
 See [[Pulumi]] and [[Cloud Infrastructure]].
 
@@ -143,7 +154,8 @@ See [[Pulumi#Google OAuth clients]].
 
 ### Gramps Web sign-in
 
-Gramps Web's own Google sign-in (OIDC) is on.
+Gramps then does its own Google OIDC, which is how a Google account becomes a Gramps user.
+OIDC is on.
 `GRAMPSWEB_BASE_URL` is https://gramps.podval.org.
 Self-registration is off.
 Local password login stays.
