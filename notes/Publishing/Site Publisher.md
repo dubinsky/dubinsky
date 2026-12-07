@@ -406,7 +406,16 @@ A bare host is a relative path.
 The TEI publisher `ptr` takes the site link, and the authority `ptr` takes `https://` plus `attribution.domain` plus `/`,
 because `@target` is a URI.
 The same absolute `https` form is the canonical link, `og:url`, JSON-LD `url` and `@id`, `hreflang`, the sitemap `loc`,
-the Atom links and ids and `xml:base`, the `robots.txt` Sitemap line, and the mentions JSON href and url.
+citation sentences, `describedby`, and the mentions JSON url.
+A page whose file name is `index` drops that file only when that directory will not 301 to another file.
+`/index.html` is `/`, and `/notes/index.html` is `/notes/`.
+A nested index under an alias prefix stays the written file.
+See Collection aliases.
+`archive-index.html` is a different file name and stays.
+In-page links stay on the written `index.html` path.
+Atom links, Atom ids, and `xml:base` stay on the written path.
+An Atom id drops only `.html`, so a directory index id is still `…/notes/index`.
+The `robots.txt` Sitemap line is the sitemap file.
 The scheme is `https` for a site whose old `url` said `http`.
 
 A link whose host equals `domain` is a self-link, for `http` and for `https`.
@@ -421,8 +430,8 @@ Document title is `display title | site title` (home, or when they match, is jus
 The display title is the sidecar title when a store or collection has one, and `Page.title` otherwise.
 `og:title` / `twitter:title` and JSON-LD `name` / `headline` are that bare display title.
 Description and author fall back to the site.
-Canonical and `og:url` are `https://` plus `domain` plus the path.
-See Site domain.
+Canonical and `og:url` are `https://` plus `domain` plus the public path from Site domain.
+A directory index uses the directory form only when that directory will not 301 to another file.
 `og:type` is `article` when the page has a date, else `website`.
 JSON-LD `@type` is `WebSite` (home), `BlogPosting` (dated/post), or `WebPage`; the article `itemtype` matches.
 Generator is this publisher (`https://github.com/dubinsky/site-publisher`), including Atom `<generator>`.
@@ -893,9 +902,15 @@ Preview host while `www` stays on the collector: **ng.alter-rebbe.org** (`opento
 
 **Worker, not Transform Rules.** Free Transform Rules are 10; `site.xml` has 48 collection aliases (two patterns each:
 exact `/rgada` and `/rgada/*`).
-A Worker does slash-delimited prefix replace and appends `.html` (GitHub Pages will not serve `/…/003` as `003.html`
-without Jekyll pretty permalinks).
-Browser URL stays short (rewrite, not 301).
+A Worker does slash-delimited prefix replace.
+GitHub Pages will not serve `/…/003` as `003.html` without Jekyll pretty permalinks, so the Worker 301s that request to
+the written file.
+An alias's own index is the exception: its public URL is the directory (`/name/`, `…/57/`).
+`/name`, `/name/index.html`, and a short alias 301 there.
+A nested `index.html` under that same prefix stays the written file, and its canonical URL does too, because `/col/sub/`
+301s to `/col/sub.html`.
+A request that is already the public URL is not redirected.
+Local `serve()` still rewrites in place and answers 200.
 Route the Worker only at alias prefixes (`ng.alter-rebbe.org/rgada*`, …)
 so CSS/JS/images go straight to GitHub and do not count as Worker requests.
 
@@ -926,7 +941,7 @@ Optional `alias` on the TEI `store`/`collection` root (`<collection n="3140" ali
 Not site config and not front-matter `permalink` (that still writes a Refresh leaf).
 Duplicate `alias` values are `PageError.Duplicate`.
 `Page.publishedPath` is the public href; `serve()` rewrites inbound short URLs to the written file.
-Cloudflare Worker uses the generated table (prefix routes, rewrite not 301).
+Cloudflare Worker uses the generated table (prefix routes) and 301s to that public URL.
 
 Local media refs are not page links.
 `AssetRef` rewrites `img@src`, `video`/`audio`/`source@src`, and `object@data` to the published path (relative to the
@@ -975,8 +990,10 @@ Several `entityLists` files are independent catalogs.
 `DirectoryPage` does not dump `ul.page-list` of every file.
 A `listPerson` inside a normal `TEI` document is not filled.
 
-The catalog directory is an identity prefix (`installPrefixAlias`, Worker table): `/name` → `/name/index.html`,
-`/name/{id}` → `/name/{id}.html`.
+The catalog directory is an identity prefix (`installPrefixAlias`, Worker table): find and `serve()` map `/name` to
+`/name/index.html`, and `/name/{id}` to `/name/{id}.html`.
+The Worker 301s `/name` and `/name/index.html` to `/name/`, and leaves `/name/` alone.
+A nested `index.html` under that prefix stays the written file.
 No synthetic `/name.html` dump, no `name`→`names` inbound remap.
 
 No `names` selector.
@@ -1436,7 +1453,10 @@ There is no access date.
 When HEAD exists, the text then says `Git hash` and the full SHA, with a period.
 When `origin` is GitHub, it then gives the file blob URL, the same URL as the GitHub link, with no further period.
 That is not the commit URL.
-`Seo.canonical` is `https://` plus `domain` plus the published path, the same string as `<link rel="canonical">`.
+`Seo.canonical` is `https://` plus `domain` plus the published path.
+A trailing `index.html` is dropped only when that directory will not 301 to another file.
+See Site domain.
+The same string is `<link rel="canonical">`.
 The copied citation's page address is that URL.
 The site title and the attribution party are followed by the bare domain.
 The authority `ptr` is `https://` plus `attribution.domain` plus `/`.

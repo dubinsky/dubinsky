@@ -1,0 +1,256 @@
+Desktop checkouts under `~/Podval`, `~/OpenTorah`, and `~/CognoMath` are included with `includeBuild` when the directory
+exists.
+This note says which part of that is ordinary Gradle and ordinary CI, which part is local, what the platforms leave
+undone, and what an agent does itself.
+Nothing in the "Where the files are" section is committed yet.
+The commit that adds or changes the Action, a workflow, or the install script updates that section in the same commit.
+
+* TOC {:toc}
+
+## What everybody does
+
+Gradle composite builds substitute a project for a Maven module with the same group and name.
+The version on the dependency line is ignored.
+Gradle's description is [Composite builds](https://docs.gradle.org/current/userguide/composite_builds.html).
+
+If the directory is absent, resolution uses the published module.
+That is the normal way to depend on a released library.
+
+Gradle once sketched source dependencies, which would have selected source that matched the requested version.
+That stayed incubating.
+An included build is a module you are editing, not a second spelling of the pin.
+<https://blog.gradle.org/introducing-source-dependencies>
+
+Several CI setups already check a second repository out at the branch name of the first, when that branch exists.
+Bullet Train calls the paired pull requests "join PRs":
+<https://github.com/bullet-train-co/checkout-repo-with-matching-branch>.
+Azure Pipelines users ask for the same match,
+and fall back to the default branch:
+<https://stackoverflow.com/questions/75749580/checkout-matching-branch-in-different-repo-if-it-exists-or-fallback-to-main>
+
+Publishing the library, then bumping the pin in the consumer, is how a released jar sees the change.
+A feature branch is how the unpublished combination is proved.
+
+## What is special here
+
+The default branch is not a join key.
+Bullet Train and the Azure fallback treat the default branch as the branch to use when the names do not match.
+Here they do not match `master`.
+A pull request whose branch exists only in the triggering repository builds against the Maven Central pin.
+`master` does the same.
+A dependency is checked out only when it has a branch of the same name, and that name is not `master`.
+
+The desktop layout is the other special part.
+`settings.gradle` includeBuilds a relative path (`../xml`, `../../Podval/site-publisher`) when that directory contains
+`settings.gradle`.
+The same paths are overridable with `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, `pulumiDir`, and `scalajsGradleDir`.
+On this machine the directories exist, so every build substitutes the checkout.
+CI checks out one repository, so the directories are missing and the pins win.
+
+Each repository will carry `.podval/composites.yml` listing its own path and its direct includes.
+Paths are relative to a root that stands in for `/home/dub`.
+The file names the GitHub repository as well as the path, because `dubinsky/dubinsky` lives at `Podval/dub.podval.org`
+and `opentorah/opentorah` lives at `OpenTorah/opentorah.org`.
+
+```yaml
+repo: opentorah/opentorah
+self: OpenTorah/opentorah.org
+includes:
+  - repo: dubinsky/podval-gradle
+    path: Podval/podval-gradle
+  - repo: dubinsky/site-publisher
+    path: Podval/site-publisher
+  - repo: dubinsky/xml
+    path: Podval/xml
+```
+
+A repository lists only its direct includes.
+The checker-out walks those files and clones each GitHub repository once.
+`podval-gradle` has an empty list, spelled `includes: []`.
+
+The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
+Callers pin it by commit SHA.
+`actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
+That directory is the synthetic `/home/dub`.
+The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
+`working-directory` set to `self`.
+From `OpenTorah/opentorah.org`, `../../Podval/xml` is `Podval/xml`.
+From `Podval/site-publisher`, `../xml` is `Podval/xml`.
+Those strings are already in `settings.gradle`.
+
+A weekly run builds every consumer against `master` of every included repository and keeps one GitHub issue,
+`Composite build drift`, while that is red.
+It is a drift alarm.
+It is not the pull-request gate.
+`dubinsky/podval-infra`, `opentorah/infra`, and `cognomath/infra` are private.
+The public workflow cannot read them with the default token, so each of those three runs its own weekly job and comments
+on the same issue.
+The other thirteen repositories in the closure are public.
+
+One cloud environment contains the whole closure.
+Grok can open a pull request in each selected repository the agent changes.
+<https://docs.grok.com/build/agents-window/cloud-agent/setup#multi-repo-environments>
+
+## What the platform does not do
+
+GitHub Actions checks out the triggering repository only.
+It does not know which Gradle composites that repository has.
+
+`actions/checkout` will not place a second repository at `../../Podval/xml` when the first repository sits at the
+workspace root.
+That path leaves `GITHUB_WORKSPACE`.
+
+The `GITHUB_TOKEN` of a workflow can read the repository that contains the workflow.
+It cannot read the three private infra repositories from a workflow in public `podval-gradle`.
+
+A cloud Build clones the repositories selected for the environment, at their default branches, into directories the docs
+do not name.
+It does not arrange `Podval/`, `OpenTorah/`, and `CognoMath/`.
+It does not check a feature branch out in any repository except the one the task was started on.
+The other clones stay on the snapshot commit.
+<https://docs.grok.com/build/agents-window/cloud-agent/builds#how-builds-handle-git-state>
+
+`repositoryDependencies` in `.cursor/environment.json` does not clone anything.
+It adds git credentials only for the same GitHub owner as the primary repository.
+An OpenTorah repository does not get credentials for `dubinsky/xml` that way, and a clone made only by a script is
+outside the pull-request path.
+<https://docs.grok.com/build/agents-window/cloud-agent/setup#repository-dependencies>
+
+`.cursor/environment.json` is applied on its own only for a single-repo run.
+A multi-repo environment uses it only when the environment's location points at that file.
+<https://docs.grok.com/build/agents-window/cloud-agent/setup#environment-resolution-order>
+
+The install script runs when the Build is prepared, before anyone has asked for a feature branch.
+It cannot check the shared branch out, because it does not know the name.
+
+A Build is a disk snapshot.
+With "Update stale builds" on, an agent whose snapshot is older than the threshold pulls the latest default branch at
+start.
+The threshold defaults to 24 hours.
+`0` pulls on every start.
+
+## What the agent does
+
+The platform will not join the repositories.
+The agent does.
+
+Use one branch name in every repository that this change actually edits.
+Do not use `master` as that name.
+At the start of a feature-branch task, check that `HEAD` of the repository the task was started on is that branch, and
+check it out if a feature branch was requested and `HEAD` is still the default branch.
+In each other repository in the workspace, if a branch of that same name exists, check it out.
+If it does not exist, leave that repository on its current commit.
+Do not check `master` out to stand in for a missing branch.
+
+Create the shared branch in a second repository only when you are about to commit a change there.
+Publish the dependency, bump the pin, then merge the consumer.
+`master` of a consumer must still build against the published pin.
+
+That text is the same words in two places.
+Nothing syncs them.
+
+You read this note.
+
+The TUI (`grok`) reads `~/.grok/rules/composite-builds.md`.
+It does not read the account user rule.
+The file is committed with yadm.
+
+The desktop GUI, the web, and cloud agents read the account user rule under **Customize → Rules**.
+They do not read `~/.grok/rules/`.
+The web is a cloud agent, so it uses that same account rule.
+<https://docs.grok.com/build/agents-window/rules> <https://docs.grok.com/build/agents-window/cloud-agent/best-practices>
+
+An `AGENTS.md` line that names a file outside the repository does not load that file.
+Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
+Repository `AGENTS.md` files do not each carry a copy.
+Neither the user rule nor the yadm file is written yet.
+
+## A library with many consumers
+
+`podval-gradle` is includeBuilt by almost every repository in the closure.
+`site-publisher` is includeBuilt by the sites.
+`xml` is includeBuilt by `site-publisher` and by `opentorah.org`.
+`pulumi` is includeBuilt by the three infra repositories.
+A change in one of those is not a change in every consumer.
+
+On the desktop, and in the cloud environment once the clones exist, a present checkout is substituted into every
+consumer in that workspace.
+That includes consumers the agent is not editing.
+The agent's edit of a site is compiled against the library checkout, which may be ahead of the pin.
+
+CI does not do that.
+A branch `foo` on `xml` changes CI of `site-publisher` only when `site-publisher` also has `foo`.
+The other consumers stay on the published pin.
+Their `master` must keep compiling against that pin until the library is published and the pin is bumped.
+
+So the agent branches a consumer only when that consumer's sources have to change, or when that consumer is the one
+whose behavior is being proved.
+It does not open `foo` on every site because `xml` changed.
+The weekly alarm is the run that builds every consumer against `master` of the library.
+A break shows up there as the one drift issue, not as a red pull request on every consumer.
+
+The order for a breaking library change is: the library branch, the same branch on only the consumers that must change,
+prove those pull requests, publish the library, bump the pins, then merge the consumers.
+Merging a consumer that does not compile against the old pin turns `master` red, and it should.
+
+## Where the files are
+
+| Piece | Path | State |
+|---|---|---|
+| Manifest | `.podval/composites.yml` in each repository of the closure | not committed |
+| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | not committed |
+| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | not committed |
+| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | not committed |
+| Install script | `podval-gradle/bin/layout-composites` | not committed |
+| TUI rule | `~/.grok/rules/composite-builds.md` | not committed |
+| GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | not pasted |
+| Cloud environment | one multi-repo environment for the closure below | not created |
+
+The install script's first half only lists the clone directories and the working directory.
+Grok does not document those paths.
+The half that points Gradle at them is written from that listing.
+A `*Dir` property is set when the relative path in `settings.gradle` does not land on the clone.
+Those properties stay unset on the desktop.
+<https://docs.grok.com/build/agents-window/cloud-agent/builds>
+
+The closure is every git repository on an `includeBuild` edge.
+
+Podval, under `dubinsky/`: `podval-gradle`, `xml`, `site-publisher`, `scalajs-gradle`, `pulumi`, `cross-compile-example`,
+`gphoto-sync`, `dubinsky` (the `dub.podval.org` checkout), `www.podval.org`, `podval-infra`.
+
+OpenTorah, under `opentorah/`: `opentorah`, `alter-rebbe.org`, `chumashquestions.org`, `infra`.
+
+CognoMath, under `cognomath/`: `mathworlds-site`, `infra`.
+
+Outside the closure: `homelab`, the facsimile trees, `htrpipe`, and `Keys`.
+
+`site-publisher` does not includeBuild `opentorah`.
+Only `cross-compile-example` includeBuilds `scalajs-gradle`.
+
+## Follow-up
+
+Move the library `includeBuild` calls into `org.podval.conventions.settings`, reading `.podval/composites.yml`.
+
+`pluginManagement { includeBuild }` of `podval-gradle` stays in each `settings.gradle`.
+The settings plugin is not on the classpath until that include has run.
+The same block still includeBuilds `site-publisher` and `scalajs-gradle` when the plugin id has to resolve from the
+checkout.
+The settings plugin can take the second include, the one in the settings body that substitutes the library.
+
+Not started.
+This plan does not release the conventions plugin.
+Consumers stay on `0.5.0`.
+
+## Rejected
+
+- Checking `master` of every dependency out on every pull request.
+  An unpublished `podval-gradle` commit would change every consumer's CI while those consumers still pin `0.5.0`.
+- `me.champeau.includegit`.
+  It does not work for `pluginManagement { includeBuild }`.
+  <https://melix.github.io/includegit-gradle-plugin/latest/index.html>
+- Git submodules.
+  A submodule SHA is a second pin beside the Maven version.
+- A meta-repository whose only job is `includeBuild`.
+- Snapshots on GitHub Packages.
+- One monorepo.
+  See [[Monorepo]].
