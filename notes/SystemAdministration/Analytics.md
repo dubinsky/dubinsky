@@ -59,7 +59,8 @@ Neither is a [[Site Publisher]] site.
 
 ## Ignored
 
-`www.mathworlds.org` and `app.alter-rebbe.org` are deliberately ignored (still on legacy `UA-154490117-1`).
+`www.mathworlds.org` stays deliberately ignored (still on legacy `UA-154490117-1`).
+`app.alter-rebbe.org` was the old collector, was removed on 2026-12-07, and no longer resolves.
 
 ## Empty accounts
 
@@ -79,8 +80,7 @@ Grok Bot reaches Analytics through three labeled connector accounts:
 - `opentorah` is the `dub@opentorah.org` login
 
 The connector can read reports and edit properties, streams, and names.
-It cannot create accounts, cannot delete accounts, has no data-filter tool, and cannot move a property between
-accounts.
+It cannot create accounts, cannot delete accounts, has no data-filter tool, and cannot move a property between accounts.
 Those steps are done by hand in the Analytics web UI.
 Admin > Account settings > Move to Trash Can.
 Admin > Property settings > Move property.
@@ -156,8 +156,8 @@ The connector is read-only by preference.
 ## Search Console links
 
 Link a GA4 web stream to one Search Console property.
-GA Admin > Product links > Search Console links > Link > Choose accounts (pick the property) > Confirm > Next > pick
-the web stream > Next > Submit.
+GA Admin > Product links > Search Console links > Link > Choose accounts (pick the property) > Confirm > Next > pick the
+web stream > Next > Submit.
 That needs Owner in Search Console and Editor in GA4.
 One property, one stream: Podval uses the URL-prefix properties, and the other streams use the domain property.
 I linked each of these on 2026-12-03.
@@ -189,8 +189,8 @@ The TXT values are not written here.
 
 ## Cloudflare analytics
 
-Cloudflare has zone and traffic analytics (proxied traffic only), Web Analytics (cookie-free, beacon-based), and bot
-and security analytics.
+Cloudflare has zone and traffic analytics (proxied traffic only), Web Analytics (cookie-free, beacon-based), and bot and
+security analytics.
 GA4 stays the primary source.
 Cloudflare bot analytics is how to judge bot traffic, such as the roughly 910 Singapore bot sessions on
 `www.alter-rebbe.org`.

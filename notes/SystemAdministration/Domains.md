@@ -159,7 +159,7 @@ Pulumi stack `opentorah-infra` / `dev` is clean.
 |---|---|
 | `opentorah.org` | GitHub Pages, orange-cloud + Always Use HTTPS, same as `alter-rebbe.org` |
 | `chumashquestions.org` | GitHub Pages, orange-cloud + Always Use HTTPS. Single Redirect `/book.pdf` → `https://www.chumashquestions.org/book/book.pdf` (301); ruleset named `default`. |
-| `alter-rebbe.org` | GitHub Pages, orange-cloud + Always Use HTTPS; extra `app` → Workspace, `store`/`facsimiles` → GCS |
+| `alter-rebbe.org` | GitHub Pages, orange-cloud + Always Use HTTPS; the only extra CNAME is grey `facsimiles` → `c.storage.googleapis.com`. `app` was Cloud Run (not Workspace) and `store` was the old generated bucket; both were removed on 2026-12-07. `app` does not resolve and is not redirected. |
 | `opentorah.dev`, `chabad.dev`, `jewish-calendar.org` | Auxiliary: dummy A + 301 → `https://www.opentorah.org` |
 
 Worker `alter-rebbe-aliases` and its routes on `www.alter-rebbe.org` (about 51 patterns: archive prefixes `lvia*`,
