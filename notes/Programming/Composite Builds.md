@@ -107,8 +107,13 @@ That path leaves `GITHUB_WORKSPACE`.
 The `GITHUB_TOKEN` of a workflow can read the repository that contains the workflow.
 It cannot read the three private infra repositories from a workflow in public `podval-gradle`.
 
-A cloud Build clones the repositories selected for the environment, at their default branches, into directories the docs
-do not name.
+A cloud Build clones the repositories selected for the environment, at their default branches.
+The docs do not name those directories.
+Listing Build `bld-20261208-ec2ee3d6-f906-49b4-955f-381d0594f46d` on environment `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c`
+cloned the sixteen repositories as siblings under `/agent/repos/`.
+The two repositories named `infra` were checked out as `opentorah-infra` and `cognomath-infra`.
+`domain-infra/besom` is inside the `pulumi` checkout.
+That Build's install working directory was `/agent`, and `HOME` was `/home/ubuntu`.
 It does not arrange `Podval/`, `OpenTorah/`, and `CognoMath/`.
 It does not check a feature branch out in any repository except the one the task was started on.
 The other clones stay on the snapshot commit.
@@ -211,16 +216,25 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on local master, not pushed |
 | Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on local master, not pushed |
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on local master, not pushed |
-| Install script | `podval-gradle/bin/layout-composites` | phase 1 on local master, not pushed |
+| Install script | `podval-gradle/bin/layout-composites` | phase 2 on local master, not pushed |
+| Environment file | `podval-gradle/.cursor/environment.json` | on local master, not pushed; dashboard location not set |
 | TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
 | GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | pasted |
-| Cloud environment | one multi-repo environment for the closure below | not created |
+| Cloud environment | `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c` | created |
 
-The install script's first half only lists the clone directories and the working directory.
-Grok does not document those paths.
-The half that points Gradle at them is written from that listing.
-A `*Dir` property is set when the relative path in `settings.gradle` does not land on the clone.
-Those properties stay unset on the desktop.
+The install script lists each clone as `owner/name` and an absolute path.
+It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
+clones under `HOME`.
+It writes `~/.gradle/gradle.properties` only for a `*Dir` property whose relative path does not land on the clone.
+On this layout those properties are `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, and `pulumiDir`, each an absolute
+path under `/agent/repos/`.
+`scalajsGradleDir` stays unset.
+On the desktop the same relative paths already land, so the script leaves `~/.gradle/gradle.properties` alone.
+A key the script owns sits under a full-line comment `# layout-composites <key>`.
+A key without that comment is left in place.
+`.cursor/environment.json` sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
+The multi-repo environment uses that file only after its environment.json location points at it.
+That pointer is not set, and the file is not on the remote until `podval-gradle` is pushed.
 <https://docs.grok.com/build/agents-window/cloud-agent/builds>
 
 The closure is every git repository on an `includeBuild` edge.
