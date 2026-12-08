@@ -172,8 +172,8 @@ An `AGENTS.md` line that names a file outside the repository does not load that 
 Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
 Repository `AGENTS.md` files do not each carry a copy.
 The yadm file is on local master of the dotfiles and is not pushed.
-The account user rule is not pasted yet.
-Paste the paragraphs under "What the agent does", from "When a change spans" through "merge the consumer."
+The account user rule is pasted.
+It is the paragraphs under "What the agent does", from "When a change spans" through "merge the consumer."
 
 ## A library with many consumers
 
@@ -213,7 +213,7 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on local master, not pushed |
 | Install script | `podval-gradle/bin/layout-composites` | phase 1 on local master, not pushed |
 | TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
-| GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | not pasted |
+| GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | pasted |
 | Cloud environment | one multi-repo environment for the closure below | not created |
 
 The install script's first half only lists the clone directories and the working directory.
