@@ -2,8 +2,9 @@ Desktop checkouts under `~/Podval`, `~/OpenTorah`, and `~/CognoMath` are include
 exists.
 This note says which part of that is ordinary Gradle and ordinary CI, which part is local, what the platforms leave
 undone, and what an agent does itself.
-Nothing in the "Where the files are" section is committed yet.
-The commit that adds or changes the Action, a workflow, or the install script updates that section in the same commit.
+The state of each piece is in "Where the files are".
+Local commits are not pushed.
+When one of those files changes, update that table.
 
 * TOC {:toc}
 
@@ -24,8 +25,7 @@ An included build is a module you are editing, not a second spelling of the pin.
 Several CI setups already check a second repository out at the branch name of the first, when that branch exists.
 Bullet Train calls the paired pull requests "join PRs":
 <https://github.com/bullet-train-co/checkout-repo-with-matching-branch>.
-Azure Pipelines users ask for the same match,
-and fall back to the default branch:
+Azure Pipelines users ask for the same match, and fall back to the default branch:
 <https://stackoverflow.com/questions/75749580/checkout-matching-branch-in-different-repo-if-it-exists-or-fallback-to-main>
 
 Publishing the library, then bumping the pin in the consumer, is how a released jar sees the change.
@@ -47,7 +47,7 @@ The same paths are overridable with `podvalGradleDir`, `xmlDir`, `sitePublisherD
 On this machine the directories exist, so every build substitutes the checkout.
 CI checks out one repository, so the directories are missing and the pins win.
 
-Each repository will carry `.podval/composites.yml` listing its own path and its direct includes.
+Each repository carries `.podval/composites.yml` listing its own path and its direct includes.
 Paths are relative to a root that stands in for `/home/dub`.
 The file names the GitHub repository as well as the path, because `dubinsky/dubinsky` lives at `Podval/dub.podval.org`
 and `opentorah/opentorah` lives at `OpenTorah/opentorah.org`.
@@ -69,7 +69,9 @@ The checker-out walks those files and clones each GitHub repository once.
 `podval-gradle` has an empty list, spelled `includes: []`.
 
 The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
-Callers pin it by commit SHA.
+Callers pin it at `f2773d7c648fc432d98ac7c3baec6461c4de177c`.
+That commit is on local `master` and is not on the remote until `podval-gradle` is pushed.
+Push that repository before any workflow that uses the pin.
 `actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
 That directory is the synthetic `/home/dub`.
 The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
@@ -86,6 +88,8 @@ It is not the pull-request gate.
 The public workflow cannot read them with the default token, so each of those three runs its own weekly job and comments
 on the same issue.
 The other thirteen repositories in the closure are public.
+The alarm is not in service yet.
+The workflows are only on local `master`, and `PODVAL_GRADLE_ISSUES_TOKEN` is not created.
 
 One cloud environment contains the whole closure.
 Grok can open a pull request in each selected repository the agent changes.
@@ -134,17 +138,21 @@ The threshold defaults to 24 hours.
 The platform will not join the repositories.
 The agent does.
 
-Use one branch name in every repository that this change actually edits.
-Do not use `master` as that name.
-At the start of a feature-branch task, check that `HEAD` of the repository the task was started on is that branch, and
-check it out if a feature branch was requested and `HEAD` is still the default branch.
-In each other repository in the workspace, if a branch of that same name exists, check it out.
-If it does not exist, leave that repository on its current commit.
-Do not check `master` out to stand in for a missing branch.
+When a change spans more than one repository in the Podval / OpenTorah / CognoMath composite closure, use one branch
+name in every repository you change.
+Do not use master as that name.
+
+At the start of a feature-branch task, in the repository the task was started on, check that HEAD is that branch.
+If HEAD is the default branch and a feature branch was requested, check the feature branch out before editing.
+
+In each other repository in the workspace, if a branch of that same name exists on the remote, check it out.
+If it does not exist, leave the repository on its current commit.
+Do not check out master to stand in for a missing branch.
+The default branch is never a match.
 
 Create the shared branch in a second repository only when you are about to commit a change there.
+master of a consumer must still build against the published Maven Central pins.
 Publish the dependency, bump the pin, then merge the consumer.
-`master` of a consumer must still build against the published pin.
 
 That text is the same words in two places.
 Nothing syncs them.
@@ -163,7 +171,9 @@ The web is a cloud agent, so it uses that same account rule.
 An `AGENTS.md` line that names a file outside the repository does not load that file.
 Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
 Repository `AGENTS.md` files do not each carry a copy.
-Neither the user rule nor the yadm file is written yet.
+The yadm file is on local master of the dotfiles and is not pushed.
+The account user rule is not pasted yet.
+Paste the paragraphs under "What the agent does", from "When a change spans" through "merge the consumer."
 
 ## A library with many consumers
 
@@ -197,12 +207,12 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 
 | Piece | Path | State |
 |---|---|---|
-| Manifest | `.podval/composites.yml` in each repository of the closure | not committed |
-| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | not committed |
-| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | not committed |
-| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | not committed |
-| Install script | `podval-gradle/bin/layout-composites` | not committed |
-| TUI rule | `~/.grok/rules/composite-builds.md` | not committed |
+| Manifest | `.podval/composites.yml` in each repository of the closure | on local master, not pushed |
+| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on local master, not pushed |
+| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on local master, not pushed |
+| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on local master, not pushed |
+| Install script | `podval-gradle/bin/layout-composites` | phase 1 on local master, not pushed |
+| TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
 | GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | not pasted |
 | Cloud environment | one multi-repo environment for the closure below | not created |
 
