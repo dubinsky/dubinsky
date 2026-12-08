@@ -33,8 +33,9 @@ Travel is https://gramps.tailc87f26.ts.net, via `tailscale serve`, tailnet only.
 `tailscale serve` still proxies to 127.0.0.1:5000.
 The node uses `--accept-dns=false`.
 Leave Tailscale Funnel off.
-The tree has data on living people, so this is not public.
-See [[#Internet access (not enabled)]].
+On the Internet it is https://gramps.podval.org, since 2026-12-05.
+The tree has data on living people.
+See [[#Internet access]].
 
 The Grok bot's admin path is `ssh gramps`: `root@192.168.1.239`, with `ProxyJump pve`.
 See [[Grok Bot Access]].
@@ -95,9 +96,10 @@ For looking people up, the web app is enough.
 Imported 2026-11-29 from a MyHeritage GEDCOM: 191 people and 67 families.
 2 alternate names, about 30 census/draft citation lines, and the 28 media files did not come through.
 
-## Internet access (not enabled)
+## Internet access
 
-The UI is not on the public Internet.
+Since 2026-12-05 the public URL is https://gramps.podval.org.
+I verified that path end to end on 2026-12-06.
 On the LAN it is http://192.168.1.239.
 On the tailnet it is https://gramps.tailc87f26.ts.net, via `tailscale serve` to `127.0.0.1:5000`.
 Funnel is off.
@@ -121,25 +123,61 @@ There is no WAF and no rate limiting.
 
 ### Cloudflare Tunnel
 
-`cloudflared` in this container would dial out.
-No port has to be opened on the router.
-The name would be one on `podval.org`, such as `gramps.podval.org`.
-The Cloud Infrastructure bot would own the Cloudflare side.
-See [[Cloud Infrastructure]].
+`podval-infra` publishes this app at `gramps.podval.org`.
+The tunnel is named `gramps`.
+It is remotely managed.
+Pulumi in `podval-infra` defines it.
+It was applied on 2026-12-05.
+`cloudflared` runs on this guest as `cloudflared-gramps.service` and dials out.
+The package comes from Cloudflare's apt repository.
+The unit reads the connector token from a root-only file with `--token-file`.
+It holds 4 connections to two nearby Cloudflare edge locations, for redundancy.
+On 2026-12-06 those were `bos01`, `bos03`, `ewr15`, and `ewr16` (Boston and Newark).
+Those names are Cloudflare data centers.
+It forwards to `127.0.0.1:5000`.
+No new port opens on the router.
+Cloudflare Access is the edge gate.
+Only an allow-listed Google account reaches this guest.
+Sign-in is Google only, and the browser is sent straight to Google.
+The allow list is the reusable policy `allow-emails`.
+It starts with me.
+The Access application session in code is 24 hours.
+The Zero Trust organization has its own session length.
+Gramps has a third, in its own config.
+A stranger does not reach Gramps.
+See [[Pulumi]] and [[Cloud Infrastructure]].
 
-Cloudflare Access can sit in front: an email one-time code, or a Google login, and an allow-list of people.
-A stranger would not reach the Gramps login.
-The same front can do WAF and rate limiting, and the name is ours.
+Cloudflare terminates TLS.
+The service depends on Cloudflare.
+The Google OAuth clients are created once in the console.
+See [[Pulumi#Google OAuth clients]].
 
-Cloudflare terminates TLS and sees the traffic.
-`cloudflared` is another daemon, and the service then depends on Cloudflare.
-The config is split between the Cloudflare dashboard and Pulumi.
+### Gramps Web sign-in
+
+Gramps then does its own Google OIDC, which is how a Google account becomes a Gramps user.
+OIDC is on.
+`GRAMPSWEB_BASE_URL` is https://gramps.podval.org.
+Self-registration is off.
+Local password login stays.
+The `genealogy` editor, used by the Genealogy Grok bot, needs it.
+There is no group or role mapping.
+Passwords are not in these notes.
+
+Google sign-in in Gramps works only on the public URL.
+The LAN and tailnet URLs keep working with password login.
+
+### Adding a relative
+
+Add their Google email to the Access allow list in Pulumi.
+They sign in with Google twice: Cloudflare, then Gramps.
+Gramps creates a disabled account `google_<email>`.
+An owner activates it in Settings → Administration → Manage users.
+The role is read-only.
+
+My own Google login creates a separate account, unless I first link Google to my local account under User Settings → Linked sign-in methods.
 
 ### Verdict
 
-For anything that holds data on living people, Tunnel plus Access is the cleaner and safer of the two.
-Funnel is for throwaway or already-public content.
+Tunnel plus Access is the gate for this tree.
+Funnel stays off.
 See [[Tailscale]].
-
-If this is opened, turn off self-registration and use strong passwords.
-Passwords are not in these notes.

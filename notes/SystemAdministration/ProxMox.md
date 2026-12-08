@@ -33,6 +33,9 @@ The dynamic-DNS container (LXC 103) ran for a while and was never used.
 It was destroyed 2026-11-18, in favour of Tailscale.
 The Cloudflare Tunnel container (LXC 104) and the cloud-infrastructure container were destroyed.
 Do not recreate them.
+The [[Gramps]] tunnel runs `cloudflared` on the Gramps guest, as `cloudflared-gramps.service`.
+It was applied on 2026-12-05.
+I verified it end to end on 2026-12-06.
 ID 108 is reused for [[Gramps]].
 See [[Domains]] and [[Cloud Infrastructure]].
 

@@ -33,6 +33,7 @@ The chumashquestions property was moved into this account by hand the same day.
 | `www.chumashquestions.org` | 364195799 | `G-DK8H23BZHM` |
 | `www.opentorah.org` | 567006649 | `G-TFMFQ340CF` |
 
+The `www.opentorah.org` property was created on 2026-12-03.
 The `www.opentorah.org` stream id is `16468739859`.
 
 ### dub.podval.org

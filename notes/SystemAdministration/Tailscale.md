@@ -42,27 +42,29 @@ There is no WAF and no rate limiting.
 
 Funnel is acceptable only for throwaway or already-public content.
 Anything with data on living people stays off it. [[Gramps]] is the case written down.
-See [[Gramps#Internet access (not enabled)]].
+See [[Gramps#Internet access]].
 
 ## Cloudflare Tunnel
 
 The other way to publish a homelab web app is a Cloudflare Tunnel.
-`cloudflared` runs in the container and dials out, so the router still has no new open port.
-The name is one I own, such as `gramps.podval.org`, not the tailnet's `ts.net` name.
-DNS and Cloudflare Access would be the Cloud Infrastructure bot's Cloudflare account.
-I would run `pulumi up` on this desktop.
+`cloudflared` runs in the guest and dials out, so the router still has no new open port.
+The name is one I own.
+For [[Gramps]] that name is `gramps.podval.org`.
+DNS and Access are Pulumi on the Podval Cloudflare account.
+I run `pulumi up` on this desktop.
 The bot does not.
-See [[Cloud Infrastructure]] and [[Domains]].
+It was applied on 2026-12-05.
+I verified it end to end on 2026-12-06.
+See [[Pulumi]], [[Cloud Infrastructure]], and [[Gramps]].
 
-Access can sit in front: an email one-time code, or a Google login, and an allow-list of people.
-A stranger then never reaches the app's login.
-The same front can do WAF and rate limiting.
+Access sits in front: Google login, and an allow-list that starts with me.
+Sessions last 24 hours.
+A stranger does not reach the app's login.
 
 Cloudflare terminates TLS and sees the traffic.
 `cloudflared` is another daemon, and the service then depends on Cloudflare.
-The config is split between the Cloudflare dashboard and Pulumi.
 
-For a private app, Tunnel plus Access is the cleaner and safer of the two.
+For a private app, Tunnel plus Access is the gate.
 Funnel is the short path only when the content is already meant to be public.
 
 ## What was removed
@@ -73,6 +75,7 @@ LXC 103 (`cloudflare-ddns`) updated a Cloudflare A record.
 Nothing used it.
 It was destroyed 2026-11-18.
 Do not recreate either container.
+The [[Gramps]] tunnel runs `cloudflared` on the Gramps guest.
 Remote SSH is this tailnet, not a tunnel and not a port forward.
 See [[Domains]] and [[ProxMox]].
 
