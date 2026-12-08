@@ -85,6 +85,14 @@ That script runs the unified installer at `https://x.ai/cli/unified/install.sh`,
 It is not a mise tool, not the npm package `npm:@xai-official/grok`, and not Grok Bot.
 Grok Bot is not part of bootstrap.
 
+Do not install the CLI from the Omarchy menu **Install → AI → CLI → Grok Build**.
+That row installs the pacman package `grok-cli`, which puts a 1.0 binary at `/usr/bin/grok`.
+Omarchy installed that package on 2026-12-07 while retiring its mise copy of the CLI.
+It was removed on 2026-12-08.
+The migration that installed it has already run, so `omarchy update` does not put the package back.
+Choosing the menu row does.
+**Install → Editor → Grok Build** is the desktop app (`cursor-bin`), not this CLI.
+
 House skills live in `~/.grok/skills/` and are tracked in this dotfiles repo:
 
 - `proxmox`
