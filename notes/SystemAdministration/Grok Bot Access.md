@@ -32,6 +32,11 @@ The hosts are Proxmox (`pve`), the Frigate VM (`frigate`), Home Assistant (`ha`)
 The `permitopen` allow-list stays those four: `192.168.1.40`, `192.168.1.187`, `192.168.1.209`, and `192.168.1.184`.
 `gramps` is not on that list.
 An `unifi` alias was not part of the intended client config.
+The login on Proxmox (`192.168.1.40`) is root.
+Root there can enter any guest and read its disk.
+Leaving a guest off this list does not keep the bot out of that guest.
+A credential kept on a guest to hide it from Grok Bot is a credential the bot can read.
+See [[Cloud Infrastructure]].
 
 `restrict` turns off a pty, agent forwarding, and the other extras.
 `port-forwarding` turns forwarding back on, and `permitopen` is the whole list.
