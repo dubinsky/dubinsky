@@ -252,6 +252,9 @@ Empty includes keep filesystem listing; a collection without includes still bind
 `{base}-{xx}` translation) for prev/next.
 `DirectoryPage.navList` skips those translations in every directory.
 The directory listing is a different list.
+`StoreContent` is sealed.
+`CollectionContent` generates the collection index.
+`PlainStore` does not.
 `CollectionIndex` is generated at render (`StoreContent.markupBody`), like `EntityLists`.
 Same-stem prose is prepended there.
 `EntityListsContent` buckets entity files site-wide (kind and role) and, when more than one list is non-empty, creates
@@ -1162,7 +1165,7 @@ See +reg.
 Store indexes stay lists.
 
 Collector used a second stylesheet (`wide.css`, `$content-width: 1800px`) for `Collection` pages.
-We put `class="wide"` on `<html>` when `Content.wide` (`StoreContent.isCollection`) and override `--content-width` on
+We put `class="wide"` on `<html>` when `Content.wide` is true for `CollectionContent` and override `--content-width` on
 `.page-content > .wrapper` only (the header stays 800px).
 Settings JS adds classes with `classList`, so it does not drop `wide`.
 

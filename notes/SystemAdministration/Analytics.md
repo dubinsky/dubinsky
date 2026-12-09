@@ -174,6 +174,53 @@ I linked each of these on 2026-12-03.
 
 The 2019 links to Universal Analytics properties for `alter-rebbe.org` and `dub.podval.org` are obsolete.
 
+## Sitemaps
+
+These sitemaps were submitted in Search Console on 2026-12-03.
+
+- `https://dub.podval.org/sitemap.xml` in property `https://dub.podval.org/`
+- `https://www.podval.org/sitemap.xml` in property `https://www.podval.org/`
+- `https://www.alter-rebbe.org/sitemap.xml` in domain property `alter-rebbe.org`
+- `https://www.chumashquestions.org/sitemap.xml` in domain property `chumashquestions.org`
+- `https://www.opentorah.org/sitemap.xml` in domain property `opentorah.org`
+
+All processed with no errors.
+`cognomath.org` has no sitemap: `www.cognomath.org` is Google Sites and `blog.cognomath.org` is Blogger.
+
+## robots.txt
+
+[[Site Publisher]] generates `robots.txt` (`publisher/src/main/scala/org/podval/tools/publish/page/Robots.scala`).
+It is wired in `Pages.scala`.
+It writes a `Sitemap: <site url>sitemap.xml` line, unless the site repo has its own root `robots.txt`, which then wins.
+On proxied hostnames Cloudflare prepends its managed `robots.txt` section.
+That is set in the Cloudflare dashboard under Security > Settings > Bot traffic
+(AI Crawler and Agent access policies), not in Pulumi.
+`alter-rebbe.org` had a repo `robots.txt` with `Disallow: /`.
+It was removed on 2026-12-04, and the origin part is now only the Sitemap line.
+`blog.cognomath.org` serves Blogger's default `robots.txt`.
+`www.cognomath.org` (Google Sites) has none.
+
+## Hosting notes
+
+`dub.podval.org` is a DNS-only CNAME to `dubinsky.github.io` (GitHub Pages),
+so Cloudflare's Always Use HTTPS does not apply.
+Enforce HTTPS is turned on in the GitHub Pages settings (2026-12-03), and `http` now redirects to `https`.
+HSTS is off on all zones.
+
+## Canonicals
+
+[[Site Publisher]]'s canonical tag (`Seo.scala`) uses the published path, so home pages end in `/index.html`.
+Google's chosen canonical is `/`.
+The mismatch is harmless.
+Tracked in [site-publisher#25](https://github.com/dubinsky/site-publisher/issues/25).
+On `alter-rebbe.org`, `www.podval.org`, and `chumashquestions.org` the root is a meta-refresh to `/entrance.html`,
+`/events/index.html`, and `/book/book/index.html` respectively.
+
+## Monitoring
+
+The Grok Bot Analytics bot posts a monthly summary (GA4 and Search Console, all sites) on the 1st of each month
+around 9 AM New York time, starting 2027-01-01.
+
 ## Verification
 
 Search Console domain ownership is a `google-site-verification` TXT record at each domain apex.

@@ -88,7 +88,7 @@ Each infra `settings.gradle` defaults `pulumiDir` to `../../Podval/pulumi` (i.e.
 If that directory is missing, Gradle resolves the published artifact from Maven Central.
 The same file includes the conventions build from `../../Podval/podval-gradle` (property `podvalGradleDir`) when that
 directory is present.
-Published version is `0.5.0`; local composite is `0.5.1` (alias / Google-apex redirects).
+Published version is `0.7.0`.
 
 Every zone also gets `min_tls_version` 1.2, DNSSEC, and CAA.
 Workspace zones (`podval.org`, `opentorah.org`, `cognomath.org`) get `_dmarc` `v=DMARC1; p=none` with no `rua`
@@ -304,8 +304,8 @@ allow-list.
 Assistant access is [[Grok Bot Access]].
 
 Publishing a web UI is a separate choice.
-`tailscale serve` stays on the tailnet, and Funnel is off.
-[[Gramps]] is on the Internet at `gramps.podval.org`, through the tunnel on that guest.
+`tailscale serve` stays on the tailnet, and Funnel is off. [[Gramps]] is on the Internet at `gramps.podval.org`, through
+the tunnel on that guest.
 Applied 2026-12-05, and I verified it end to end on 2026-12-06.
 Remote SSH stays this tailnet.
 See [[Tailscale]] and [[Pulumi]].
