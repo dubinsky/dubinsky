@@ -58,6 +58,11 @@ Undated tasks follow, higher priority first, then A–Z on the task text.
 Changing that means editing the widget's `Panel.qml`, and `omarchy plugin update` would replace that edit.
 
 A priority emoji goes at the end of the line, before a due date if there is one.
+The popup sorts by that mark and shows the words.
+`e` loads the words.
+The glyph stays on the line, and saving the edit leaves it there.
+Typing a second glyph keeps both, and the higher rank is the one that sorts.
+Change the mark in the note.
 
 | Emoji | Priority |
 | --- | --- |
