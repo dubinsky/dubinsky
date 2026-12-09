@@ -104,10 +104,6 @@ ZIO Blocks XML turned out to be a viable alternative to Scala XML - with caveats
 but! They auto-generate codecs for Scala objects, so this is probably a way to eliminate all post-parsing from OpenTorah!
 
 - [ ] post my Scala XML plan as an issue/discussion in Scala XML
-- [ ] make a pull request for my (yet unwritten) XML parse adaptor
-- [ ] figure out if my pretty-printer really needs to glue quotes to sibling elements and such, or is whitespace introduced by substandard parsers, or?
-
-
 
 As a part of the OpenTorah project, I developed a custom
 XML pretty-printer for the Scala XML AST;

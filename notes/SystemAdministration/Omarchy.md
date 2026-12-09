@@ -73,3 +73,18 @@ The CLI is installed by [[dotfiles]] `bootstrap.d/grok.sh` and updates with `gro
 See [[dotfiles]].
 
 Not Grok Build (`grok`).
+
+## Tasks on the bar
+
+The vault's checkboxes and why they are set up this way are in [[Obsidian]].
+The bar widget is `m1kode.obsidian-tasks` ([source](https://github.com/m1kode/obsidian-tasks)), in the center-end group.
+It scans the vault and appends a task typed in the popup to `Inbox.md`.
+
+```bash
+omarchy plugin add https://github.com/m1kode/obsidian-tasks.git --enable
+omarchy bar set m1kode.obsidian-tasks vaultPath ~/Podval/dub.podval.org
+omarchy bar set m1kode.obsidian-tasks inboxFile Inbox.md
+```
+
+Those settings are in `~/.config/omarchy/shell.json`.
+Changing them needs `omarchy restart shell`.

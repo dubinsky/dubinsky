@@ -2,7 +2,7 @@
 title: Open Torah
 tags: [jewish]
 ---
-- [x] [[DONE]] create Twitter account
+- [x] create Twitter account
   - 2020-10-26: created @theopentorah (@opentorah is taken) - "the Open Torah Project"
 - Tools
   - [Extracting Content From the Chaos of the Web — Postlight](https://postlight.com/trackchanges/extracting-content-from-the-chaos-of-the-web-introducing-the-mercury-web-parser)

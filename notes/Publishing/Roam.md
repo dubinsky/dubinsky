@@ -6,22 +6,21 @@ History:
   - finished moving Google Tasks
   - moved Google Notes
 - 2020-10-14:
-  - moved PinBoard links (some of the #jewish-calendar, [[OpenTorah]] and [[Typesetting]] links date from 2010!); something seems to have been lost in the process...
+  - moved PinBoard links (some of the #jewish-calendar, [[OpenTorah]] and [[Typesetting]] links date from 2010!);
+    something seems to have been lost in the process...
   - moved graph 'dub-private' back into 'dub': it is possible to make individual pages public!
 - 2020-10-26 - Enrolled Nina in [[Roam]] and went over the [[Roam#Introduction]] outline
-- 2020-11-04 - Imported (somewhat garbled) text of [[How to Take Smart Notes]] from the [[Roam]] [BookClub](https://roamresearch.com/#/app/roam-book-club-2/page/gtyivRnn6)
+- 2020-11-04 - Imported (somewhat garbled) text of [[How to Take Smart Notes]] from the [[Roam]]
+  [BookClub](https://roamresearch.com/#/app/roam-book-club-2/page/gtyivRnn6)
 - 2020-11-09 - [[Roam]] billed me for a year
 - 2022-11-06 - Installed [[Zotero]] and zotero-roam
 - 2024-05 - migrated to [[Obsidian]]
 
-
-- [ ] figure out how to make pages public in a way that allows navigation (and shows linked pages?)
-- [ ] add DNS URL redirect for roam.dub.podval.org  
 - [PDF Highliting!](https://cwhitesullivan.lt.acemlna.com/Prod/link-tracker?redirectUrl=aHR0cHMlM0ElMkYlMkZ3d3cueW91dHViZS5jb20lMkZ3YXRjaCUzRnYlM0QteVZxUXFVRUhLSSUyNmFiX2NoYW5uZWwlM0RDQ0M=&a=66602312&account=cwhitesullivan%2Eactivehosted%2Ecom&email=6kuVu95DEBySs6GDBSi84A%3D%3D&s=04fb52eac0167cace592d38d91f22817&i=219A1123A17A2496)
 - Tutorials
-  - 100 Tips: [video](https://t.co/nwUYoeZUsA?amp=1); [thread](https://twitter.com/MarcKoenig_/status/1361457957431615488). [overview](https://youtu.be/28yMr1NHseY)
+  - 100 Tips: [video](https://t.co/nwUYoeZUsA?amp=1);
+    [thread](https://twitter.com/MarcKoenig_/status/1361457957431615488). [overview](https://youtu.be/28yMr1NHseY)
   - [Video tutorial by anonym.s](https://www.youtube.com/channel/UCS2Dh3N7QpuZP6LLhUMkMqQ)
-    - [ ] watch again 
   - [Back to the basics](https://twitter.com/roamhacker/status/1317084875409756160) by @RoamHacker
   - [Zettelkasten in Roam](https://www.roambrain.com/implementing-zettelkasten-in-roam/)
 - [Change Log](https://roamresearch.com/#/app/help/page/dxTi-iUs2)
@@ -80,15 +79,3 @@ History:
   - block reference: `(())`
   - block transclusion - ???
 - ==write everything in the daily note and connect with internal links!==
-
-## Alternatives
-- [Roam Research Clones](https://www.ianjones.us/roam-research-clones)
-- [LogSeq](https://github.com/logseq/logseq)
-  - [docs](https://docs.logseq.com/#/page/Contents) 
-  - [code](https://github.com/logseq/logseq)
-  - [ ] [[TODO]] look into it! 
-  - data is local; sync (currently only to GitHub) needs to be triggered manually
-- [[Obsidian]]
-- **Zettler**
-  - [x] [[DONE]] look into it - but not too hard ;)
-    - not online... well, it's not Roam :)

@@ -2,5 +2,6 @@
   "find-unlinked-files",
   "obsidian-linter",
   "asciidoctor-editor",
-  "aibrowser-chat"
+  "aibrowser-chat",
+  "obsidian-tasks-plugin"
 ]

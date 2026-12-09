@@ -1,1 +1,1 @@
-[[TODO]] Buy Lenovo Sapphire Tablet
+- [ ] Buy Lenovo Sapphire Tablet

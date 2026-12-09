@@ -8,7 +8,6 @@ TODO publish:
 - [ ] blog: publishing TEI on the web: CETEIcean -> direct
 - [ ] blog about XML parsing etc. 
 - [ ] blog about CloudRun plugin;
-- [ ] update "sbt" blog post: Maven -> Gradle; Odersky's sentiment
 - [ ] blog about the switch from DocBook to AsciiDoc
 
 TODO buy books:

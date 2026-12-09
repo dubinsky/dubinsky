@@ -24,9 +24,10 @@ https://github.com/zsa/zapp
   - ERGO Flasher: [Keymapp](https://www.zsa.io/flash/)
   - [How to Clip, Lube, and Band-aid Mod Your Stabilizers - YouTube](https://www.youtube.com/watch?v=cD5Zj-ZgMLA)
   - https://www.youtube.com/watch?v=wEcqU1RioHk&feature=youtu.be&ab_channel=GeekLevelAsianTech
-  - [ ] [[TODO]] learn touch-typing 
+  - [ ] learn touch-typing
   - [Nyquist](https://trello.com/b/lQHFmTS3/keebio-status)
-  - [MechCables](https://mechcables.com/)    [King Cables](https://www.kingcables.org/products/custom-trrs-cable-1)    [CustomCable](https://www.etsy.com/shop/CustomCableCo?ref=search_shop_redirect)
+  - [MechCables](https://mechcables.com/)    [King Cables](https://www.kingcables.org/products/custom-trrs-cable-1)
+    [CustomCable](https://www.etsy.com/shop/CustomCableCo?ref=search_shop_redirect)
   - [Kinesis](https://kinesis-ergo.com/keyboards/advantage360/#buy-now)
   - [QMX Clips](https://uniqey.net/en/accessories/17/qmx-clips-pcb-mount-110-pcs.)
   - Ergonomic stuff
