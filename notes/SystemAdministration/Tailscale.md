@@ -51,9 +51,9 @@ The other way to publish a homelab web app is a Cloudflare Tunnel.
 The name is one I own.
 For [[Gramps]] that name is `gramps.podval.org`.
 DNS and Access are Pulumi on the Podval Cloudflare account.
-I run `pulumi up` on this desktop.
-The bot does not.
-It was applied on 2026-12-05.
+It was applied on 2026-12-05, on this desktop.
+A later change is a push to infra `master`.
+The bot does not run `pulumi up`.
 I verified it end to end on 2026-12-06.
 See [[Pulumi]], [[Cloud Infrastructure]], and [[Gramps]].
 
