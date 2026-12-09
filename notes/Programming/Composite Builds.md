@@ -72,8 +72,10 @@ The checker-out walks those files and clones each GitHub repository once.
 `podval-gradle` has an empty list, spelled `includes: []`.
 
 The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
-Callers pin `de8cf79222f2253a76f61bb88c04d2528b089655`.
-That pin rejects an include with no `property`.
+The commit that reads `property` is `6956d6df106959b95762a7635c450b334ca1bdc3`.
+An include that omits `property` is rejected.
+`f2773d7c648fc432d98ac7c3baec6461c4de177c` fails on that key before Gradle runs.
+`de8cf79222f2253a76f61bb88c04d2528b089655` is not a commit on GitHub, and a workflow that pins it fails before checkout.
 `actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
 That directory is the synthetic `/home/dub`.
 The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
@@ -91,7 +93,8 @@ The public workflow cannot read them with the default token, so each of those th
 on the same issue.
 The other thirteen repositories in the closure are public.
 The alarm is not in service yet.
-The workflows are only on local `master`, and `PODVAL_GRADLE_ISSUES_TOKEN` is not created.
+The workflows are on `master`.
+`PODVAL_GRADLE_ISSUES_TOKEN` is not created.
 
 One cloud environment contains the whole closure.
 Grok can open a pull request in each selected repository the agent changes.

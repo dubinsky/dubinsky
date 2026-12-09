@@ -12,7 +12,8 @@ Three organizations consume that library from their `infra` repositories: Podval
 CognoMath (`~/CognoMath/infra`).
 Domain/DNS current state: [[Domains]].
 The Cloud Infrastructure Grok Bot runs `pulumi preview` on its own computer.
-I run `pulumi up`, refresh, import, and state surgery on this desktop.
+A push to infra `master` runs `pulumi up`.
+I run refresh, import, and state surgery on this desktop.
 See [[Cloud Infrastructure]].
 
 ## Cloudflare Zero Trust
@@ -77,15 +78,18 @@ A Google Auth Platform web client, type Web application, is a console step.
 
 The clients are a one-time step in the Google Auth Platform console of the GCP project.
 
-- Consent screen. Scopes are `openid`, `email`, and `profile`. While the app is in Testing, each allowed Google
-  account is a test user. Audience is External when a relative uses an address outside the Workspace.
-- Web client `Cloudflare Access`. The redirect is `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback`.
+- Consent screen.
+  Scopes are `openid`, `email`, and `profile`.
+  While the app is in Testing, each allowed Google account is a test user.
+  Audience is External when a relative uses an address outside the Workspace.
+- Web client `Cloudflare Access`.
+  The redirect is `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback`.
   One client covers every Access application in the account.
-- Web client `Gramps Web`. The redirect is `https://gramps.podval.org/api/oidc/callback/google`.
+- Web client `Gramps Web`.
+  The redirect is `https://gramps.podval.org/api/oidc/callback/google`.
   That client is for this host.
 
-`GoogleOAuthClient(name)` reads secret stack config `googleOAuth:<name>ClientId` and
-`googleOAuth:<name>ClientSecret`.
+`GoogleOAuthClient(name)` reads secret stack config `googleOAuth:<name>ClientId` and `googleOAuth:<name>ClientSecret`.
 The names in `podval-infra` are `cloudflareAccess` and `gramps`.
 `GoogleOAuthClient("cloudflareAccess")` feeds the Access Google identity provider.
 `GoogleOAuthClient("gramps")` is what the stack exports for Gramps.

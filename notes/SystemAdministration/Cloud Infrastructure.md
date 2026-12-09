@@ -1,7 +1,7 @@
 The Cloud Infrastructure Grok Bot runs Pulumi for Podval, OpenTorah, and CognoMath on its own computer.
 It runs only `pulumi preview`, and `pulumi preview --refresh` for drift checks.
-I run everything that writes on this desktop: `pulumi up`, refresh, import, and state surgery, with the `terraform`
-keys.
+A push to an infra repository's `master` runs `pulumi up --yes`.
+I run refresh, import, and state surgery on this desktop, with the `terraform` keys.
 Code changes go through pull requests.
 Domain and DNS state stays in [[Domains]].
 The library stays in [[Pulumi]].
@@ -30,8 +30,10 @@ Podval and the `dubinsky/pulumi` library use `dub@podval.org`.
 OpenTorah uses `dub@opentorah.org`.
 CognoMath uses `dub@cognomath.org`.
 I review and merge.
+Merging to an infra repository's `master` runs `pulumi up --yes`.
 I publish the library to Maven Central myself.
-A library pull request has to merge before an infra pull request that depends on it.
+A library pull request has to merge, and the infra pin has to name that published version, before an infra change that
+depends on it.
 The bot does not run `pulumi up`.
 
 ## Apply
@@ -45,7 +47,7 @@ The push to `master` runs `pulumi up --yes`.
 The preview and the apply build the published library.
 A push to `master` uses the composite checkout in pins mode, which is what CI does on `master`.
 The default branch is not a join key, so `pulumi` and `podval-gradle` are not checked out.
-Gradle resolves `org.podval.tools:org.podval.tools.pulumi:0.6.0` from Maven Central.
+Gradle resolves `org.podval.tools:org.podval.tools.pulumi:0.7.0` from Maven Central.
 An infra change that needs a newer library waits until I have published the library and bumped that pin.
 See [[Composite Builds]].
 On this desktop a sibling `pulumi` checkout is substituted in, and that preview is a different program from the one the
@@ -53,14 +55,7 @@ job applies.
 The preview I merge on is the one that does not substitute it.
 
 The called workflow is on `master`.
-The callers are not merged.
-Infra `master` does not compile against published `0.6.0`.
-`DnsZone` on that jar has no `verifications` parameter.
-Podval also uses `GoogleOAuthClient`, `RemoteTunnel`, and `SelfHostedAccess`, which that jar does not have.
-The library version is still `0.6.0`.
-Merging a caller fails at compile and does not update the stack.
-I publish a new library version and bump the pin before merging a caller.
-Until a caller is on `master`, I run `pulumi up` on this desktop.
+The three callers are on `master`.
 
 The steps live once, in `dubinsky/pulumi/.github/workflows/pulumi-up.yaml`.
 That file is `on: workflow_call` only.
@@ -69,7 +64,7 @@ Each infra repository has a short caller, also named `.github/workflows/pulumi-u
 The caller runs on a push to `master` only.
 Its `permissions` is `contents: read`, which the called workflow cannot widen.
 There is no `pull_request` trigger and no `workflow_dispatch`.
-The caller pins `db8b23af53d28aae6832d5e24e8abd7ee68e63f2`, the way CI pins the composite checkout.
+The caller pins `2740b94c462a8dab6875c960cca777b7be50c31e`, the way CI pins the composite checkout.
 A `@master` reference would let a push to the library change how all three organizations apply.
 The caller passes `TERRAFORM_GOOGLE_CREDENTIALS` and `CLOUDFLARE_API_TOKEN` by name.
 It does not use `secrets: inherit`.
@@ -117,7 +112,7 @@ The project backend is enough, so the job does not run `pulumi login`.
 It does not pass `--refresh` or `--target`.
 
 I set the secrets from this desktop with `gh` on 2026-12-08, before either workflow file existed.
-Merging a caller is the first apply for that repository.
+The first applies, on 2026-12-09, changed no resources.
 Merging the called workflow is not an apply.
 `gh` cannot read the values back.
 `TERRAFORM_GOOGLE_CREDENTIALS` is the key file.
@@ -241,11 +236,11 @@ There are no Cloudflare lookups.
 
 Install that plugin on this desktop with `pulumi plugin install resource <name> <version>`.
 `direnv exec . pulumi preview` for Podval, OpenTorah, and CognoMath.
-I run `pulumi up` on this desktop for that diff.
+Merging that infra change to `master` runs `pulumi up` for that diff.
 A GCP provider upgrade can replace groups.
 `Group.initialGroupConfig` is ignored for that reason.
 
-State stays in the buckets from the desktop `pulumi up`.
+State stays in the buckets.
 The bot does not run `pulumi up`.
 Remove an old plugin only after state no longer names it.
 A stack that still records the old version makes the next preview download that plugin again.
@@ -264,8 +259,8 @@ The allow list starts with me.
 Sessions last 24 hours.
 It was applied on 2026-12-05.
 I verified it end to end on 2026-12-06.
-I run `pulumi up` on this desktop.
-The bot does not.
+A later change is a push to infra `master`.
+The bot does not run `pulumi up`.
 The Podval grok-bot token has Read on the tunnel and Access policies.
 See [[Pulumi]], [[Domains#API tokens]], and [[Gramps]].
 How that compares with Tailscale Funnel is in [[Tailscale]].
