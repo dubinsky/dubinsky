@@ -217,9 +217,9 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 
 | Piece | Path | State |
 |---|---|---|
-| Manifest | `.podval/composites.yml` in each repository of the closure | on master. On origin for podval-gradle, dub.podval.org, pulumi, and the three infra repositories. Local only for the other consumers. |
+| Manifest | `.podval/composites.yml` in each repository of the closure | on origin/master |
 | Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on origin/master at `6956d6df106959b95762a7635c450b334ca1bdc3` |
-| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | local master pins that commit. origin still pins `de8cf79222f2253a76f61bb88c04d2528b089655`, which GitHub does not have. |
+| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master, pinned at `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master, pinned at `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master, in `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master; dashboard location not set |
