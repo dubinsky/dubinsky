@@ -222,10 +222,10 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master, pinned at `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master, pinned at `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master, in `6956d6df106959b95762a7635c450b334ca1bdc3` |
-| Environment file | `podval-gradle/.cursor/environment.json` | on origin/master; dashboard location not set |
+| Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
 | GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | pasted |
-| Cloud environment | `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c` | created |
+| Cloud environment | `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c` | Build `bld-20261209-5de6a5b9-d409-4107-a012-705898a79f7f` succeeded. Update stale builds is on, with a threshold of 24 hours. |
 
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
@@ -242,7 +242,7 @@ The nested `settings.gradle` under `pulumi/domain-infra/besom` is not an edge, b
 both layouts.
 `.cursor/environment.json` sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
 The multi-repo environment uses that file only after its environment.json location points at it.
-That pointer is not set.
+That location points at this file.
 The file is on origin/master.
 <https://docs.grok.com/build/agents-window/cloud-agent/builds>
 
