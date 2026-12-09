@@ -72,8 +72,8 @@ The checker-out walks those files and clones each GitHub repository once.
 `podval-gradle` has an empty list, spelled `includes: []`.
 
 The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
-Callers pin the commit that requires `property`.
-The workflow pin for that commit is the following change.
+Callers pin `de8cf79222f2253a76f61bb88c04d2528b089655`.
+That pin rejects an include with no `property`.
 `actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
 That directory is the synthetic `/home/dub`.
 The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
