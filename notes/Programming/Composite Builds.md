@@ -3,7 +3,6 @@ exists.
 This note says which part of that is ordinary Gradle and ordinary CI, which part is local, what the platforms leave
 undone, and what an agent does itself.
 The state of each piece is in "Where the files are".
-Local commits are not pushed.
 When one of those files changes, update that table.
 
 * TOC {:toc}
@@ -92,9 +91,12 @@ It is not the pull-request gate.
 The public workflow cannot read them with the default token, so each of those three runs its own weekly job and comments
 on the same issue.
 The other thirteen repositories in the closure are public.
-The alarm is not in service yet.
 The workflows are on `master`.
-`PODVAL_GRADLE_ISSUES_TOKEN` is not created.
+`PODVAL_GRADLE_ISSUES_TOKEN` is an Actions secret on `dubinsky/podval-infra`, `opentorah/infra`, and `cognomath/infra`.
+The public workflow does not use it.
+The three private workflows ran successfully on 2026-12-09.
+Each one checked out, built, and commented on `Composite build drift`.
+The public weekly workflow has not run since it was pinned at `3ca3762a6104e917ee898c73a7b282c7fa3943cc`.
 
 One cloud environment contains the whole closure.
 Grok can open a pull request in each selected repository the agent changes.
