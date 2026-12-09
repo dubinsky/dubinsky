@@ -72,9 +72,8 @@ The checker-out walks those files and clones each GitHub repository once.
 `podval-gradle` has an empty list, spelled `includes: []`.
 
 The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
-Callers pin it at `f2773d7c648fc432d98ac7c3baec6461c4de177c`.
-That commit is on local `master` and is not on the remote until `podval-gradle` is pushed.
-Push that repository before any workflow that uses the pin.
+Callers pin the commit that requires `property`.
+The workflow pin for that commit is the following change.
 `actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
 That directory is the synthetic `/home/dub`.
 The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
@@ -228,13 +227,16 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
 clones under `HOME`.
-It writes `~/.gradle/gradle.properties` only for a `*Dir` property whose relative path does not land on the clone.
-On this layout those properties are `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, and `pulumiDir`, each an absolute
-path under `/agent/repos/`.
+The script reads `property` from each include, derives the relative path from `self` and `path`, and writes
+`$HOME/.gradle/gradle.properties` only when that relative does not land on the clone.
+On the sibling layout the written names are still `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, and `pulumiDir`, each
+an absolute path under `/agent/repos`.
 `scalajsGradleDir` stays unset.
-On the desktop the same relative paths already land, so the script leaves `~/.gradle/gradle.properties` alone.
+On the desktop the script still leaves the file alone.
 A key the script owns sits under a full-line comment `# layout-composites <key>`.
 A key without that comment is left in place.
+The nested `settings.gradle` under `pulumi/domain-infra/besom` is not an edge, because those relatives already land on
+both layouts.
 `.cursor/environment.json` sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
 The multi-repo environment uses that file only after its environment.json location points at it.
 That pointer is not set, and the file is not on the remote until `podval-gradle` is pushed.
