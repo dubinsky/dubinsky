@@ -58,10 +58,13 @@ self: OpenTorah/opentorah.org
 includes:
   - repo: dubinsky/podval-gradle
     path: Podval/podval-gradle
+    property: podvalGradleDir
   - repo: dubinsky/site-publisher
     path: Podval/site-publisher
+    property: sitePublisherDir
   - repo: dubinsky/xml
     path: Podval/xml
+    property: xmlDir
 ```
 
 A repository lists only its direct includes.
