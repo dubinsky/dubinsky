@@ -33,6 +33,9 @@ The dynamic-DNS container (LXC 103) ran for a while and was never used.
 It was destroyed 2026-11-18, in favour of Tailscale.
 The Cloudflare Tunnel container (LXC 104) and the cloud-infrastructure container were destroyed.
 Do not recreate them.
+Do not make a new guest to hold Pulumi write keys, including a guest with no account for Grok Bot.
+Root on this host can enter any guest.
+See [[Cloud Infrastructure]].
 The [[Gramps]] tunnel runs `cloudflared` on the Gramps guest, as `cloudflared-gramps.service`.
 It was applied on 2026-12-05.
 I verified it end to end on 2026-12-06.
@@ -205,15 +208,19 @@ Photo/media (including Calibre under `Books/`) and the [[Frigate]] NFS source li
 `Pictures/originals` uses the gphoto-sync layout `YYYY/MM/DD` (renamed from `YYYY/YYYY-MM/YYYY-MM-DD` on 2026-08-21).
 
 The previous pair of disks still has leftover `md127` superblocks from the old `/mnt/data`.
-That was a 2×2 TB RAID1 (`md127` = `sda4`+`sdb4`, mdadm 0.90 metadata, ext4 labelled `/mnt/data`, 836G used, last file mtime 2020-01).
+That was a 2×2 TB RAID1 (`md127` = `sda4`+`sdb4`, mdadm 0.90 metadata, ext4 labelled `/mnt/data`, 836G used, last file
+mtime 2020-01).
 The array is **stopped** and is not auto-assembled.
 `/etc/mdadm/mdadm.conf` ignores it (`AUTO -all`).
 Do not start it.
 Superblocks not wiped.
 `sda` is WDC WD2002FYPS-01U1B1 serial WD-WCAVY2846999 (SATA ata1), healthy.
-`sdb` is the same model, serial WD-WCAVY2897319 (ata2), failing (295 pending sectors, 166 offline-uncorrectable, 0 reallocated, 10.8 years power-on) and unused.
+`sdb` is the same model, serial WD-WCAVY2897319 (ata2), failing (295 pending sectors, 166 offline-uncorrectable, 0
+reallocated, 10.8 years power-on) and unused.
 It holds no live data.
-Unique data from that old mirror (~61 GiB) was copied and checksum-verified 2026-12-03 to `/mnt/data/old-gatekeeper/` on the live Btrfs: `home/` (nina, dub, sds including `sds.gramps`, markov), `photo/prints/`, `photo/originals/Friends/`, old `var/` (MySQL), `config/`, and `multimedia/texts/`.
+Unique data from that old mirror (~61 GiB) was copied and checksum-verified 2026-12-03 to `/mnt/data/old-gatekeeper/` on
+the live Btrfs: `home/` (nina, dub, sds including `sds.gramps`, markov), `photo/prints/`, `photo/originals/Friends/`,
+old `var/` (MySQL), `config/`, and `multimedia/texts/`.
 See the private `dubinsky/homelab` inventory for the exact trees.
 The old disks have not been wiped.
 Since 2026-12-03, `smartd` ignores `sda` and `sdb`.
