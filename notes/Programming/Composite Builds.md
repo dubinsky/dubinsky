@@ -217,12 +217,12 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 
 | Piece | Path | State |
 |---|---|---|
-| Manifest | `.podval/composites.yml` in each repository of the closure | on local master, not pushed |
-| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on local master, not pushed |
-| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on local master, not pushed |
-| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on local master, not pushed |
-| Install script | `podval-gradle/bin/layout-composites` | phase 2 on local master, not pushed |
-| Environment file | `podval-gradle/.cursor/environment.json` | on local master, not pushed; dashboard location not set |
+| Manifest | `.podval/composites.yml` in each repository of the closure | on master. On origin for podval-gradle, dub.podval.org, pulumi, and the three infra repositories. Local only for the other consumers. |
+| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on origin/master at `6956d6df106959b95762a7635c450b334ca1bdc3` |
+| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | local master pins that commit. origin still pins `de8cf79222f2253a76f61bb88c04d2528b089655`, which GitHub does not have. |
+| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master, pinned at `6956d6df106959b95762a7635c450b334ca1bdc3` |
+| Install script | `podval-gradle/bin/layout-composites` | on origin/master, in `6956d6df106959b95762a7635c450b334ca1bdc3` |
+| Environment file | `podval-gradle/.cursor/environment.json` | on origin/master; dashboard location not set |
 | TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
 | GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | pasted |
 | Cloud environment | `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c` | created |
@@ -242,7 +242,8 @@ The nested `settings.gradle` under `pulumi/domain-infra/besom` is not an edge, b
 both layouts.
 `.cursor/environment.json` sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
 The multi-repo environment uses that file only after its environment.json location points at it.
-That pointer is not set, and the file is not on the remote until `podval-gradle` is pushed.
+That pointer is not set.
+The file is on origin/master.
 <https://docs.grok.com/build/agents-window/cloud-agent/builds>
 
 The closure is every git repository on an `includeBuild` edge.
