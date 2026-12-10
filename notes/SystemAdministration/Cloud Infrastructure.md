@@ -32,6 +32,9 @@ CognoMath uses `dub@cognomath.org`.
 I review and merge.
 Merging to an infra repository's `master` runs `pulumi up --yes`.
 I publish the library to Maven Central myself.
+The other libraries go out the same way, from this desktop.
+A plan for publishing them from GitHub, without putting the token or the signing key in Actions, is
+[dubinsky/podval-gradle#9](https://github.com/dubinsky/podval-gradle/issues/9).
 A library pull request has to merge, and the infra pin has to name that published version, before an infra change that
 depends on it.
 The bot does not run `pulumi up`.
@@ -43,6 +46,19 @@ The cloud bot shows me `pulumi preview` before I merge.
 That is the diff I read.
 There is no preview job on the pull request and no approval after the merge.
 The push to `master` runs `pulumi up --yes`.
+The result of that run is the Resources report at the end of the `pulumi up` step log.
+The dropped alternatives are a second preview on the pull request, an environment approval after the merge, Workload
+Identity Federation, and a homelab guest.
+The guest is the container described above.
+On a private repository, required reviewers and prevent-self-review need GitHub Enterprise.
+Pro, for this user, and Team, for the OpenTorah and CognoMath organizations, can put a secret in an environment that
+only `master` can use.
+A `pull_request` job then cannot read that secret.
+A push to `master` still applies, and nobody is prompted.
+Prevent-self-review means the account that started the run cannot approve it.
+The cloud agent acts as `dubinsky`, so that approver would be a second GitHub account the agent is not signed in as.
+That account is out of scope for this apply path.
+Paying for GitHub does not change root on Proxmox.
 
 The preview and the apply build the published library.
 A push to `master` uses the composite checkout in pins mode, which is what CI does on `master`.
@@ -134,8 +150,7 @@ A failed or half-finished up is repaired on this desktop or a laptop, with the l
 The job does not run `pulumi cancel`.
 Import, state rename, state delete, and a targeted replace stay that shell.
 A targeted up here uses the sibling `pulumi` checkout when that directory is present.
-I am not using Workload Identity Federation.
-The JSON key stays here for that shell.
+The JSON key stays on this desktop for that repair shell.
 
 This does not hide those write credentials from the bot.
 The pull requests are opened as `dubinsky`.
@@ -147,6 +162,29 @@ The homelab is already in that set: the bot is root on Proxmox.
 Putting the keys in Actions adds write access to the three cloud accounts.
 The merge is the review step, because it is convenient.
 The bot keeps the read-only credentials and still does not run `pulumi up`.
+The caller file is not a limit on what the job can run.
+A pull request can replace that file, and the replacement can run any Pulumi command the keys allow.
+The passphrase on the stack secrets is empty.
+The write keys can read the state buckets, so those secrets are included: `grokBotKey`, the Gramps tunnel token, and the
+Google OAuth client secrets.
+See [[Pulumi#Secrets]].
+The GCP KMS issue, [dubinsky/podval-infra#7](https://github.com/dubinsky/podval-infra/issues/7), gives `terraform@` a
+standing decrypt grant.
+It does not ask me before a decrypt, and a job that is allowed to decrypt can print the plaintext.
+An approval that holds comes from an identity the agent does not have.
+GitHub's prompt for that, on these private repositories, is the Enterprise reviewer above.
+That prompt still hands the secret to the workflow in the commit that was approved.
+A holder that the agent cannot change keeps the secret off the runner.
+The holder checks the repository, the ref, and the commit, waits for that identity, and mints a short-lived token.
+Workload Identity Federation is the GCP half of such a holder.
+It was dropped for this apply path.
+It removes the long-lived JSON key, and it still does not ask me.
+Cloudflare has no federation, so that token would stay in the holder.
+The holder cannot be a homelab guest, because root on Proxmox can read the guest.
+The YubiKey gates this desktop.
+It cannot sign inside a GitHub runner unless a machine with the key in it is on and waiting.
+The publish plan needs an identity the agent does not have.
+This apply path does not.
 
 ## Credentials
 

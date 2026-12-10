@@ -135,6 +135,10 @@ chmod 600 cloudflared-gramps.token
 Stack secrets use the passphrase provider.
 The passphrase is empty.
 Moving them to GCP KMS is [dubinsky/podval-infra#7](https://github.com/dubinsky/podval-infra/issues/7).
+That issue gives `terraform@` a standing encrypt and decrypt grant, and `grok-bot` a decrypt grant for preview.
+It does not ask before a decrypt.
+It does not make a credential stored in GitHub Actions safer.
+See [[Cloud Infrastructure#Apply]].
 
 After a `pulumi up` that includes this library, and again after any key rotation, I regenerate each org's
 `~/<Org>/Keys/grok-bot-<org>-infra.json` from `grokBotKey`.
