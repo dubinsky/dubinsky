@@ -325,6 +325,7 @@ A key that exists only on a YubiKey cannot be exported into that file, and a rel
 Those desktop keys stay where they are.
 Old artifacts keep verifying against the keys that signed them.
 The notes for that setup are in the Maven Central post.
+Publishing a release from GitHub is [[Publishing from GitHub]].
 `keys/dub-podval-org.pgp` and `keys/dub-opentorah-org.pgp` are the public halves in this repo.
 
 ### Email

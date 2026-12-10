@@ -33,8 +33,7 @@ I review and merge.
 Merging to an infra repository's `master` runs `pulumi up --yes`.
 I publish the library to Maven Central myself.
 The other libraries go out the same way, from this desktop.
-A plan for publishing them from GitHub, without putting the token or the signing key in Actions, is
-[dubinsky/podval-gradle#9](https://github.com/dubinsky/podval-gradle/issues/9).
+Publishing a release from GitHub is [[Publishing from GitHub]].
 A library pull request has to merge, and the infra pin has to name that published version, before an infra change that
 depends on it.
 The bot does not run `pulumi up`.
