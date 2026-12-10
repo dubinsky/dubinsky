@@ -1578,7 +1578,7 @@ Site-header icon links (`MarkupPage.formatLinks`) switch between `P.html` and `P
 
 Same page-graph idea as chunking (extra pages, `path.add`, header prev/next), but only the synthetic `/posts` listing is
 paged, and the cut is **list items**, not sections.
-Site config `paginate-posts: N` in `_site_config.yml` (omitted or &lt; 1 is off).
+Site config `paginate-posts: N` in `_site_config.yml` (omitted is off; a count less than 1 is a configuration error).
 No front-matter `paginate`, no authored-list paging, no Liquid `paginator`.
 Extra batch pages are registered after the tree scan so `Posts.posts` is complete.
 `Posts.batchContent` slices `ul.post-list`; page 1 stays `/posts.html`; further batches are `/posts/2.html`, ….
