@@ -22,14 +22,16 @@ All six are public.
 | `dubinsky/xml` | `org.podval:org.podval.xml` | same token, same key |
 | `dubinsky/site-publisher` | `org.podval.tools` library and plugin, one Central deployment | same token, same key |
 | `dubinsky/podval-gradle` | `org.podval.conventions` | same token, same key |
-| `opentorah/opentorah` | `org.opentorah` | OpenTorah signing key. Same Central user only if that user owns the `org.opentorah` namespace |
+| `opentorah/opentorah` | `org.opentorah` | same Central token, OpenTorah signing key |
 | `dubinsky/scalajs-gradle` | Plugin Portal (`org.podval.tools.scala` and the related plugin ids) | Portal key and secret |
 
 The Podval signing key is `C0525CD6511BCEB1`.
 It is the personal primary from 2003, and it is `user.signingkey`.
-The OpenTorah key is the other armored key in `~/.gradle/gradle.properties`.
+The OpenTorah key is the other armored key.
 Gradle reads them as `signingKey` and `signingPassword`.
-A key that exists only on a YubiKey cannot be exported into that file.
+The Podval `.envrc` loads the Central token and the `dub@podval.org` key from `~/Podval/Keys`.
+The OpenTorah `.envrc` loads that same token and the `dub@opentorah.org` key from `~/OpenTorah/Keys`.
+A key that exists only on a YubiKey cannot be exported into those files.
 See [[YubiKey#Maven Central]].
 
 Central publishes are `USER_MANAGED`: `nmcpZipAggregation`, `publishAggregationToCentralPortal`, then
@@ -38,11 +40,8 @@ The Portal publish is the task that repository already runs from the desktop.
 A Central deployment counts as one release against the monthly free limit, and a version cannot be replaced.
 A push to `master` is not a release.
 
-`opentorah/opentorah` has `GRADLEPLUGINPORTALKEY` and `GRADLEPLUGINPORTALSECRET`, set on 2020-08-19.
-No workflow in that repository reads them.
-Delete them.
-Do not copy that pattern.
-The other five repositories had no Actions secrets on 2026-12-10.
+The Podval Central user owns `org.podval` and `org.opentorah`.
+`opentorah/opentorah` uses that token and the OpenTorah signing key.
 
 ## Public repositories
 
@@ -191,13 +190,16 @@ A job that can see it can take it.
 Remote publication is not running.
 The desktop path is the one that publishes until the first GitHub release is on repo1.
 A release is a chosen tag, not a push to `master`.
-The first real use is the next Podval release.
-A version already published cannot be published again.
+The tagged commit already has the changelog heading and the version.
+The workflow does not change them.
 
-The workflow file is the one on `master`.
+Each library has a short workflow on `master`.
 `workflow_dispatch` runs that file.
+It calls one shared workflow in `dubinsky/podval-gradle`, pinned to a commit.
 It checks out an annotated tag `vX.Y.Z` that points at a commit on `master`.
-It does not run the workflow file that is inside the tag.
+It does not run a workflow file from inside the tag.
+`scalajs-gradle` calls the Portal publish.
+The other libraries call the Central tasks.
 
 The Central token and the signing key are environment secrets.
 The environment allows `master` only.
@@ -212,9 +214,9 @@ The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and 
 The second runs `nmcpPublishDeployment` for that id.
 The Plugin Portal repository runs the one task it already runs from this desktop.
 
-Delete the unused Portal secrets on `opentorah/opentorah` before any of this.
-Confirm whether the Podval Central user owns `org.opentorah` before that repository is wired.
-The four Podval repositories share one token and the key `C0525CD6511BCEB1`.
+`dubinsky/pulumi`, `dubinsky/xml`, `dubinsky/site-publisher`, and `dubinsky/podval-gradle` share one token and the key
+`C0525CD6511BCEB1`.
+`opentorah/opentorah` uses that token and the OpenTorah signing key.
 `scalajs-gradle` uses the Portal credential, not the Central token.
 
 Publishing does not run `pulumi up`.

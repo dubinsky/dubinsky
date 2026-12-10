@@ -48,11 +48,20 @@ Token needs to be [generated](https://central.sonatype.org/publish/generate-toke
 [supplied](https://central.sonatype.org/publish/publish-gradle/#releasing-to-central), together with its password, as
 credentials.
 
-To make credentials available to Gradle, I put them into `~/.gradle/gradle.properties`:
+Gradle reads `mavenCentralUsername` and `mavenCentralPassword`.
+The Podval `.envrc` loads both from `~/Podval/Keys`.
+The OpenTorah `.envrc` loads those same two files.
+The environment names are `ORG_GRADLE_PROJECT_mavenCentralUsername` and `ORG_GRADLE_PROJECT_mavenCentralPassword`.
+
+The same properties in `~/.gradle/gradle.properties` are the alternative:
 ```properties
 mavenCentralUsername=...
 mavenCentralPassword=...
 ```
+
+A build with `podvalCentral=true` does not use the repository block below.
+Nmcp uploads to Central Portal.
+The block is the old OSSRH staging repository.
 
 To the `publishing` block of the Gradle build file I added:
 ```groovy
@@ -118,13 +127,21 @@ By default, Gradle's [Signing Plugin](https://docs.gradle.org/current/userguide/
 I prefer to use explicit configuration, but more importantly, I need the flexibility to use different keys to sign the
 artifacts of different projects.
 
-I got the keys into a form suitable for `gradle.properties`: run
+Gradle reads `signingKey` and `signingPassword`.
+The Podval `.envrc` loads the `dub@podval.org` key and password from `~/Podval/Keys`.
+The OpenTorah `.envrc` loads the `dub@opentorah.org` key and password from `~/OpenTorah/Keys`.
+`org.podval.conventions` passes those properties to `useInMemoryPgpKeys`.
+
+The same two properties in `~/.gradle/gradle.properties` are the alternative.
+
+The 2021 build used different property names and configured signing in the build file.
+Export the secret key:
 ```shell
 $ gpg2 --armor --export-secret-keys dub@podval.org | awk '1' ORS='\\n\\\n'
 ```
-and removed the final `\n\`.
+and remove the final `\n\`.
 
-I then added to `~/.gradle/gradle.properties`:
+Add to `~/.gradle/gradle.properties`:
 ```properties
 gnupg.dub-podval-org.key=<see above>
 gnupg.dub-podval-org.password=...
@@ -132,7 +149,7 @@ gnupg.dub-opentorah-org.key=<see above>
 gnupg.dub-opentorah-org.password=...
 ```
 
-To the Gradle build file, I added:
+To the Gradle build file, add:
 ```groovy
 signing {
   useInMemoryPgpKeys(
@@ -145,7 +162,10 @@ signing {
 
 ## Releasing ##
 
-After artifacts are deployed to the staging repository:
+A current publish runs `nmcpZipAggregation`, then `publishAggregationToCentralPortal`, then `nmcpPublishDeployment` for
+that deployment id.
+
+The old OSSRH path, after the staging deploy, was:
 - log into Nexus at https://oss.sonatype.org/
 - "close" the staging repository (verify that their requirements are satisfied)
 - "release" it
