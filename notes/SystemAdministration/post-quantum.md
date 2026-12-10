@@ -40,9 +40,10 @@ No secret values are written here.
 Scanned `dubinsky` (a user account), `opentorah`, and `cognomath` on 2026-12-03.
 No deploy keys.
 No JWT `alg` of our own, no HMAC, and no Java keystore in the trees.
-GitHub Actions secrets that exist are bearer tokens (Cloudflare and GCP JSON).
+GitHub Actions secrets that exist are bearer tokens (Cloudflare and GCP JSON) and the library publish credentials.
 Their values were not read.
-The six library repositories have no Actions secrets.
+The six library repositories keep those credentials in an environment named `publish`.
+They have no repository-level Actions secrets.
 Checked on 2026-12-10.
 Org-level secret lists were denied to this token.
 

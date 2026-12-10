@@ -177,7 +177,9 @@ The library runner would never see the token or the key.
 Central stays two approvals: the upload, then `nmcpPublishDeployment`.
 The Portal release is one approval.
 Publishing does not run `pulumi up`.
-After the artifact is on Central, the infra pin is bumped and that pull request is merged.
+A consumer that pins the published coordinate is updated in that consumer's repository.
+Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
+Merging one of those pin changes runs `pulumi up`.
 
 That extra repository is more ceremony than the infra gate, for a smaller loss.
 I am not building it as the way to turn remote publication on.
@@ -192,6 +194,9 @@ The desktop path is the one that publishes until the first GitHub release is on 
 A release is a chosen tag, not a push to `master`.
 The tagged commit already has the changelog heading and the version.
 The workflow does not change them.
+Cutting that commit is part of the remote release.
+The procedure has to live where the remote agent loads it.
+Where those instructions live is [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
 
 Each library has a short workflow on `master`.
 `workflow_dispatch` runs that file.
@@ -201,12 +206,13 @@ It does not run a workflow file from inside the tag.
 `scalajs-gradle` calls the Portal publish.
 The other libraries call the Central tasks.
 
-The Central token and the signing key are environment secrets.
+The Central token and the signing key are secrets on the environment `publish`.
 The environment allows `master` only.
 A pull request cannot read them.
+`dubinsky` is the required reviewer.
 There is no second account, so prevent-self-review stays off.
-`dubinsky` can approve a run that account started.
-A session that can act as `dubinsky` can approve too.
+Admins do not bypass the rule.
+A session that can act as `dubinsky` can approve a run that account started.
 That is the same limit as an infra merge.
 
 Central stays two dispatches.
@@ -219,8 +225,16 @@ The Plugin Portal repository runs the one task it already runs from this desktop
 `opentorah/opentorah` uses that token and the OpenTorah signing key.
 `scalajs-gradle` uses the Portal credential, not the Central token.
 
+The environment secrets on the five Central repositories are `ORG_GRADLE_PROJECT_mavenCentralUsername`,
+`ORG_GRADLE_PROJECT_mavenCentralPassword`, `ORG_GRADLE_PROJECT_signingKey`, and `ORG_GRADLE_PROJECT_signingPassword`.
+Those are the environment variable names Gradle already reads.
+On `opentorah/opentorah` the signing pair is the OpenTorah key.
+On `scalajs-gradle` the secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
+
 Publishing does not run `pulumi up`.
-After the artifact is on Central, the infra pin is bumped and that pull request is merged.
+A consumer that pins the published coordinate is updated in that consumer's repository.
+Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
+Merging one of those pin changes runs `pulumi up`.
 
 The signing key can be printed by the workflow on `master`.
 That is accepted.
