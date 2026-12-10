@@ -122,7 +122,7 @@ It cannot read the three private infra repositories from a workflow in public `p
 
 A cloud Build clones the repositories selected for the environment, at their default branches.
 The docs do not name those directories.
-Listing Build `bld-20261208-ec2ee3d6-f906-49b4-955f-381d0594f46d` on environment `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c`
+Listing Build on environment `Podval+OpenTora+CognoMath`
 cloned the sixteen repositories as siblings under `/agent/repos/`.
 The two repositories named `infra` were checked out as `opentorah-infra` and `cognomath-infra`.
 `domain-infra/besom` is inside the `pulumi` checkout.
@@ -131,6 +131,7 @@ It does not arrange `Podval/`, `OpenTorah/`, and `CognoMath/`.
 It does not check a feature branch out in any repository except the one the task was started on.
 The other clones stay on the snapshot commit.
 <https://docs.grok.com/build/agents-window/cloud-agent/builds#how-builds-handle-git-state>
+
 
 `repositoryDependencies` in `.cursor/environment.json` does not clone anything.
 It adds git credentials only for the same GitHub owner as the primary repository.
@@ -233,7 +234,7 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
 | GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | pasted |
-| Cloud environment | `672e69d7-f2a5-11f1-b7dd-16e7ca6d3c6c` | Build `bld-20261209-5de6a5b9-d409-4107-a012-705898a79f7f` succeeded. Update stale builds is on, with a threshold of 24 hours. |
+| Cloud environment | `db97a754-f2ae-11f1-b7dd-16e7ca6d3c6c` | Saved as `Podval+OpenTora+CognoMath`, with all sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
 
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
