@@ -42,6 +42,11 @@ No deploy keys.
 No JWT `alg` of our own, no HMAC, and no Java keystore in the trees.
 GitHub Actions secrets that exist are bearer tokens (Cloudflare, Gradle Plugin Portal, GCP JSON).
 Their values were not read.
+Checked again on 2026-12-09.
+`opentorah/opentorah` has `GRADLEPLUGINPORTALKEY` and `GRADLEPLUGINPORTALSECRET`, set on 2020-08-19.
+No workflow in that repository reads them.
+The publish repositories `dubinsky/pulumi`, `dubinsky/xml`, `dubinsky/site-publisher`, `dubinsky/podval-gradle`, and
+`dubinsky/scalajs-gradle` have no Actions secrets.
 Org-level secret lists were denied to this token.
 
 | Item | Algorithm | Status | Action |
