@@ -749,6 +749,8 @@ Lookup does not recurse through `find` (the expanded path still starts with the 
 and `/dubnov/255.2` can prefix-resolve.
 Obsidian block ids (`^id` at the end of a paragraph, or a following line after a list/table/quote/code fence) become
 `id` plus `class="wiki-block"` on that element; `[[note#^id]]` resolves through `WikiBlocks`.
+The id is `[A-Za-z0-9-]+` only (`MarkdownWikiBlock.blockIdIn`).
+`Text ^[Note.]` is not that id.
 Open questions about Obsidian wiki links: case sensitivity, file name vs title vs document title, ambiguous names, line
 wrapping, agglutination.
 
@@ -1640,6 +1642,19 @@ tree.
 `div.footnotes` as the last child of the selected tree.
 Stubs become numbered `<a>`s.
 
+Obsidian `^[…]` is `MarkdownInlineFootnote`, a FlexMark inline extension on `^` followed by `[`.
+It builds a plain `Footnote` and a detached `FootnoteBlock`, calls `FootnoteRepository.addFootnoteReference`, and parses
+the inner text in `finalizeDocument` (`InlineParserImpl.parse` is not re-entrant).
+The block is not registered under a label.
+`convertFootnoteLink` / `convertFootnoteBody` still correlate on FlexMark's `fn-N` ordinal, so a `^[…]` and a `[^id]`
+number in source order.
+The same extension is on `extensionsCommon`, and the pretty-printer already treats a `Footnote` as one atom, so reflow
+does not wrap the note.
+Bracket matching is code-span-aware and nested.
+A `^` inside an open link or image bracket is left alone, same as `[^id]`.
+FlexMark finds table pipes with the inline parser.
+A `|` inside `^[…]` is part of the note, so it does not split the cell.
+
 One `Footnote` plus `FootnoteScope`: `Document` (arabic, chunk/page end), `Table(k)` (per-table lowercase Latin
 letters), `Nested(parentId)` (one-level letters local to the parent body).
 Combining decides **kind** only.
@@ -1812,6 +1827,14 @@ Markdown/HTML: a `<p>` whose only child is `<img>` (or a lone linked `<img>`) be
 TEI: `<graphic url>` becomes `<img src>` in the first pass; `<figure>` with `<head>`/`<figDesc>` converts in the second
 pass so IR `class` is not prefixed.
 Wiki `![[image]]` embeds stay `<img>` (resolved after convert); Obsidian `|WIDTH` or `|WIDTHxHEIGHT` become `width`/`height`.
+Markdown `![alt|W](url)` and `![alt|WxH](url)` are a pass in `MarkdownMarkup` over every FlexMark `<img>`, including an
+image inside a link.
+The alt is split on the last `|`.
+The suffix uses `WikiLink.pixelSize` (positive digits, `x` or `X`).
+Width and height are set and the suffix leaves the alt.
+`![250](url)` has no pipe, so the alt stays `250`.
+`|0` and `|320x0` stay text.
+`Figure.normalize` does not look at alt, so an HTML or AsciiDoc alt is unchanged.
 `AssetRef` rewrites local `src`/`data` after link resolution.
 
 ### PDF embeds
