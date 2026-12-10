@@ -6,8 +6,8 @@ The signing key is a file on this desktop for the reason in [[YubiKey#Maven Cent
 
 I publish these libraries from this desktop.
 A release should be able to go out while the desktop is off.
-The workflow that does that is the next plan.
-The comparison below is why that plan enables publication.
+The work to enable that is below.
+The comparison in this note is why it gets enabled.
 The tracker is [dubinsky/podval-gradle#9](https://github.com/dubinsky/podval-gradle/issues/9).
 
 * TOC {:toc}
@@ -100,9 +100,11 @@ On a private repository they need Pro or Team.
 The Free private repositories do not.
 
 Prevent-self-review means the account that started the run cannot approve it.
-The cloud agent acts as `dubinsky`, so that account cannot approve its own job.
-The approver is a second GitHub account.
-I do not sign the agent in as that account.
+The cloud agent acts as `dubinsky`.
+That is the only account that can approve.
+Prevent-self-review would then have nobody left to approve.
+There is no second account.
+With prevent-self-review off, `dubinsky` can approve a run that account started.
 
 Approval hands the secret to the job that was approved.
 That job is the workflow in the commit.
@@ -181,12 +183,43 @@ After the artifact is on Central, the infra pin is bumped and that pull request 
 That extra repository is more ceremony than the infra gate, for a smaller loss.
 I am not building it as the way to turn remote publication on.
 The public library repositories already have the reviewer gate it was for.
-Where the signing key lives is part of the next plan, because a job that can see it can take it.
+The signing key lives in the environment on the library repository.
+A job that can see it can take it.
 
-## Next
+## Work
 
 Remote publication is not running.
-The desktop path is the one that publishes.
+The desktop path is the one that publishes until the first GitHub release is on repo1.
 A release is a chosen tag, not a push to `master`.
-The first real use from GitHub is the next Podval release, because a version already published cannot be published
-again.
+The first real use is the next Podval release.
+A version already published cannot be published again.
+
+The workflow file is the one on `master`.
+`workflow_dispatch` runs that file.
+It checks out an annotated tag `vX.Y.Z` that points at a commit on `master`.
+It does not run the workflow file that is inside the tag.
+
+The Central token and the signing key are environment secrets.
+The environment allows `master` only.
+A pull request cannot read them.
+There is no second account, so prevent-self-review stays off.
+`dubinsky` can approve a run that account started.
+A session that can act as `dubinsky` can approve too.
+That is the same limit as an infra merge.
+
+Central stays two dispatches.
+The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and records the deployment id.
+The second runs `nmcpPublishDeployment` for that id.
+The Plugin Portal repository runs the one task it already runs from this desktop.
+
+Delete the unused Portal secrets on `opentorah/opentorah` before any of this.
+Confirm whether the Podval Central user owns `org.opentorah` before that repository is wired.
+The four Podval repositories share one token and the key `C0525CD6511BCEB1`.
+`scalajs-gradle` uses the Portal credential, not the Central token.
+
+Publishing does not run `pulumi up`.
+After the artifact is on Central, the infra pin is bumped and that pull request is merged.
+
+The signing key can be printed by the workflow on `master`.
+That is accepted.
+Revoking the token does not retire the key.
