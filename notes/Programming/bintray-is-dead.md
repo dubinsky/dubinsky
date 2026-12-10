@@ -16,6 +16,7 @@ service and switch directly to publishing to
 There is still no official Gradle support, but I found a great unofficial Gradle plugin in the list:
 [Nmcp: New Maven Central Publishing](https://github.com/GradleUp/nmcp).
 It published Maven publications defined in the Gradle project.
+Publishing a release from GitHub, while this desktop is off, is [[Publishing from GitHub]].
 
 * TOC {:toc}
 ## Introduction ##
