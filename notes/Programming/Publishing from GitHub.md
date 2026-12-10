@@ -57,17 +57,32 @@ A session acting as `dubinsky` is that account.
 The library repositories are already public.
 The infra repositories are private.
 
-What public adds, on Free, Pro, and Team, is an environment gate a private repository does not have: required reviewers,
-prevent-self-review, and a wait timer.
+GitHub bills each account on its own.
+A plan on the personal account does not apply to an organization, and the two organizations do not share a plan.
+The personal account `dubinsky` is Free.
+The OpenTorah organization is Free.
+The CognoMath organization is Team.
+None of them is Enterprise.
+Checked on 2026-12-10.
+The organization plans are what the API returns.
+Branch protection on private `dubinsky/podval-infra` is refused until that personal account is Pro.
+The same call on private `opentorah/infra` is refused.
+An organization on Free upgrades to Team for that feature, not to Pro.
+`cognomath/infra` has branch protection.
+
+A public repository, on Free as well as on Team, can require a reviewer before a job sees an environment secret.
+That includes prevent-self-review and a wait timer.
 On a private repository those three need Enterprise.
-Pro and Team can still put an environment, its secrets, and a deployment branch rule on a private repository.
-This account is Pro.
-OpenTorah and CognoMath are Team.
-That is why infra cannot wait for a reviewer, and a merge to infra `master` runs `pulumi up --yes`.
+
+A private repository on Free cannot use an environment.
+That is `dubinsky/podval-infra` and `opentorah/infra`.
+A private repository on Team can put a secret in an environment limited to `master`, and the job still does not wait for
+a reviewer.
+That is `cognomath/infra`.
+A merge to infra `master` runs `pulumi up --yes`.
 See [[Cloud Infrastructure#Apply]].
 
-These library repositories can use that gate without Enterprise, and without a second repository, because they are
-public.
+The library repositories are public, so that reviewer gate is available on the plans these accounts have.
 
 A fork's pull request does not receive secrets.
 `pull_request` from a fork runs with a read-only `GITHUB_TOKEN`.
@@ -79,8 +94,10 @@ Repository secrets are available to that run.
 Environment secrets are not, when the environment's branch rule does not match `refs/pull/*/merge`.
 `GITHUB_REF` for `pull_request` is `refs/pull/<number>/merge`.
 A rule that allows only `master`, or only tags, refuses that ref.
-Deployment branch rules exist on these public repositories, and on private repositories for Pro and Team.
-They are not the part that is public-only.
+Deployment branch rules exist on public repositories for every current plan.
+On a private repository they need Pro or Team.
+`cognomath/infra` has them.
+The Free private repositories do not.
 
 Prevent-self-review means the account that started the run cannot approve it.
 The cloud agent acts as `dubinsky`, so that account cannot approve its own job.
@@ -139,29 +156,31 @@ See [[Pulumi#Secrets]].
 An environment reviewer on these public repositories makes the job wait.
 The approved job is still the workflow in that commit, and that workflow can print the secret.
 
-A holder on the homelab is readable.
+A copy of the keys on the homelab is readable.
 The bot is root on Proxmox.
 See [[Cloud Infrastructure]].
 
-## Holder
+## Extra repository
 
-The previous proposal kept the credentials on a public repository owned by a second GitHub account, one the agent is not
-signed in as.
-`dubinsky` cannot push to that repository.
-It is public so that required reviewers and prevent-self-review exist without Enterprise.
-A private holder would not have those rules.
+One proposal was an extra public repository that does not exist.
+A second GitHub account would own it.
+I would not sign the agent in as that account.
+The repository's only job would be to store the Central token and the signing key, and to run the publish.
+`dubinsky` would not be able to push to it.
+It would be public so that required reviewers and prevent-self-review exist on Free.
+A private repository on these accounts would not have those rules.
 The library repositories would have no publish secrets.
-A request names an allowlisted repository and an annotated tag `vX.Y.Z` that points at `master`.
-The holder checks out that commit and runs fixed tasks.
-The library runner never sees the token or the key.
+A request would name an allowlisted repository and an annotated tag `vX.Y.Z` that points at `master`.
+The extra repository would check out that commit and run fixed tasks.
+The library runner would never see the token or the key.
 Central stays two approvals: the upload, then `nmcpPublishDeployment`.
 The Portal release is one approval.
 Publishing does not run `pulumi up`.
 After the artifact is on Central, the infra pin is bumped and that pull request is merged.
 
-That holder is more ceremony than the infra gate, for a smaller loss.
+That extra repository is more ceremony than the infra gate, for a smaller loss.
 I am not building it as the way to turn remote publication on.
-The public library repositories already have the reviewer gate the holder was for.
+The public library repositories already have the reviewer gate it was for.
 Where the signing key lives is part of the next plan, because a job that can see it can take it.
 
 ## Next

@@ -50,8 +50,14 @@ The dropped alternatives are a second preview on the pull request, an environmen
 Identity Federation, and a homelab guest.
 The guest is the container described above.
 On a private repository, required reviewers and prevent-self-review need GitHub Enterprise.
-Pro, for this user, and Team, for the OpenTorah and CognoMath organizations, can put a secret in an environment that
-only `master` can use.
+None of these accounts is on Enterprise.
+GitHub bills each account on its own.
+The personal account `dubinsky` is Free, and the OpenTorah organization is Free.
+The CognoMath organization is Team.
+A private repository on Free cannot use an environment.
+That is `dubinsky/podval-infra` and `opentorah/infra`.
+A private repository on Team can put a secret in an environment that only `master` can use.
+That is `cognomath/infra`.
 A `pull_request` job then cannot read that secret.
 A push to `master` still applies, and nobody is prompted.
 Prevent-self-review means the account that started the run cannot approve it.
