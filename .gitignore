@@ -11,6 +11,8 @@
 /.obsidian/plugins/**/styles.css
 /.obsidian/plugins/**/store/
 /.obsidian/plugins/zotero-sync-client/data.json
-/.obsidian/workspace.json
 /.obsidian/themes/Omarchy/theme.css
+/.obsidian/types.json
+/.obsidian/workspace.json
+
 .scalafmt.conf
