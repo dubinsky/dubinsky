@@ -236,6 +236,23 @@ Per document:
 
 `.xml` files are disambiguated by root element (`TEI`, DocBook `article` / `book` / …).
 
+`Pages.load` and `Site.load` already run in one order: scan, bind, indexes, aliases, `throwIfErrors`, then pin,
+categories, backlinks, and transclusions.
+A later step can reach back because every `Page` holds `Site`.
+A phase value that render cannot add to would mean render takes an output and an index instead of `Page`.
+That is a second page model beside the one the renderers and tests already use, and the published files would be the
+same.
+The open hole is `Page.parent`.
+It calls `getOrAddDirectory`, and it is not cached, because selector hops exist only after store resolution.
+A parent lookup during render can still insert a directory.
+Closing that means resolving the parent once when `Pages.load` finishes.
+After that, `Page` still holds `Site`.
+That close is not a step toward phase types.
+The fence is worth having when the types are chosen first.
+It is not worth a migration whose result is this pipeline with a compiler-checked order the calls already have.
+Do not schedule that migration.
+An issue for the `parent` hole is worth opening only if a generated site is gaining directories at render time.
+
 ### Page content kinds
 
 `PageHeader` composes the HTML header from ancestor stores plus pieces on `Content` (store chrome, `documentHeader`
@@ -370,6 +387,7 @@ The message is the path chain, and the edge is left in place.
 `StoreIndex.hrefs` is transient and holds the authored names.
 Decode gathers `<file>` text in document order, ignoring namespace and a `href` attribute.
 `xi:include` is not a member reference.
+HTML conversion leaves the element in the tree.
 A `<file>` with no text is not a reference.
 A bare `<include>` is not an include.
 Encode writes each accepted file back inside the `<by>` it was read from, in zip order.
@@ -826,9 +844,8 @@ Dedup per directed pair per kind.
 Intrapage / same-owner skipped.
 Unresolved links stay on the Errors page (no phantom nodes).
 
-**Undirected draw.** JSON stays directed so a later arrows checkbox can restore A→B vs B→A.
-Cytoscape will paint **two** lines if both records exist, even with arrows off.
-Obsidian’s default is one undirected stroke.
+**Undirected draw.** JSON edges stay directed.
+Cytoscape paints two lines when both directions are present.
 `graph.js` collapses reciprocal pairs of the same `kind` to one element (`data.id` = sorted `a~b:kind`).
 `link` and `transclude` between the same pair stay two strokes.
 
@@ -843,13 +860,6 @@ Cytoscape itself is ESM from cdnjs (jsDelivr fallback), Mermaid-style `inlineJs`
 The init script is `/assets/js/graph.js` (copied like CSS), not inlined: HTML serialization XML-escapes `<` and `&` in
 `<script>` (`a < b` became `a &lt; b`, `&&` became `&amp;&amp;`), which is a syntax error and left an empty canvas.
 Pretty-print also wraps lines, so `//` comments in inline JS would comment out the rest of the line.
-
-**Local neighborhood (not v1).** Quartz / ole.dev / Obsidian Publish keep a **local** graph (this page plus N hops) as
-the daily tool; global is the overview.
-One `/graph.json` already supports a client BFS.
-Follow-up (“PR 4”): `?focus=/notes.html` on `/graph.html`, and/or a per-page overlay.
-Overlay must not fetch Cytoscape + the JSON on every TEI page (lazy import, or skip when N is huge).
-v1 is the global page only.
 
 No Playwright graph tests (JSON + HTML hook).
 How to enable: README **Graph**.
@@ -1903,7 +1913,7 @@ Site-header format icons on the HTML (and chunks) link to it; the header is `dis
 `--pretty-print` and `prettyPrintSite` rewrite authored TEI and DocBook with that dialect's `XmlWriterConfig`.
 The walk uses `Ignore` and `parseXmlDocument`.
 It does not call `Pages.load` or `Markup.process`.
-`process` renames elements toward HTML, and `dropIncludes` deletes `xi:include`.
+`process` renames elements toward HTML.
 
 The writer suppresses an `xmlns` that is already bound to the same URI.
 It does not invent `xmlns=""` for a name with no URI, so a constructed Atom `entry` and sitemap `url` stay in the parent

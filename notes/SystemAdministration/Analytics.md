@@ -97,8 +97,8 @@ Reading it at configuration time matters, because the Gradle configuration cache
 environment.
 A local `generateSite` or `serveSite` does not emit the tag, so localhost traffic is not recorded.
 
-`url` in `_site_config.yml` keeps its scheme (`https://host`).
-A scheme-less `url` produces invalid sitemap `<loc>` values and wrong canonicals.
+`domain` in `_site_config.yml` is the hostname.
+The canonical URL and the sitemap `<loc>` are `https` plus that host plus the public path.
 
 The tagging changes are in:
 
@@ -193,8 +193,8 @@ All processed with no errors.
 It is wired in `Pages.scala`.
 It writes a `Sitemap: <site url>sitemap.xml` line, unless the site repo has its own root `robots.txt`, which then wins.
 On proxied hostnames Cloudflare prepends its managed `robots.txt` section.
-That is set in the Cloudflare dashboard under Security > Settings > Bot traffic
-(AI Crawler and Agent access policies), not in Pulumi.
+That is set in the Cloudflare dashboard under Security > Settings > Bot traffic (AI Crawler and Agent access policies),
+not in Pulumi.
 `alter-rebbe.org` had a repo `robots.txt` with `Disallow: /`.
 It was removed on 2026-12-04, and the origin part is now only the Sitemap line.
 `blog.cognomath.org` serves Blogger's default `robots.txt`.
@@ -202,24 +202,26 @@ It was removed on 2026-12-04, and the origin part is now only the Sitemap line.
 
 ## Hosting notes
 
-`dub.podval.org` is a DNS-only CNAME to `dubinsky.github.io` (GitHub Pages),
-so Cloudflare's Always Use HTTPS does not apply.
+`dub.podval.org` is a DNS-only CNAME to `dubinsky.github.io` (GitHub Pages), so Cloudflare's Always Use HTTPS does not
+apply.
 Enforce HTTPS is turned on in the GitHub Pages settings (2026-12-03), and `http` now redirects to `https`.
 HSTS is off on all zones.
 
 ## Canonicals
 
-[[Site Publisher]]'s canonical tag (`Seo.scala`) uses the published path, so home pages end in `/index.html`.
-Google's chosen canonical is `/`.
-The mismatch is harmless.
-Tracked in [site-publisher#25](https://github.com/dubinsky/site-publisher/issues/25).
+[[Site Publisher]]'s canonical tag (`Seo.scala`) is `https://` plus `domain` plus the public path.
+A page written as `index.html` uses the directory (`/` or `/notes/`) when that directory will not 301 to another file.
+A nested `index.html` under an alias prefix stays the written file.
+`archive-index.html` stays that file.
+In-page links stay on the written path. [site-publisher#25](https://github.com/dubinsky/site-publisher/issues/25) is
+closed.
 On `alter-rebbe.org`, `www.podval.org`, and `chumashquestions.org` the root is a meta-refresh to `/entrance.html`,
 `/events/index.html`, and `/book/book/index.html` respectively.
 
 ## Monitoring
 
-The Grok Bot Analytics bot posts a monthly summary (GA4 and Search Console, all sites) on the 1st of each month
-around 9 AM New York time, starting 2027-01-01.
+The Grok Bot Analytics bot posts a monthly summary (GA4 and Search Console, all sites) on the 1st of each month around 9
+AM New York time, starting 2027-01-01.
 
 ## Verification
 
