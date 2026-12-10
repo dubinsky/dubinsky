@@ -40,11 +40,16 @@ A pull request whose branch exists only in the triggering repository builds agai
 A dependency is checked out only when it has a branch of the same name, and that name is not `master`.
 
 The desktop layout is the other special part.
-`settings.gradle` includeBuilds a relative path (`../xml`, `../../Podval/site-publisher`) when that directory contains
-`settings.gradle`.
-The same paths are overridable with `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, `pulumiDir`, and `scalajsGradleDir`.
+`pluginManagement` in `settings.gradle` includeBuilds `podval-gradle`, and `site-publisher` or `scalajs-gradle` where
+the plugin id comes from the checkout.
+`org.podval.conventions.settings` reads `.podval/composites.yml` and includeBuilds the library checkouts (`xml`,
+`pulumi`, and the `site-publisher` library child) when that directory contains `settings.gradle`.
+It skips `podval-gradle` and `scalajs-gradle`.
+The paths are overridable with `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, `pulumiDir`, and `scalajsGradleDir`.
 On this machine the directories exist, so every build substitutes the checkout.
 CI checks out one repository, so the directories are missing and the pins win.
+Besom is not an edge.
+Its `settings.gradle` still includeBuilds the Pulumi root.
 
 Each repository carries `.podval/composites.yml` listing its own path and its direct includes.
 Paths are relative to a root that stands in for `/home/dub`.
@@ -81,7 +86,8 @@ The triggering repository is checked out at `self`, dependencies at `path`, and 
 `working-directory` set to `self`.
 From `OpenTorah/opentorah.org`, `../../Podval/xml` is `Podval/xml`.
 From `Podval/site-publisher`, `../xml` is `Podval/xml`.
-Those strings are already in `settings.gradle`.
+The settings plugin derives those relatives from the manifest.
+`pluginManagement` paths stay in `settings.gradle`.
 
 A weekly run builds every consumer against `master` of every included repository and keeps one GitHub issue,
 `Composite build drift`, while that is red.
@@ -264,17 +270,15 @@ Only `cross-compile-example` includeBuilds `scalajs-gradle`.
 
 ## Follow-up
 
-Move the library `includeBuild` calls into `org.podval.conventions.settings`, reading `.podval/composites.yml`.
+Landed in `org.podval.conventions.settings` `0.6.0`.
 
-`pluginManagement { includeBuild }` of `podval-gradle` stays in each `settings.gradle`.
-The settings plugin is not on the classpath until that include has run.
-The same block still includeBuilds `site-publisher` and `scalajs-gradle` when the plugin id has to resolve from the
-checkout.
-The settings plugin can take the second include, the one in the settings body that substitutes the library.
-
-Not started.
-This plan does not release the conventions plugin.
-Consumers stay on `0.5.0`.
+`pluginManagement` still includeBuilds `podval-gradle`, and `site-publisher` or `scalajs-gradle` where the plugin id
+comes from the checkout.
+The settings plugin is not on the classpath until the `podval-gradle` include has run.
+It reads `.podval/composites.yml` and includeBuilds the library checkouts.
+It skips `podvalGradleDir` and `scalajsGradleDir`.
+Besom is still not an edge and still includeBuilds the Pulumi root.
+Consumers pin `0.6.0`.
 
 ## Rejected
 
