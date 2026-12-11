@@ -4,7 +4,8 @@ tags: [obsidian, roam]
 post: true
 date: '2024-05-15'
 ---
-* TOC {:toc}
+* TOC
+{:toc}
 ## Motivation
 
 Around 04/16/2024, after hearing again somewhere on the Internet that [[Roam]] is dead, I decided to try some
@@ -101,10 +102,6 @@ Jekyll ;)
 
 - [ ] [Zotero Sync Client](https://github.com/frthjf/obsidian-zotero-sync-client)
 - [ ] [ZotLit](https://github.com/PKM-er/obsidian-zotlit)
-- [ ] Taking notes directly within Zotero (with two-way sync to Obsidian):
-      [Zotero Better Notes](https://github.com/windingwind/zotero-better-notes)
-- [ ] Importing citations on-demand into Obsidian:
-      [Obsidian Zotero Integration](https://github.com/mgmeyers/obsidian-zotero-integration) or
-      [Obsidian Citation Plugin](https://github.com/hans/obsidian-citation-plugin)
-- [ ] Integrating with Zotero via the ZotServer API: [Zotero Bridge](https://github.com/vanakat/zotero-bridge),
-      [Zotero Link](https://github.com/vanakat/zotero-link).
+- [ ] Taking notes directly within Zotero (with two-way sync to Obsidian): [Zotero Better Notes](https://github.com/windingwind/zotero-better-notes)
+- [ ] Importing citations on-demand into Obsidian: [Obsidian Zotero Integration](https://github.com/mgmeyers/obsidian-zotero-integration) or [Obsidian Citation Plugin](https://github.com/hans/obsidian-citation-plugin)
+- [ ] Integrating with Zotero via the ZotServer API: [Zotero Bridge](https://github.com/vanakat/zotero-bridge), [Zotero Link](https://github.com/vanakat/zotero-link).

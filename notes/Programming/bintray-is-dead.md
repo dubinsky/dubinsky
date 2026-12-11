@@ -18,7 +18,8 @@ There is still no official Gradle support, but I found a great unofficial Gradle
 It published Maven publications defined in the Gradle project.
 Publishing a release from GitHub, while this desktop is off, is [[Publishing from GitHub]].
 
-* TOC {:toc}
+* TOC
+{:toc}
 ## Introduction ##
 
 Yesterday JFrog [announced](https://jfrog.com/blog/into-the-sunset-bintray-jcenter-gocenter-and-chartcenter/) that

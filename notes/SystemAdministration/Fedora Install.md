@@ -5,7 +5,8 @@ tags:
 ---
 Upgrade in-place: https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/
 
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## hostname
 ```shell

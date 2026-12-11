@@ -10,7 +10,8 @@ date: 2024-07-04
 DevPod: the best way to run development workstations in the cloud (and outside of it), a way to set it up, and some
 ideas on how to make it even better.
 
-* TOC {:toc}
+* TOC
+{:toc}
 ## Introduction
  
 Some time in 2021, I looked into developing software in the cloud instead of on my local machine.

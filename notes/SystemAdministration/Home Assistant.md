@@ -2,7 +2,8 @@
 tags:
   - sysadmin
 ---
-* TOC {:toc}
+* TOC
+{:toc}
 
 I heard about [Home Assistant](https://www.home-assistant.io/) home automation project before: open source, integrates
 with [everything](https://www.home-assistant.io/integrations/)...

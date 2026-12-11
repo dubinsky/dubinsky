@@ -10,7 +10,8 @@ The work to enable that is below.
 The comparison in this note is why it gets enabled.
 The tracker is [dubinsky/podval-gradle#9](https://github.com/dubinsky/podval-gradle/issues/9).
 
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## Repositories
 

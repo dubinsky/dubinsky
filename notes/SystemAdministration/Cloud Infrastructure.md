@@ -16,7 +16,8 @@ A laptop session would not use that guest either.
 The write keys are in the yadm archive, and the programs are the `pulumi` and infra repositories.
 The laptop decrypts the archive with the YubiKey and runs Pulumi itself.
 
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## Changes
 

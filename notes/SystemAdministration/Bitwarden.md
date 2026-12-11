@@ -11,7 +11,8 @@ Chrome's password manager stays off, so Google does not become a second vault.
 PINs and recovery codes are not written in this note.
 Which application on a hardware key does what is in [[YubiKey]].
 
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## Install
 

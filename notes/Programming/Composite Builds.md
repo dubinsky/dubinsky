@@ -5,7 +5,8 @@ undone, and what an agent does itself.
 The state of each piece is in "Where the files are".
 When one of those files changes, update that table.
 
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## What everybody does
 
@@ -122,8 +123,8 @@ It cannot read the three private infra repositories from a workflow in public `p
 
 A cloud Build clones the repositories selected for the environment, at their default branches.
 The docs do not name those directories.
-Listing Build on environment `Podval+OpenTora+CognoMath`
-cloned the sixteen repositories as siblings under `/agent/repos/`.
+Listing Build on environment `Podval+OpenTora+CognoMath` cloned the sixteen repositories as siblings under
+`/agent/repos/`.
 The two repositories named `infra` were checked out as `opentorah-infra` and `cognomath-infra`.
 `domain-infra/besom` is inside the `pulumi` checkout.
 That Build's install working directory was `/agent`, and `HOME` was `/home/ubuntu`.

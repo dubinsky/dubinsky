@@ -1,7 +1,8 @@
 ---
 tags: [sysadmin]
 ---
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## Square Space
 
@@ -109,14 +110,11 @@ Workspace zones (`podval.org`, `opentorah.org`, `cognomath.org`) get `_dmarc` `v
   Live auxiliary rulesets are still named `redirect` except `cognomath.org` (`default`); Pulumi `ignoreChanges` on
   `name` keeps stacks clean.
 
-- [x] GitHub apex → www, orange-cloud + Always Use HTTPS (`podval.org`, `opentorah.org`, `chumashquestions.org`,
-      `mathworlds.org`, `alter-rebbe.org`)
+- [x] GitHub apex → www, orange-cloud + Always Use HTTPS (`podval.org`, `opentorah.org`, `chumashquestions.org`, `mathworlds.org`, `alter-rebbe.org`)
 - [x] Google Sites apex → www (`cognomath.org`)
-- [x] auxiliary 301s: `podval.dev`; OpenTorah `opentorah.dev` / `chabad.dev` / `jewish-calendar.org`; CognoMath
-      `cognomath.com` `.net` `.app` `.games` and both `congomath.*`
+- [x] auxiliary 301s: `podval.dev`; OpenTorah `opentorah.dev` / `chabad.dev` / `jewish-calendar.org`; CognoMath `cognomath.com` `.net` `.app` `.games` and both `congomath.*`
 - [x] MX / DKIM on Workspace zones (`smtp.google.com`, `google._domainkey`)
-- [x] DMARC: Workspace `_dmarc` `v=DMARC1; p=none` with no `rua` (aggregate reports were too noisy); mail-less names SPF
-      `-all` + `_dmarc` `p=reject`
+- [x] DMARC: Workspace `_dmarc` `v=DMARC1; p=none` with no `rua` (aggregate reports were too noisy); mail-less names SPF `-all` + `_dmarc` `p=reject`
 - [x] CAA `issue` / `issuewild` for `pki.goog` and `letsencrypt.org`
 - [x] DNSSEC on every zone (`status` goes `pending` then `active`; Cloudflare registrar publishes DS)
 - [x] `min_tls_version` 1.2 on every zone
@@ -304,8 +302,8 @@ allow-list.
 Assistant access is [[Grok Bot Access]].
 
 Publishing a web UI is a separate choice.
-`tailscale serve` stays on the tailnet, and Funnel is off. [[Gramps]] is on the Internet at `gramps.podval.org`, through
-the tunnel on that guest.
+`tailscale serve` stays on the tailnet, and Funnel is off.
+[[Gramps]] is on the Internet at `gramps.podval.org`, through the tunnel on that guest.
 Applied 2026-12-05, and I verified it end to end on 2026-12-06.
 Remote SSH stays this tailnet.
 See [[Tailscale]] and [[Pulumi]].

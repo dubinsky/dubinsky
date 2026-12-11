@@ -4,7 +4,7 @@ Notes on dotfiles in general and tweaks specific to [[Omarchy]]; my dotfiles rep
 The link opens when I am logged in to GitHub.
 
 * TOC
-* {:toc}
+{:toc}
 ## Motivation
 
 Around year 2000, I heard, saw, and - I vaguely recall - used myself a bare repository approach to store my

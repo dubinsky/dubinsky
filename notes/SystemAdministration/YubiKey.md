@@ -24,7 +24,8 @@ The procedures from that post are gone.
 They described manual udev rules, `ykpersonalize -m6`, PIV as the SSH key, and using the OpenPGP applet as the SSH key.
 None of that is how this machine works.
 
-* TOC {:toc}
+* TOC
+{:toc}
 
 ## Motivation
 
