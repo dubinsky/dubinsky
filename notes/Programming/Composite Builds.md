@@ -176,24 +176,17 @@ Publish the dependency, bump the pin, then merge the consumer.
 
 That text is the same words in two places.
 Nothing syncs them.
+Which program reads which copy is [[Grok]].
 
-You read this note.
-
-The TUI (`grok`) reads `~/.grok/rules/composite-builds.md`.
-It does not read the account user rule.
+The TUI copy is `~/.grok/rules/composite-builds.md`.
 The file is committed with yadm.
-
-The desktop GUI, the web, and cloud agents read the account user rule under **Customize → Rules**.
-They do not read `~/.grok/rules/`.
-The web is a cloud agent, so it uses that same account rule.
-<https://docs.grok.com/build/agents-window/rules> <https://docs.grok.com/build/agents-window/cloud-agent/best-practices>
+The account copy is pasted under **Customize → Rules**.
+It is the paragraphs under "What the agent does", from "When a change spans" through "merge the consumer."
 
 An `AGENTS.md` line that names a file outside the repository does not load that file.
 Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
 Repository `AGENTS.md` files do not each carry a copy.
-The yadm file is on local master of the dotfiles and is not pushed.
-The account user rule is pasted.
-It is the paragraphs under "What the agent does", from "When a change spans" through "merge the consumer."
+The yadm file is on master of the dotfiles, and that master matches origin.
 
 ## A library with many consumers
 
@@ -233,8 +226,8 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master, pinned at `3ca3762a6104e917ee898c73a7b282c7fa3943cc` |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master, in `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
-| TUI rule | `~/.grok/rules/composite-builds.md` | on local master of the dotfiles, not pushed |
-| GUI, web, and cloud rule | **Customize → Rules** on the Grok Build account | pasted |
+| TUI rule | `~/.grok/rules/composite-builds.md` | on master of the dotfiles, matching origin |
+| Account user rule | **Customize → Rules** on the Grok Build account | pasted. Which programs read it is [[Grok]]. |
 | Cloud environment | `db97a754-f2ae-11f1-b7dd-16e7ca6d3c6c` | Saved as `Podval+OpenTora+CognoMath`, with all sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
 
 The install script lists each clone as `owner/name` and an absolute path.
