@@ -86,7 +86,7 @@ Each infra repository has a short caller, also named `.github/workflows/pulumi-u
 The caller runs on a push to `master` only.
 Its `permissions` is `contents: read`, which the called workflow cannot widen.
 There is no `pull_request` trigger and no `workflow_dispatch`.
-The caller pins `2740b94c462a8dab6875c960cca777b7be50c31e`, the way CI pins the composite checkout.
+The caller pins a commit, the way CI pins the composite checkout.
 A `@master` reference would let a push to the library change how all three organizations apply.
 The caller passes `TERRAFORM_GOOGLE_CREDENTIALS` and `CLOUDFLARE_API_TOKEN` by name.
 It does not use `secrets: inherit`.

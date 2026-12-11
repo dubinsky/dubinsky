@@ -301,10 +301,10 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Piece | Path | State |
 |---|---|---|
 | Manifest | `.podval/composites.yml` in each repository of the closure | on origin/master |
-| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on origin/master at `5d3ea32356ac650c652d9db8ed2af362a95b4270` |
-| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master, pinned at `5d3ea32356ac650c652d9db8ed2af362a95b4270` |
-| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master, pinned at `5d3ea32356ac650c652d9db8ed2af362a95b4270` |
-| Install script | `podval-gradle/bin/layout-composites` | on origin/master, in `6956d6df106959b95762a7635c450b334ca1bdc3` |
+| Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on origin/master |
+| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master |
+| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master |
+| Install script | `podval-gradle/bin/layout-composites` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. |
 | Cloud environment | `db97a754-f2ae-11f1-b7dd-16e7ca6d3c6c` | Saved as `Podval+OpenTorah+CognoMath`, with all sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
