@@ -1275,8 +1275,8 @@ on.
 ### Search dehyphenation
 
 `PlainText.diplomaticBody` still returns one string.
-`search.json` stays version 1.
-`search.js` is unchanged.
+Dehyphenation did not add fields to the index.
+`search.js` still splits the stored text on everything that is not a letter or a number.
 
 The stored text keeps the diplomatic spelling, including a `U+002D` hyphen before `lb break="no"`.
 The same string also holds the joined spelling, letters and numbers only, with that hyphen omitted.
@@ -1301,6 +1301,53 @@ An authored hyphen earlier in the word is left alone, so `Римскому-Ко�
 Whitespace the break introduces before the continuation is not part of the token.
 The continuation stops at the next real whitespace, so `Могилев-<lb break="no"/> скою губерніею` adds `Могилевскою` and
 does not swallow `губерніею`.
+
+### Embedded queries
+
+Obsidian treats the info string of a fenced block as a language a processor can register.
+Core Search registers `query`.
+The Tasks plugin registers `tasks`.
+Any other plugin can register a language of its own.
+
+Publish copies the note.
+It does not run a code-block processor from the desktop app.
+The Publish limitations page says a plugin code block stays source.
+Dataview and Fantasy Statblocks are the examples it names.
+The same page says embedded search results are unsupported.
+Publish search is file names, aliases, headings, and then plain text.
+A plugin that has already written Markdown into the note still publishes, because that Markdown is the note.
+
+This publisher executes the `query` and `tasks` fences while it renders the page.
+The replacement is static HTML.
+Any other fence language stays code.
+
+`query` is the page-level Search language, parsed by `SearchQuery`.
+`search.js` carries the same grammar for the box on `/search`.
+A hit is a page.
+`line:`, `section:`, `block:`, a property query, and a regular expression stay ordinary words.
+A blank fence is no matches (`p.query-empty`).
+A broken query stays the fence and is an `unknown query` error.
+The search box shows no matches for that same text.
+
+The corpus is the search index, so `exclude-path-prefixes` applies.
+`search.json` is version 2.
+The new fields are `file`, `source`, `tags`, and `tasks`.
+`file` is the source file name, and `source` is the vault path.
+`tags` are front matter, and each task is `text` and `done`.
+
+`tasks` accepts `done`, `not done`, `sort by due`, and `sort by priority`.
+A blank fence lists every checkbox on a published page, including a page excluded from search.
+An unknown instruction stays the fence and uses the same `unknown query` error.
+A due date is the emoji `📅` and `YYYY-MM-DD`.
+Priority marks are `🔺`, `⏫`, `🔼`, no mark, `🔽`, and `⏬`, and the higher of two marks wins.
+The first sort instruction is the primary key, applied last so a stable sort keeps it primary.
+A missing due date sorts after every dated task.
+The list is `ul.task-list.task-query`, and the line links to the page that holds the checkbox.
+The checkbox is disabled.
+
+`PageContent.renderAuthored` expands a fence after transclusion, so a transcluded fence expands on the host.
+`Site.load` harvests checkboxes from the graph owner, so each checkbox is listed once.
+`highlight.js` does not load a grammar for `query` or `tasks`.
 
 ### TEI dates
 
