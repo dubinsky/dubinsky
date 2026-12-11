@@ -307,7 +307,7 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. |
-| Cloud environment | `db97a754-f2ae-11f1-b7dd-16e7ca6d3c6c` | Saved as `Podval+OpenTorah+CognoMath`, with all sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
+| Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
 
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
