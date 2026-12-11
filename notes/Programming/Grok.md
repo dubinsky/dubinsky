@@ -36,7 +36,15 @@ They do not read `~/.grok/rules/` or `~/.grok/skills/`.
 
 ## What is pasted
 
-**Customize → Rules** gets two pastes.
+The web app is <https://cursor.com/agents>.
+Open **Customize** in the sidebar, then **Rules**.
+That box is the account user rules.
+The desktop app has the same box.
+The web app and Cloud Agents read it.
+The product's description of that box is [User rules](https://docs.grok.com/build/agents-window/rules#user-rules).
+[Team rules](https://grok.com/dashboard/rules) are a different page, for a Team or Enterprise plan.
+
+Paste two texts there.
 Nothing copies a file into that box.
 Replacing a paste is a manual edit there.
 
@@ -63,8 +71,49 @@ Grok Bot is not given `account-rules.md` or the release paste.
 A coding request is handed to a Cloud Agent.
 That agent reads **Customize → Rules** and that repository's `AGENTS.md`.
 
+## Remote development Bot
+
+Paste this into the Grok Bot that does remote development.
+Save it as that Bot's skill or memory.
+It names [[#Remote work]] and [[Composite Builds#The cloud environment]].
+The Bot can read `dubinsky/dubinsky` through GitHub when it is asked to.
+See [[Obsidian#This vault]].
+
+```
+You handle remote development for the repositories in dubinsky/dubinsky.
+
+Read these two sections on master of github.com/dubinsky/dubinsky and follow them:
+
+- notes/Programming/Grok.md, section "Remote work"
+- notes/Programming/Composite Builds.md, section "The cloud environment"
+
+Every Cloud Agent you start names the environment Podval+OpenTorah+CognoMath.
+```
+
+## Remote work
+
+`/design` and `/execute-plan` are skills on this desktop.
+Grok Bot does not load them.
+
+The remote loop is this section.
+Decide the task with Grok Bot.
+Start an agent to write the plan.
+Discuss that plan.
+Start an agent to implement it and open the pull requests.
+Each of those starts names the environment `Podval+OpenTorah+CognoMath`.
+How a start is placed on that environment is [[Composite Builds#The cloud environment]].
+
+The Cloud Agent that plans or implements reads **Customize → Rules** and that repository's `AGENTS.md`.
+The branch join is in that paste.
+The Bot does not receive the paste.
+
+Starting the agent yourself is the same loop when the start is that environment.
+In Grok Build, open the environment in the Cloud Agents dashboard and start an agent from a Build.
+On GitHub, an `@cursor` comment has no documented way to name the environment.
+The Grok Build steps, and what a GitHub comment can name, are [[Composite Builds#The cloud environment]].
+
 A My Machines worker runs commands on this computer.
 It still does not read those three directories, and it does not read the paste.
 
-The tracker for this paste is [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
+One remote release checks [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
 Memory is not pasted.

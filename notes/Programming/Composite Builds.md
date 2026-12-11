@@ -77,10 +77,7 @@ The checker-out walks those files and clones each GitHub repository once.
 `podval-gradle` has an empty list, spelled `includes: []`.
 
 The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
-The commit that reads `property` is `6956d6df106959b95762a7635c450b334ca1bdc3`.
-An include that omits `property` is rejected.
-`f2773d7c648fc432d98ac7c3baec6461c4de177c` fails on that key before Gradle runs.
-`de8cf79222f2253a76f61bb88c04d2528b089655` is not a commit on GitHub, and a workflow that pins it fails before checkout.
+
 `actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
 That directory is the synthetic `/home/dub`.
 The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
@@ -101,12 +98,10 @@ The other thirteen repositories in the closure are public.
 The workflows are on `master`.
 `PODVAL_GRADLE_ISSUES_TOKEN` is an Actions secret on `dubinsky/podval-infra`, `opentorah/infra`, and `cognomath/infra`.
 The public workflow does not use it.
-The three private workflows ran successfully on 2026-12-09.
-Each one checked out, built, and commented on `Composite build drift`.
-The public weekly workflow has not run since it was pinned at `3ca3762a6104e917ee898c73a7b282c7fa3943cc`.
 
-One cloud environment contains the whole closure.
-Grok can open a pull request in each selected repository the agent changes.
+One saved environment contains the whole closure.
+How it is created, what the 24-hour pull does, and how a run is placed on it is the section "The cloud environment".
+A run on that environment can open a pull request in each repository the agent changes.
 <https://docs.grok.com/build/agents-window/cloud-agent/setup#multi-repo-environments>
 
 ## What the platform does not do
@@ -147,11 +142,93 @@ A multi-repo environment uses it only when the environment's location points at 
 The install script runs when the Build is prepared, before anyone has asked for a feature branch.
 It cannot check the shared branch out, because it does not know the name.
 
-A Build is a disk snapshot.
-With "Update stale builds" on, an agent whose snapshot is older than the threshold pulls the latest default branch at
-start.
-The threshold defaults to 24 hours.
+## The cloud environment
+
+Create the environment in the [Cloud Agents dashboard](https://grok.com/dashboard/cloud-agents).
+**New environment**, then select the sixteen repositories listed under "Where the files are".
+The saved name is `Podval+OpenTorah+CognoMath`.
+A new environment starts with **environment.json location** at **None (skip environment.json)**.
+Set that location to `podval-gradle/.cursor/environment.json`.
+The file is on `origin/master` and sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
+A multi-repo environment reads the file only when the location points at it.
+Saving starts a Build.
+The environment is ready when that Build succeeds.
+<https://docs.grok.com/build/agents-window/cloud-agent/configuration-in-code#how-environments-read-environmentjson>
+
+**Update stale builds** is on.
+The staleness threshold is 24 hours.
+That is also the product default.
 `0` pulls on every start.
+Off keeps the commit the Build recorded.
+
+A Build is a disk snapshot.
+It records the default-branch commit of each repository.
+Recurring Builds move those commits forward when a default branch changes, and a failed Build leaves the last success in
+place.
+With **Update stale builds** on, a start whose snapshot is older than the threshold pulls the latest default-branch
+code.
+
+<https://docs.grok.com/build/agents-window/cloud-agent/builds#how-builds-handle-git-state>
+
+The repository the task starts on, when the task names a feature branch, is checked out to that branch after the Build
+starts.
+The other clones are still the default branch.
+They stay on the snapshot commit until this pull, or a newer Build, moves them.
+A present checkout is substituted into every consumer in the workspace.
+The pull is what keeps that substituted `master` inside a day of the default branch.
+It does not check a feature branch out in the other repositories.
+The install script has already run.
+
+A run uses this environment when the start names `Podval+OpenTorah+CognoMath`.
+The [API](https://docs.grok.com/build/agents-window/cloud-agent/api/endpoints) sends that name as `env.name` and does
+not also send a repository list.
+Slack and Teams send `env=`, or the name in the message.
+`env` takes precedence over a repository in the same message.
+A Slack routing rule can map a keyword to the environment.
+
+The [dashboard defaults](https://docs.grok.com/build/agents-window/cloud-agent/settings) are the model, the repository,
+and the base branch.
+There is no default environment to set.
+One custom environment does not become that default.
+
+A start that does not name an environment resolves a personal saved environment, then a team saved environment, then
+`.cursor/environment.json` on a single-repository run.
+Slack, GitHub, Linear, and automations use that order.
+A personal environment for a repository can be that match.
+A multi-repo environment is reused for later runs and automations that use the same repository group.
+
+<https://docs.grok.com/build/agents-window/cloud-agent/configuration-in-code#environment-resolution-order>
+
+<https://docs.grok.com/build/agents-window/cloud-agent/windows>
+
+<https://docs.grok.com/build/agents-window/cloud-agent/setup#multi-repo-environments>
+
+An agent start can create the first saved environment for one repository from the committed file.
+That environment is the one repository, and the pins win.
+Grok Bot does not send the name.
+The prompt that tells that Bot to read this section is [[Grok#Remote development Bot]].
+After a run, hover the repository name on the agent page to see which environment it used.
+
+<https://docs.grok.com/build/agents-window/cloud-agent>
+
+Start the agent yourself when the start is this environment.
+In the [Cloud Agents dashboard](https://grok.com/dashboard/cloud-agents), open `Podval+OpenTorah+CognoMath`, open
+**Builds**, and start an agent from a Build.
+That start is this environment.
+In the desktop app, **Cloud** under the agent input starts a cloud run.
+The [web app](https://cursor.com/agents) and the Agents Window choose a repository in the project picker, under
+**Cloud**.
+The product docs do not name a control in that picker that selects this environment.
+On GitHub, comment `@cursor` on the issue or pull request.
+The documented comment options are `worker=` and `machine=` for My Machines, and `pool=`, `self_hosted=true`, and `sh=1`
+for a pool.
+
+<https://docs.grok.com/build/agents-window/cloud-agent/self-hosted/my-machines>
+
+<https://docs.grok.com/build/agents-window/cloud-agent/self-hosted/pool>
+
+A GitHub comment has no documented `env=`.
+A comment that does not name this environment uses the resolution order above.
 
 ## What the agent does
 
@@ -159,9 +236,9 @@ The platform will not join the repositories.
 The agent does.
 
 The instruction is the section "Composite builds" in `~/.grok/rules/account-rules.md`.
-That file is what gets pasted under **Customize → Rules**.
+That file is what gets pasted under **Customize → Rules** in the [web app](https://cursor.com/agents) and in the desktop
+app.
 The paste is the whole file, so the composite-build section is not the only text in the account rule.
-The TUI reads the file.
 Which programs read the file, and which read the paste, is [[Grok]].
 
 Nothing copies the file into the paste.
@@ -171,6 +248,25 @@ An `AGENTS.md` line that names a file outside the repository does not load that 
 Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
 Repository `AGENTS.md` files do not each carry a copy.
 The file is tracked with yadm in the private repository `dubinsky/dotfiles`.
+
+This is the text of that section:
+
+    When a change spans more than one repository on a Gradle includeBuild edge, use one branch name in every repository you
+    change.
+    Do not use master as that name.
+    
+    At the start of a feature-branch task, in the repository the task was started on, check that HEAD is that branch.
+    If HEAD is the default branch and a feature branch was requested, check the feature branch out before editing.
+    
+    In each other repository in the workspace, if a branch of that same name exists on the remote, check it out.
+    If it does not exist, leave the repository on its current commit.
+    Do not check out master to stand in for a missing branch.
+    The default branch is never a match.
+    
+    Create the shared branch in a second repository only when you are about to commit a change there.
+    master of a consumer must still build against the published Maven Central pins.
+    Publish the dependency, bump the pin, then merge the consumer.
+
 
 ## A library with many consumers
 
@@ -245,18 +341,6 @@ Outside the closure: `homelab`, the facsimile trees, `htrpipe`, and `Keys`.
 
 `site-publisher` does not includeBuild `opentorah`.
 Only `cross-compile-example` includeBuilds `scalajs-gradle`.
-
-## Follow-up
-
-Landed in `org.podval.conventions.settings` `0.6.0`.
-
-`pluginManagement` still includeBuilds `podval-gradle`, and `site-publisher` or `scalajs-gradle` where the plugin id
-comes from the checkout.
-The settings plugin is not on the classpath until the `podval-gradle` include has run.
-It reads `.podval/composites.yml` and includeBuilds the library checkouts.
-It skips `podvalGradleDir` and `scalajsGradleDir`.
-Besom is still not an edge and still includeBuilds the Pulumi root.
-Consumers pin `0.6.0`.
 
 ## Rejected
 
