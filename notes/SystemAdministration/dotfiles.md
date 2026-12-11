@@ -101,8 +101,8 @@ House skills live in `~/.grok/skills/` and are tracked in this dotfiles repo:
 - `unifi`
 - `house-notes`
 
-`prose-pretty-print` and `release` are in the same directory.
-They are not house skills.
+`release` is in the same directory.
+It is not a house skill.
 A skill reads the public note for the setup.
 Addresses and inventory are in the private repository `dubinsky/homelab`, checked out at `~/Podval/homelab`.
 That repository is not a vault.

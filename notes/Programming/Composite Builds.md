@@ -123,7 +123,7 @@ It cannot read the three private infra repositories from a workflow in public `p
 
 A cloud Build clones the repositories selected for the environment, at their default branches.
 The docs do not name those directories.
-Listing Build on environment `Podval+OpenTora+CognoMath` cloned the sixteen repositories as siblings under
+Listing Build on environment `Podval+OpenTorah+CognoMath` cloned the sixteen repositories as siblings under
 `/agent/repos/`.
 The two repositories named `infra` were checked out as `opentorah-infra` and `cognomath-infra`.
 `domain-infra/besom` is inside the `pulumi` checkout.
@@ -158,35 +158,19 @@ The threshold defaults to 24 hours.
 The platform will not join the repositories.
 The agent does.
 
-When a change spans more than one repository in the Podval / OpenTorah / CognoMath composite closure, use one branch
-name in every repository you change.
-Do not use master as that name.
+The instruction is the section "Composite builds" in `~/.grok/rules/account-rules.md`.
+That file is what gets pasted under **Customize → Rules**.
+The paste is the whole file, so the composite-build section is not the only text in the account rule.
+The TUI reads the file.
+Which programs read the file, and which read the paste, is [[Grok]].
 
-At the start of a feature-branch task, in the repository the task was started on, check that HEAD is that branch.
-If HEAD is the default branch and a feature branch was requested, check the feature branch out before editing.
-
-In each other repository in the workspace, if a branch of that same name exists on the remote, check it out.
-If it does not exist, leave the repository on its current commit.
-Do not check out master to stand in for a missing branch.
-The default branch is never a match.
-
-Create the shared branch in a second repository only when you are about to commit a change there.
-master of a consumer must still build against the published Maven Central pins.
-Publish the dependency, bump the pin, then merge the consumer.
-
-That text is the same words in two places.
-Nothing syncs them.
-Which program reads which copy is [[Grok]].
-
-The TUI copy is `~/.grok/rules/composite-builds.md`.
-The file is committed with yadm.
-The account copy is pasted under **Customize → Rules**.
-It is the paragraphs under "What the agent does", from "When a change spans" through "merge the consumer."
+Nothing copies the file into the paste.
+Replacing the paste is a manual edit of **Customize → Rules**.
 
 An `AGENTS.md` line that names a file outside the repository does not load that file.
 Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
 Repository `AGENTS.md` files do not each carry a copy.
-The yadm file is on master of the dotfiles, and that master matches origin.
+The file is tracked with yadm in the private repository `dubinsky/dotfiles`.
 
 ## A library with many consumers
 
@@ -226,9 +210,8 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master, pinned at `3ca3762a6104e917ee898c73a7b282c7fa3943cc` |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master, in `6956d6df106959b95762a7635c450b334ca1bdc3` |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
-| TUI rule | `~/.grok/rules/composite-builds.md` | on master of the dotfiles, matching origin |
-| Account user rule | **Customize → Rules** on the Grok Build account | pasted. Which programs read it is [[Grok]]. |
-| Cloud environment | `db97a754-f2ae-11f1-b7dd-16e7ca6d3c6c` | Saved as `Podval+OpenTora+CognoMath`, with all sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
+| Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. |
+| Cloud environment | `db97a754-f2ae-11f1-b7dd-16e7ca6d3c6c` | Saved as `Podval+OpenTorah+CognoMath`, with all sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
 
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
