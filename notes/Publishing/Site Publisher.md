@@ -754,6 +754,29 @@ The id is `[A-Za-z0-9-]+` only (`MarkdownWikiBlock.blockIdIn`).
 Open questions about Obsidian wiki links: case sensitivity, file name vs title vs document title, ambiguous names, line
 wrapping, agglutination.
 
+### Markdown file links
+
+`PageResolver.resolve` treats a schemeless `.md` or `.markdown` path as that source file.
+The extension is read before the path is percent-decoded, parsed, and normalized, so `%2f` and `%2e%2e` become a slash
+and `..` inside `Path.normalize`.
+The lookup is `findBySource` of the source path, and a bare name that missed the linking folder and the site root is the
+shortest source path, then `configSpelling`.
+The branch does not call `findWalk`.
+
+That directory is the parent of the file that contains the href, not the written `Page.path`.
+A daily note is published at `/YYYY/MM/DD/index.html` while the source file stays in the daily-notes folder, so `./`
+stays next to that file.
+`/days/2026-04-12.md` is the note.
+`/2026/04/12/index.md` is the written path, and it is not that note.
+
+Inline-list prose is the catalog's page and the absorbed file's text.
+`Pages.proseSource` points `page` at the catalog and keeps the absorbed `sourcePath`.
+Render, backlinks, `ReaderFeatures.absorb`, `expandHop`, `hasInlined`, and `TransclusionEdge.harvest` pass that file,
+and the catalog stays `from`.
+The catalog directory would miss the list sibling and hit a root note of the same name.
+Same-stem store prose lives in the store directory, so a `.md` link there uses that folder.
+Assets and links that are not `.md` or `.markdown` still resolve from the published page.
+
 ### Transclusion
 
 Page embed, not media.
