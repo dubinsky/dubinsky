@@ -981,8 +981,8 @@ They are authored TEI pages (no document title from the names).
 Resolution is `(kind, source file name without extension)` — not the wiki title walk, not a path.
 Duplicate ids of the same kind are `PageError.Duplicate` and do not resolve.
 Wiki `[[id]]` still title-walks to the file name.
-A bare `@ref` looks like a citeproc key, so `convertCite` skips those `a`s. `Page.title` / `Page.listTitle` for an
-entity is the first name element (`<h1>` and `<title>`).
+A bare `@ref` looks like a citeproc key, so `convertCite` skips those `a`s.
+`Page.title` / `Page.listTitle` for an entity is the first name element (`<h1>` and `<title>`).
 Backlinks on the entity page are the usual internal-link harvest (`persName@ref` in documents), grouped by TEI
 `collection` (`pathHeaderHorizontal`) when the source sits under one; not collector-style mentions (no **Имена:** line,
 no compact doc-id list).
@@ -1971,6 +1971,16 @@ The wiki extension is only on the prose parser, so HTML rendering still uses `Ma
 `--sentence-per-line=false` only wraps.
 The file extensions are `Markup.extensions` (`md`, `markdown`, `adoc`, `asciidoc`).
 There is no second list.
+
+Flexmark treats a Kramdown block IAL as a lazy continuation, so a line that is only `{:...}` stays on that line.
+Kramdown emits a TOC only when that break remains.
+A Markdown task item stays one physical line because a tasks bar shows only the first line.
+A box-drawing border keeps its paragraph, as a pipe-table separator does.
+`[[wiki]]` is a sentence start.
+A lowercase letter and a period ends a sentence.
+A capital initial does not.
+`л.` (лист), including `«л. 72»`, does not.
+An HTML `<a>` span is one atom so the label does not wrap inside the tags.
 
 ### TEI
 
