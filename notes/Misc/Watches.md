@@ -20,6 +20,7 @@ Timex Easy Reader lug bars are removable; Weekender (but not New England) - no, 
 | [Timex TW2Y83800](https://timex.com/products/todd-snyder-x-timex-marlin-mesh-34mm-stainless-steel-bracelet-watch-tw2y83800) Marlin Mesh          | 34   | ~41    | 10        | 18  |        | quick-release spring bars (Timex page), NATO OK with mesh off; dress style, 30 m; colour not restocking | $199  |
 | [Timex TW2V00400](https://timex.com/products/expedition-field-post-solar-36mm-recycled-fabric-strap-watch-tw2v00400) Expedition Field Post Solar | 36   | 44.5   | 12        | 18  | 53.2   |                                                                                                         | $209  |
 | [Timex TW2V462009J](https://www.amazon.com/dp/B09RTP5NK7) Weekender                                                                              | 38   | 45-46  | 9-10      | 20  | 50     | bought; too big...                                                                                      | $57   |
+| [Timex TW2U29900](https://timex.com/products/weekender-31mm-fabric-strap-watch-tw2u29900) Weekender 31mm                                         | 31   | ~38    | 9         | 16  | 32.94  | slip-thru, Indiglo, 24-hour; L2L is a catalog figure; [Amazon](https://www.amazon.com/dp/B07WS1NM23) in stock, Timex.com out | $40   |
 | [Timex TW2Y86500](https://timex.com/products/timex-weekender-new-england-34mm-leather-strap-watch-tw2y86500) Weekender New England               | 34   | 39.5   | 9         | 18  | 42.07  | slip-thru only (Timex spec), no spring bars                                                             | $139  |
 | [Militado ML07](https://www.militadowatch.com/products/new-released-militado-36mm-high-domed-vh31-khaki-field-watch-ml07?variant=43267415506991) | 36   | 43.75  | 10        | 18  | 28-30  | bought; too big?                                                                                        | $59   |
 | [Vaer](https://www.vaerwatches.com/products/s3-field-white-watch) S3 Calendar White                                                              | 36   | 43     | 8.4       | 20  |        |                                                                                                         | $189  |
@@ -38,6 +39,22 @@ Smallest field watches under $200 with 18 mm lugs and spring bars (NATO-compatib
 
 Ruled out: Baltany S2005, Timex Marlin Hand-Wound 34, Expedition Field Solar 36 (over $200); Rdunae RA02, Thorn T005 (19
 mm lugs); Seiko SNK809, Citizen BM8180 (37 mm).
+
+### Weekender 31mm (Dec 2026)
+
+TW2U29900 is the 31 mm Timex on a 16 mm strap.
+Same lug width as the Casio MQ-24, not the Fitbit Air's 18 mm.
+No 16-to-18 adapter, so the Fitbit's own band does not mount on this watch.
+It can still share a strap with the Fitbit: a thin 16 mm slip-through under the bars, and the Fitbit clamp adapter on
+that strap.
+A thick ballistic NATO may not fit that gap.
+The 16 mm strap already ordered is the one to try.
+Catalog lug-to-lug is about 38 mm, smaller than the 38 mm Weekender that was too big, and about the Casio's length with
+a smaller dial.
+Amazon has it at $40.
+Timex.com is out of stock.
+The same Amazon listing has black, blue, floral, and pink.
+The 31 mm Easy Reader TW2R58900 is a different watch: a 14 mm expansion band, not a 16 mm strap.
 
 Nobody makes 16mm-to-18mm nor 12mm-to-18mm adapters...
 
@@ -77,8 +94,8 @@ That can't be undone, but afterward the buckle and keepers slide anywhere:
 The Casio MQ-24's stock spring bars are thick, and the gap under them is tight.
 An owner of the MQ-24-7B2LLJF found that a 1.2 mm NATO (Airself) would not go on with the bars that came with the strap,
 but 1.3 mm-diameter × 16 mm bars let it thread on smoothly:
-[日常グラフィティ](https://nichijou-graffiti.com/cassis-spring-bar-review/) (1 Feb 2024;
-install write-up: https://nichijou-graffiti.com/airself-nato-belt-review/).
+[日常グラフィティ](https://nichijou-graffiti.com/cassis-spring-bar-review/) (1 Feb 2024; install write-up:
+https://nichijou-graffiti.com/airself-nato-belt-review/).
 A later 2026 post by the same author says the bars eventually started coming out, possibly because the lug holes were
 stressed during the first install.
 US source for 1.30 mm extra-thin double-flanged 16 mm bars (pack of 10):

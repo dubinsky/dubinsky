@@ -11,7 +11,5 @@ sort by priority
 - [ ] Safe ⏫
 - [ ] Kitchen ⏫
 - [ ] X Money ⏫
-- [ ] Cancel BCBS ⏫
-- [ ] Where are my FitBit Air holders? ⏫
 - [ ] switch from Shabbos with a delay
 - [ ] 059:7 ⏫
