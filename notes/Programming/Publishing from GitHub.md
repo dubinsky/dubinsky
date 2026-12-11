@@ -8,7 +8,7 @@ I publish these libraries from this desktop.
 A release should be able to go out while the desktop is off.
 The work to enable that is below.
 The comparison in this note is why it gets enabled.
-The tracker is [dubinsky/podval-gradle#9](https://github.com/dubinsky/podval-gradle/issues/9).
+The tracker is [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
 
 * TOC
 {:toc}
@@ -197,7 +197,7 @@ The tagged commit already has the changelog heading and the version.
 The workflow does not change them.
 Cutting that commit is part of the remote release.
 The procedure has to live where the remote agent loads it.
-Where those instructions live is [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
+That is [[Grok#Remote work]] on [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
 
 Each library has a short workflow on `master`.
 `workflow_dispatch` runs that file.
