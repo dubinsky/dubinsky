@@ -1883,6 +1883,21 @@ AsciiDoc leftover `span`/`mark.line-through` and HTML `<s>` become `<del>` in `H
 TEI `<del>` is already the element.
 Not harvested.
 
+### Highlights and comments
+
+A highlight is `<mark>`, or `<mark class="mark-red">` (`mark-orange`, `mark-yellow`, `mark-green`, `mark-blue`,
+`mark-purple`).
+The color emoji is not in the IR.
+A comment is absent from the IR.
+Block comments are removed from the source before the publishing parse, so the interior is not parsed and the tail is
+parsed as Markdown.
+A hidden heading does not enter the TOC, a hidden `[[Note]]` does not become a backlink or a transclusion, and the text
+is not in the search index.
+An unclosed block comment is removed through EOF, including past a list or a blockquote.
+An inline comment is omitted at render.
+A paragraph whose only child is that comment is not emitted.
+A heading left with no text is not a section.
+
 ### Figures
 
 IR: `<figure class="figure">`, optional `figcaption.figure-caption`.
