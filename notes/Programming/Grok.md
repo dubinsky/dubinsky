@@ -71,7 +71,8 @@ The release paste is loaded on every session.
 It applies when a release is requested in a library checkout.
 That limit is the start of the pasted text, before the steps.
 
-Published copies, kept byte for byte with those two originals, are [[Agent/account-rules]] and [[Agent/release]].
+Published copies, kept byte for byte with those originals, are [[Agent/account-rules]], [[Agent/release]], and
+[[Agent/published-copies]].
 The desktop rule `~/.grok/rules/published-copies.md` copies them when this vault is checked out.
 It does not pretty-print them, and it does not update the paste.
 

@@ -359,6 +359,131 @@ The order for a breaking library change is: the library branch, the same branch 
 prove those pull requests, publish the library, bump the pins, then merge the consumers.
 Merging a consumer that does not compile against the old pin turns `master` red, and it should.
 
+Nothing on the desktop, in the cloud, or on a push walks every consumer and rebuilds it.
+`site-publisher`, `podval-gradle`, `pulumi`, `scalajs-gradle`, and `xml` each say in their own `AGENTS.md` which
+checked-out consumers an agent runs before it calls a change done.
+GitHub CI does not read those files.
+The weekly alarm is the only automated build of every consumer against `master` of its dependencies.
+
+## Two resolutions
+
+`includeBuild` and the published coordinate are two resolutions of one dependency.
+One Gradle run proves one of them.
+
+The source resolution compiles against the commit in the included checkout.
+Substitution matches group and name.
+The version on the dependency line is ignored.
+Gradle does not consider published versions during resolution while that substitution is on.
+A configuration can turn the substitution off with `resolutionStrategy.useGlobalDependencySubstitutionRules = false`.
+This closure does not use that flag.
+It omits the checkout instead, by pointing the `*Dir` property at a path that has no `settings.gradle`.
+The release skill does that for the release gate and for the desktop upload.
+<https://docs.gradle.org/current/userguide/composite_builds.html>
+
+The published resolution is the coordinate written in the build.
+The POM of a published consumer still names that coordinate.
+A class file compiled against a method that exists only in the included checkout fails for a build that resolves the
+published module.
+
+A dependency commit is compatible with a consumer release when that consumer's gate passes with the checkout omitted.
+A commit being ahead of the pin is not, by itself, an incompatibility.
+A changelog line is not the test.
+
+On this desktop the included directory is the commit that is checked out, including commits that are not on
+`origin/master`.
+That is a stronger substitution than the default branch.
+In the multi-repo cloud environment the included directory is the default-branch commit the start pulled.
+A one-repository cloud session has no sibling checkout, so the published coordinate wins.
+
+## What the other layouts are buying
+
+A monorepo that develops on one trunk makes the tip the only version of internal code.
+There is no version number for an in-house dependency.
+Google's live-at-HEAD and the monorepo description on trunkbaseddevelopment.com get that by sharing source instead of
+linking a binary that was built earlier.
+One commit can change a library and the callers together.
+<https://trunkbaseddevelopment.com/monorepos/>
+
+Two Sigma calls the same practice head-to-head: the tip of a component is built with the tip of what it depends on, and
+with the tip of what depends on it.
+Their write-up is why the break stays hidden when the two sides accumulate changes in separate repositories.
+They use one repository so the integration is one commit.
+<https://www.twosigma.com/insights/introduction-to-head-to-head-development-part-1>
+
+Many repositories can follow the tip as well.
+The reproduction key is then the set of commits the run resolved, not the consumer's commit alone.
+Ittai Zeidman's BazelCon 2018 talk treats that recorded set as how a many-repo build stays reproducible while it depends
+on HEAD.
+<https://www.youtube.com/watch?v=2gNlTegwQD4>
+
+Maven SNAPSHOTs are the repository-manager form of "latest."
+HubSpot published internal libraries that way and set the snapshot update policy to always, so every build saw the
+newest binary, and every build fetched snapshot metadata for every one of those libraries.
+A released artifact that depends on a SNAPSHOT can change without a version change.
+Central versions here cannot be replaced, and a push to `master` is not a release.
+<https://product.hubspot.com/blog/speeding-up-maven-snapshots>
+
+Join-by-branch-name is the stand-in for one commit while the work is unfinished.
+Bullet Train and the Azure fallback use the default branch when the names do not match.
+The fallback here is the published coordinate.
+
+## What the pin fallback costs
+
+The pin fallback is what keeps a consumer `master` publishable, and what keeps one library commit from reddening every
+consumer with no commit of its own.
+The price is that GitHub CI of `master`, and of a pull request whose branch is not on the dependency, does not compile
+against a library change that is already on the library's `master`.
+
+Following `origin/master` instead accepts four costs.
+
+There is no atomic commit across these repositories.
+They sit in three GitHub organizations, and `dubinsky/podval-infra`, `opentorah/infra`, and `cognomath/infra` are
+private.
+A public workflow cannot check those three out.
+If a breaking library change reaches `master` before the consumers that must change, those consumers are red until their
+own commits land.
+The pin fallback keeps that window on the feature branch.
+
+A push to `podval-gradle` would be able to turn almost every consumer's CI red.
+`scalajs-gradle` CI is about 25 minutes of `./gradlew build` with no Gradle cache.
+The weekly alarm is that signal today, delayed by up to a week, and it was kept off the pull-request gate on purpose.
+Making ordinary CI follow `origin/master` means a push to a library has to trigger the consumers whose manifest includes
+it, or "CI is green" is stale until the weekly run.
+
+A consumer commit stops being a complete description of the build.
+Checking the same consumer out next week compiles it against a new dependency tip unless the run recorded the dependency
+SHAs it resolved.
+That recorded set is the reproduction key.
+A lockfile commit on every library push would be a pin bump under another name.
+
+A fork pull request has to keep resolving the canonical repositories.
+A branch that exists only on the fork is not a checkout of the dependency.
+Building the fork against the canonical `origin/master` is the same fallback as any other pull request.
+Letting the fork choose the dependency SHA is not.
+
+Three choices follow from that.
+
+Published pins on GitHub, and the present checkout on the desktop and in the multi-repo cloud environment.
+This is what the checkout action does.
+`master` of a consumer stays a commit the pins-only release gate can publish.
+GitHub does not see a finished library change until the pin moves.
+
+`origin/master` everywhere a build is not a release, including GitHub CI, with a same-named feature branch still winning
+over `master`.
+This is the direction of the change under design.
+The four costs above are accepted for ordinary CI.
+A release stays on the published resolution, which the release skill already runs with the checkout omitted.
+A pins-only failure does not fail `master` CI.
+A source-resolution failure does not, by itself, forbid publishing an older consumer that still passes the pins-only
+gate.
+
+`origin/master` on the desktop and in the cloud, and published pins on GitHub.
+Consumer `master` stays publishable.
+GitHub stays behind the checkout.
+
+Publishing a new Central or Portal version on every push to `master` was not chosen.
+One repository for the closure was not chosen.
+
 ## Where the files are
 
 | Piece | Path | State |
@@ -408,8 +533,10 @@ Only `cross-compile-example` includeBuilds `scalajs-gradle`.
 
 ## Rejected
 
-- Checking `master` of every dependency out on every pull request.
-  An unpublished `podval-gradle` commit would change every consumer's CI while those consumers still pin `0.5.0`.
+- Checking `master` of every dependency out on every pull request is not what the checkout action does.
+  The costs of doing it, and the direction that accepts those costs, are in "What the pin fallback costs".
+  An unpublished `podval-gradle` commit would change every consumer's CI while those consumers still pin the released
+  plugin.
 - `me.champeau.includegit`.
   It does not work for `pluginManagement { includeBuild }`.
   <https://melix.github.io/includegit-gradle-plugin/latest/index.html>
@@ -417,5 +544,11 @@ Only `cross-compile-example` includeBuilds `scalajs-gradle`.
   A submodule SHA is a second pin beside the Maven version.
 - A meta-repository whose only job is `includeBuild`.
 - Snapshots on GitHub Packages.
+  A snapshot is a changing artifact under a fixed version.
+  HubSpot's experience with an always-update policy is the cost, linked above.
+  Central is not a cache of `master`.
 - One monorepo.
   See [[Monorepo]].
+  The closure is three GitHub organizations, public and private, with separate release cadences.
+  Live-at-HEAD gets its atomic commit from one repository, as trunkbaseddevelopment.com and the Two Sigma note describe.
+  That atomic commit is what this layout does not have.
