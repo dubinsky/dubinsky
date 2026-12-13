@@ -202,6 +202,18 @@ Cutting that commit is part of the remote release.
 The procedure has to live where the remote agent loads it.
 That is [[Grok#Remote work]] on [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
 
+The release commit is one commit on a branch.
+Its subject is `- release: x.y.z;`.
+The remote agent opens a pull request.
+It does not push `master`, and it does not merge the pull request.
+`master` is a straight line.
+Merge commits are disabled on the closure repositories.
+Rebase and squash each land a new SHA.
+The squash message has to be that same subject.
+A tag on the pull-request commit is not an ancestor of `master`, so the publish workflow refuses it.
+After that commit is on `master`, the agent tags that SHA and pushes the tag.
+The workflow does not create the tag.
+
 Each library has a short workflow on `master`.
 `workflow_dispatch` runs that file.
 It calls one shared workflow in `dubinsky/podval-gradle`, pinned to a commit.

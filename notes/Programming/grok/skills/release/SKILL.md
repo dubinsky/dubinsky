@@ -41,7 +41,9 @@ A sibling checkout ahead of the coordinate this repo declares is not a reason to
 The pins-only gate is the compatibility test.
 
 Propose the next minor version and quote any `Breaking:` lines.
-Wait for the version, and for a yes on the push and the upload, before editing.
+Wait for the version before editing.
+On the desktop, also wait for a yes on the push and the upload.
+On Grok Web or a Cloud Agent, also wait for a yes on the pull request and the dispatch.
 
 ## Cut
 
@@ -80,7 +82,8 @@ Commit subject, exactly:
 - release: x.y.z;
 ```
 
-Annotated tag on that commit.
+On the desktop, that commit is the one that will be on `master`.
+Create the annotated tag on it now.
 The tag name is `vx.y.z`.
 The tag message is `x.y.z` and nothing else.
 
@@ -88,9 +91,17 @@ The tag message is `x.y.z` and nothing else.
 git tag -a vx.y.z -m x.y.z
 ```
 
+On Grok Web or a Cloud Agent, do not create the tag in this step.
+Rebase and squash each land a new SHA.
+A tag on the pull-request commit is not an ancestor of `master`.
+The GitHub section creates the tag after the release commit is on the default branch.
+
 ## Publish
 
+This section applies on the desktop.
 Push the commit and the tag.
+A Cloud Agent does not push `master`.
+The GitHub section is that path.
 
 ## Branches
 
@@ -100,7 +111,7 @@ A tip is contained when `git merge-base --is-ancestor <tip> <commit>` succeeds.
 Check `HEAD` and `master`.
 On `origin`, check the pushed `HEAD` and `origin/master` only.
 A local `master` that has not been pushed does not make an `origin` branch safe.
-A squash merge does not contain the old tip, so that branch stays.
+A squash, or GitHub's rebase-and-merge, does not contain the pull-request tip, so that branch stays.
 
 Never delete the current branch, `master`, or `origin/HEAD`.
 
@@ -175,7 +186,38 @@ The dispatched workflow checks out this repository only.
 It does not include sibling checkouts, so that build is already pins-only.
 Do not add `-P` flags to the dispatch.
 
-When the caller exists, dispatch it.
+The release commit is one commit on a branch.
+The subject is `- release: x.y.z;`.
+Open a pull request.
+Do not push `master`.
+Do not merge the pull request.
+
+`master` is a straight line.
+Merge commits are disabled.
+Rebase lands that subject on a new SHA.
+Squash lands a new SHA too.
+The squash message has to be exactly `- release: x.y.z;`.
+
+Wait until that commit is on `origin/master`.
+Fetch `master` with `git fetch origin master:refs/remotes/origin/master`.
+That does not move `refs/heads/master`.
+Find the commit on `origin/master` whose subject is exactly `- release: x.y.z;`.
+Stop if there is not exactly one.
+Read the version property on that commit and stop if it is not `x.y.z`.
+Create the annotated tag on that commit.
+The tag name is `vx.y.z`.
+The tag message is `x.y.z` and nothing else.
+Push the tag.
+Do not push `master`.
+Do not move a tag that already exists.
+
+```
+git fetch origin master:refs/remotes/origin/master
+git tag -a vx.y.z <sha> -m x.y.z
+git push origin vx.y.z
+```
+
+When the caller exists, and the tag is on `origin/master`, dispatch it.
 A Central library (`podvalCentral=true`) is two dispatches.
 The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and records the deployment id.
 The second runs `nmcpPublishDeployment` for that id.

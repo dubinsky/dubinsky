@@ -67,10 +67,21 @@ Do not read it.
 The default branch is `master`, not `main`.
 Do not create or check out `main`.
 
+## History
+
+`master` is a straight line.
+Do not create a merge commit.
+A pull request lands by rebase or by squash.
+Merge commits are disabled on the GitHub repositories in this closure.
+Leave that setting as it is.
+Rebase and squash each put a new commit SHA on the default branch.
+A tag on the pull-request commit does not point at that SHA.
+
 ## Cloud Agent result
 
 A Cloud Agent opens a pull request.
 It does not push `master`.
+Pushing an annotated tag is not pushing `master`.
 The VM is ephemeral, so a commit that stays only on that VM is discarded.
 The desktop procedure that lands a finished change on local `master` is not in this file.
 Do not follow that procedure on a Cloud Agent.

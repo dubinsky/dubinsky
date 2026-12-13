@@ -261,6 +261,7 @@ Which environment it gets is the resolution order in [[Composite Builds#The clou
 A My Machines worker runs commands on this computer.
 It still does not read those three directories, and it does not read the paste.
 
-One remote release checks [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
+The checks are the checklist on [dubinsky/podval-gradle#4](https://github.com/dubinsky/podval-gradle/issues/4).
+The last check is one remote release.
 That release also checks [[Publishing from GitHub#Work]].
 Memory is not pasted.
