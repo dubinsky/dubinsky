@@ -197,17 +197,16 @@ The environment is ready when that Build succeeds.
 <https://docs.grok.com/build/agents-window/cloud-agent/configuration-in-code#how-environments-read-environmentjson>
 
 **Update stale builds** is on.
-The staleness threshold is 24 hours.
-That is also the product default.
-`0` pulls on every start.
+The staleness threshold is 0.
+The product default is 24 hours.
+`0` pulls the latest default-branch code on every start.
 Off keeps the commit the Build recorded.
 
 A Build is a disk snapshot.
 It records the default-branch commit of each repository.
 Recurring Builds move those commits forward when a default branch changes, and a failed Build leaves the last success in
 place.
-With **Update stale builds** on, a start whose snapshot is older than the threshold pulls the latest default-branch
-code.
+With **Update stale builds** on and the threshold at 0, a start pulls the latest default-branch code.
 
 <https://docs.grok.com/build/agents-window/cloud-agent/builds#how-builds-handle-git-state>
 
@@ -216,7 +215,7 @@ starts.
 The other clones are still the default branch.
 They stay on the snapshot commit until this pull, or a newer Build, moves them.
 A present checkout is substituted into every consumer in the workspace.
-The pull is what keeps that substituted `master` inside a day of the default branch.
+The pull runs on every start, so a substituted dependency is the default branch as of that start.
 It does not check a feature branch out in the other repositories.
 The install script has already run.
 
@@ -371,7 +370,7 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. The published copy is [[Agent/account-rules]]. |
-| Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
+| Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 0. |
 
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those

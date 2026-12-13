@@ -37,8 +37,8 @@ git rebase origin/master
 
 If the fetch is not a fast-forward, or the rebase conflicts, stop.
 
-If this repo `includeBuild`s a sibling whose checkout is ahead of the coordinate this repo declares, stop.
-Release that sibling first.
+A sibling checkout ahead of the coordinate this repo declares is not a reason to stop.
+The pins-only gate is the compatibility test.
 
 Propose the next minor version and quote any `Breaking:` lines.
 Wait for the version, and for a yes on the push and the upload, before editing.
@@ -57,8 +57,22 @@ The bullets that were under it belong to the new heading.
 Bump every README coordinate or plugin id that this repo's readme-version check requires.
 Read that check task.
 
-Run the gate named in this repository's `AGENTS.md`.
+Run the gate named in this repository's `AGENTS.md` with composite substitution off.
 When that file names another checkout, run that command from that checkout.
+Collect the includeBuild properties from the checkout where the command runs.
+Read its `settings.gradle` and its `.podval/composites.yml`.
+Each `gradleProperty` name that chooses an includeBuild directory, and each `property` in the manifest, is one of them.
+Pass every such property as `-P<property>=/pins-only-absent`.
+Do not create `/pins-only-absent`.
+A command-line property overrides `gradle.properties` and `~/.gradle/gradle.properties`.
+`includeBuild` runs only when that path is a directory containing `settings.gradle`, so the missing path leaves the published coordinate in place.
+
+When at least one such property is passed, the gate is a single `./gradlew clean <gate>` invocation with those flags.
+`clean` discards class files already compiled against a sibling checkout.
+When the checkout has no includeBuild property, run the gate as named.
+
+If the gate fails, stop and report the failure.
+Do not publish.
 
 Commit subject, exactly:
 
@@ -116,7 +130,8 @@ Gradle reads `ORG_GRADLE_PROJECT_mavenCentralUsername`, `ORG_GRADLE_PROJECT_mave
 The group `.envrc` is what put the signing key in those variables.
 Another group uses the same variable names for its own signing key.
 
-Upload with:
+Upload with the same `-P` flags as the gate.
+A Gradle invocation without them substitutes a present sibling and can publish jars that require unpublished code.
 
 ```
 ./gradlew nmcpZipAggregation
@@ -135,7 +150,7 @@ Run `./gradlew nmcpPublishDeployment -PnmcpDeploymentId=…` only after a releas
 A build that applies `com.gradle.plugin-publish`, and whose `gradle.properties` has no `podvalCentral=true`, publishes
 a Gradle plugin to the Plugin Portal.
 It reads `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
-Publish with `./gradlew publishPlugins`.
+Publish with `./gradlew publishPlugins` and the same `-P` flags as the gate.
 Do not run the nmcp tasks there.
 
 The changelog and the annotated tag are the release record.
@@ -156,6 +171,9 @@ Its name is the workflow to dispatch, and its `workflow_dispatch` inputs are the
 Do not pass a workflow name or an input name from memory.
 If that caller is not on the default branch, remote publication is not set up.
 Do not invent a workflow file, and do not run the desktop upload tasks.
+The dispatched workflow checks out this repository only.
+It does not include sibling checkouts, so that build is already pins-only.
+Do not add `-P` flags to the dispatch.
 
 When the caller exists, dispatch it.
 A Central library (`podvalCentral=true`) is two dispatches.
