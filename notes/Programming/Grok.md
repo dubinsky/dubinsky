@@ -38,7 +38,8 @@ They do not read `~/.grok/rules/` or `~/.grok/skills/`.
 
 The web app is <https://cursor.com/agents>.
 Open **Customize** in the sidebar, then **Rules**.
-That box is the account user rules.
+That box (<https://cursor.com/customize/rules>) is the account user rules.
+
 The desktop app has the same box.
 The web app and Cloud Agents read it.
 The product's description of that box is [User rules](https://docs.grok.com/build/agents-window/rules#user-rules).
