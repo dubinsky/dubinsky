@@ -1,7 +1,7 @@
 # dub.podval.org
 
-Verification is `./gradlew generateSite`.
-CI runs `./gradlew generateSite`.
+Verification is `./gradlew check`.
+CI runs `./gradlew check`.
 
 GitHub does not protect master.
 Agent edits still go through a pull request.
