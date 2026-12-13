@@ -95,11 +95,77 @@ On Grok Web or a Cloud Agent, do not create the tag in this step.
 Rebase and squash each land a new SHA.
 A tag on the pull-request commit is not an ancestor of `master`.
 The GitHub section creates the tag after the release commit is on the default branch.
+Do not add the pin commit on that path.
+
+On the desktop, when `.github/workflows/publish-library.yaml` exists, record the workflow pins before any push.
+A caller named `publish.yaml` is not this step.
+`HEAD` is still the tagged commit.
+
+```
+PIN=$(git rev-parse "vx.y.z^{}")
+test "$(git rev-parse "vx.y.z^{commit}")" = "$PIN"
+git tag --points-at "$PIN" | grep -qx "vx.y.z"
+```
+
+Do not run `git diff --name-only vx.y.z^{} HEAD` before the pin commit.
+That compares the tag to itself and prints nothing.
+
+Under the changelog heading just cut, add this paragraph and a yaml fence.
+The fence keeps pretty-print from wrapping the `uses` lines.
+Order is publish, then dependency-updates, then composite-checkout.
+
+````
+Workflow pins for tag `vx.y.z`. The commit is `vx.y.z^{}` = `<PIN>`. Copy these lines. Do not pin a later commit that only updated this changelog.
+
+```yaml
+uses: dubinsky/podval-gradle/.github/workflows/publish-library.yaml@<PIN> # vx.y.z
+uses: dubinsky/podval-gradle/.github/workflows/dependency-updates.yml@<PIN> # vx.y.z
+uses: dubinsky/podval-gradle/.github/actions/composite-checkout@<PIN> # vx.y.z
+```
+````
+
+In `README.adoc`, the first follow-up is the one whose pinning section still starts a block with "Until that changelog block exists".
+Delete that block, including its single dependency-updates example, through the end of that example.
+It ends before "The shape of those three lines".
+Replace it with the same three lines.
+Add one sentence that the comment is valid only when the SHA is `vx.y.z^{}`.
+Add one sentence that the README inside the tag still shows the previous pin, so copy from `master`, not from
+`git checkout vx.y.z`.
+On the weekly caller skeleton, change only the `dependency-updates.yml` `uses` line to `<PIN> # vx.y.z`.
+Leave that skeleton as one job.
+
+A later follow-up does not search for the `v0.6.0` block.
+Replace the three pinning-section lines whose comment is the previous tag, and that one skeleton line.
+Leave the `<peeled>` shape example as written.
+The changelog fence replaces the previous three changelog lines the same way.
+Keep the sentence that `master` is the page to copy.
+
+Do not add another `id 'org.podval.conventions…' version '…'` line.
+The plugin-id lines stay on the version the release commit set.
+
+Pretty-print `CHANGELOG.md` and `README.adoc` with `/home/dub/Podval/site-publisher/bin/pretty-print`.
+Run `./gradlew checkReadmeVersion` once.
+
+Before the commit, `git diff --name-only vx.y.z^{}` and `git status --porcelain` may name only `CHANGELOG.md` and `README.adoc`.
+Commit subject, exactly:
+
+```
+- release: x.y.z pins;
+```
+
+After the commit, the worktree is clean, and `git diff --name-only vx.y.z^{} HEAD` prints exactly those two names.
+Desktop upload builds `HEAD`.
+The GitHub workflow builds the tag.
+This commit must not change anything the jar, the POM, or the plugin marker contains.
 
 ## Publish
 
 This section applies on the desktop.
-Push the commit and the tag.
+When the pin commit from Cut exists, push the release commit, the pin commit, and the tag together.
+Otherwise push the release commit and the tag.
+Do not push the tag before the pin commit.
+Do not move the tag onto the pin commit.
+Do not amend the tagged commit.
 A Cloud Agent does not push `master`.
 The GitHub section is that path.
 
@@ -165,7 +231,11 @@ Publish with `./gradlew publishPlugins` and the same `-P` flags as the gate.
 Do not run the nmcp tasks there.
 
 The changelog and the annotated tag are the release record.
-List coordinates that still pin the previous version, and wait.
+List coordinates that still pin the previous version.
+Also list `uses` lines under `/home/dub/Podval`, `/home/dub/OpenTorah`, and `/home/dub/CognoMath` that reference
+`dubinsky/podval-gradle/.github` and do not show this tag's peeled SHA.
+Wait.
+Do not edit those repositories.
 
 ## GitHub
 
@@ -210,6 +280,8 @@ The tag message is `x.y.z` and nothing else.
 Push the tag.
 Do not push `master`.
 Do not move a tag that already exists.
+Do not add the workflow-pin commit.
+That commit is the desktop step in Cut.
 
 ```
 git fetch origin master:refs/remotes/origin/master
