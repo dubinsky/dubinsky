@@ -76,14 +76,88 @@ Do not use master as that name.
 At the start of a feature-branch task, in the repository the task was started on, check that HEAD is that branch.
 If HEAD is the default branch and a feature branch was requested, check the feature branch out before editing.
 
-In each other repository in the workspace, if a branch of that same name exists on the remote, check it out.
-If it does not exist, leave the repository on its current commit.
-Do not check out master to stand in for a missing branch.
-The default branch is never a match.
+Gradle includeBuild substitutes the checkout that is present and ignores the version.
+A dependency this task is not editing must resolve to origin/master, or to the shared branch when that branch exists
+on origin.
+master is not a join key.
+Do not check local master out to mean current source.
+
+For each such dependency, stop if git status --porcelain is non-empty.
+Report the path and the status.
+Do not stash, reset, or clean.
+That stop is a hard stop.
+git fetch origin +refs/heads/master:refs/remotes/origin/master
+That refspec does not move refs/heads/master.
+If the shared name is not master, git ls-remote origin refs/heads/<branch>.
+A non-zero exit is a failure, not an absent branch.
+When ls-remote prints one SHA, fetch +refs/heads/<branch>:refs/remotes/origin/<branch> and the target is
+origin/<branch>.
+Otherwise the target is origin/master.
+Before git switch --detach, report the path, the previous branch or the detached SHA, and the target.
+Do that even when HEAD is already the target.
+Then git switch --detach <target>.
+Do not run git checkout master, git switch master, git merge, git reset, or git pull.
+Unpushed commits stay on their branch.
+Do not leave that branch, or a local master that differs from origin/master, as the checkout includeBuild compiles.
+
+Do not run layout-composites on the desktop.
+The relative path in settings.gradle already names this checkout.
+A second worktree would need -P or a write to ~/.gradle/gradle.properties, and that file applies to every Gradle run.
 
 Create the shared branch in a second repository only when you are about to commit a change there.
-master of a consumer must still build against the published Maven Central pins.
-Publish the dependency, bump the pin, then merge the consumer.
+If origin/<branch> exists and the local branch does not, git switch -c <branch> --track origin/<branch>.
+If the local branch exists and its SHA equals origin/<branch>, git switch <branch>.
+If the local branch is ahead of or behind origin/<branch>, stop and report both SHAs.
+Do not merge, rebase, or reset it.
+
+Landing a consumer that calls an API present only on the dependency's master is allowed.
+GitHub CI of that consumer compiles the source graph.
+Publishing that consumer still waits on the pins-only release gate.
+Pushing waits until Leonid asks.
+When he says the feature is done, the repositories to push are the ones the feature changed.
+A dependency that was only compiled against does not need a commit, and does not need a pin bump, before that push.
+Do not push by yourself.
+
+A library commit does not start a consumer's build.
+That holds on the desktop, in the cloud, and on GitHub.
+Do not dispatch another repository's workflow.
+Follow that library's AGENTS.md for which checked-out consumers to run.
+A push does not run that walk.
+
+A push of dubinsky/podval-infra, opentorah/infra, or cognomath/infra runs pulumi up.
+That workflow stays mode pins.
+Before that push, from the infra checkout, run:
+
+./gradlew clean build -PpodvalGradleDir=/pins-only-absent -PpulumiDir=/pins-only-absent
+
+Do not create /pins-only-absent.
+Do not push if that command fails.
+A green infra CI.yaml does not count.
+A green ./gradlew build or ./gradlew check without those -P flags does not count, because a present sibling is
+substituted.
+Do not run pulumi up as the check.
+
+On the cloud environment Podval+OpenTorah+CognoMath the start has already pulled the latest default branch.
+The staleness threshold is 0.
+Do not set it.
+Do not detach a clone merely to recreate origin/master.
+In each other clone, and only when the shared name is not master, stop if git status --porcelain is non-empty.
+Report the path and the status.
+Do not stash, reset, or clean.
+git ls-remote origin refs/heads/<branch>.
+A non-zero exit is a failure, not an absent branch.
+Empty output means the branch is absent.
+Leave the clone on the default branch the platform checked out.
+When ls-remote prints one SHA, report the path, the previous branch or detached SHA, and the target
+origin/<branch>.
+git fetch origin +refs/heads/<branch>:refs/remotes/origin/<branch>
+git switch --detach origin/<branch>.
+Do not git switch the local branch.
+Do not merge or reset.
+Do not move refs/heads/master.
+Do not run layout-composites again.
+A one-repository cloud session has no siblings.
+includeBuild does not run, and the pins win.
 
 ## Filesystem
 

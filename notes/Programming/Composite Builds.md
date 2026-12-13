@@ -29,6 +29,8 @@ Azure Pipelines users ask for the same match, and fall back to the default branc
 <https://stackoverflow.com/questions/75749580/checkout-matching-branch-in-different-repo-if-it-exists-or-fallback-to-main>
 
 Publishing the library, then bumping the pin in the consumer, is how a released jar sees the change.
+That is the published graph.
+`master` CI is not that graph.
 A feature branch is how the unpublished combination is proved.
 
 ## What is special here
@@ -36,9 +38,15 @@ A feature branch is how the unpublished combination is proved.
 The default branch is not a join key.
 Bullet Train and the Azure fallback treat the default branch as the branch to use when the names do not match.
 Here they do not match `master`.
-A pull request whose branch exists only in the triggering repository builds against the Maven Central pin.
+`master` is not a join key.
+Ordinary CI of the repository that is running is the source graph.
+That graph is the consumer commit plus `origin/master` of each include, unless that include has the same non-master
+branch on the canonical repository, in which case that branch tip wins.
+A pull request whose branch exists only in the triggering repository builds against that `origin/master`, not against
+the Maven pin.
 `master` does the same.
-A dependency is checked out only when it has a branch of the same name, and that name is not `master`.
+A dependency is checked out at the join tip only when it has a branch of the same name, and that name is not `master`.
+Otherwise it is checked out at `origin/master`.
 
 The layout is the other special part.
 Group directories are siblings.
@@ -58,7 +66,9 @@ It skips the conventions checkout and the scalajs checkout, because those are in
 On this machine those properties are `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, `pulumiDir`, and
 `scalajsGradleDir`.
 On this machine the directories exist, so every build substitutes the checkout.
-CI checks out one repository, so the directories are missing and the pins win.
+CI of a composite caller checks the includes out at `origin/master`, or at the join tip.
+The pins win when the mode is `pins`, when the release workflow checks out only the tag, when a Pages workflow uses
+`actions/checkout` alone, and when a cloud session has one repository.
 Besom is not an edge.
 Its `settings.gradle` still includeBuilds the Pulumi root.
 
@@ -111,14 +121,19 @@ The workflows are on `master`.
 The public workflow does not use it.
 
 One saved environment contains the whole closure.
-How it is created, what the 24-hour pull does, and how a run is placed on it is the section "The cloud environment".
+How it is created, what the pull does, and how a run is placed on it is the section "The cloud environment".
 A run on that environment can open a pull request in each repository the agent changes.
 <https://docs.grok.com/build/agents-window/cloud-agent/setup#multi-repo-environments>
 
 ## What the platform does not do
 
-GitHub Actions checks out the triggering repository only.
+Stock `actions/checkout` checks out the triggering repository only.
 It does not know which Gradle composites that repository has.
+That was ordinary CI before the re-pin.
+After the re-pin, ordinary CI of the repository that is running uses the checkout Action and checks the includes out.
+A library push still does not start another repository.
+The `GITHUB_TOKEN` of a workflow cannot start a workflow in another repository, and it is not given a credential that
+can.
 
 `actions/checkout` will not place a second repository at `../../Podval/xml` when the first repository sits at the
 workspace root.
@@ -344,26 +359,53 @@ consumer in that workspace.
 That includes consumers the agent is not editing.
 The agent's edit of a site is compiled against the library checkout, which may be ahead of the pin.
 
-CI does not do that.
+CI does not substitute whatever commit happens to be on a developer's disk.
+When that CI runs, it checks out `origin/master`, or the join tip.
 A branch `foo` on `xml` changes CI of `site-publisher` only when `site-publisher` also has `foo`.
-The other consumers stay on the published pin.
-Their `master` must keep compiling against that pin until the library is published and the pin is bumped.
+The feature tip is checked out only when the consumer has that branch.
+A consumer that does not have the feature branch compiles `origin/master` of the dependency when that consumer's own CI
+runs, not the published coordinate.
+A library push does not start that CI.
+"No automatic fan-out" is where the weekly alarm is the unattended sweep, documentation commits included, once a week,
+and where a push does not start consumers.
 
 So the agent branches a consumer only when that consumer's sources have to change, or when that consumer is the one
 whose behavior is being proved.
 It does not open `foo` on every site because `xml` changed.
-The weekly alarm is the run that builds every consumer against `master` of the library.
-A break shows up there as the one drift issue, not as a red pull request on every consumer.
+It does not open the shared branch on every site because a library changed.
 
-The order for a breaking library change is: the library branch, the same branch on only the consumers that must change,
-prove those pull requests, publish the library, bump the pins, then merge the consumers.
-Merging a consumer that does not compile against the old pin turns `master` red, and it should.
+A compatible library change is a merge to the library only.
+Consumers pick it up when their own source-graph CI next runs, on the desktop on the next detach or cloud pull, and on
+the weekly sweep if nothing else has built them.
+There is no pin bump.
+There is no dispatch.
+Their already-published releases stay valid when the pins-only gate of that older commit still passes.
+The release skill is how a new consumer release proves the published graph.
+Until that consumer runs, its last green check is stale.
+That stale green is accepted.
+
+A breaking library change still uses one feature-branch name.
+The library and the consumers whose sources must change land close together.
+GitHub joins that branch where it exists and uses `origin/master` where it does not, on the CI of the repository that is
+running.
+If the library merges first, a consumer that does not have the branch goes red on its next source-graph run: its own CI,
+or the weekly sweep.
+The library push does not start that run.
+The red window, once a run happens, is accepted.
+It ends when the consumer commits land, or when the library's break is reverted.
+It is not papered over with a pin.
+Consumers that do not need a source change are not branched.
+The agent follows the library's `AGENTS.md` for the checked-out consumers of the change it is making.
+
+The weekly issue is the unattended signal, including for site generation and the private infra repositories.
+A red site leg there is a source-graph failure of site generation.
+It does not fail the library's master CI and it does not fail the Pages deploy.
 
 Nothing on the desktop, in the cloud, or on a push walks every consumer and rebuilds it.
 `site-publisher`, `podval-gradle`, `pulumi`, `scalajs-gradle`, and `xml` each say in their own `AGENTS.md` which
 checked-out consumers an agent runs before it calls a change done.
 GitHub CI does not read those files.
-The weekly alarm is the only automated build of every consumer against `master` of its dependencies.
+"No automatic fan-out" is that weekly alarm, and a push does not start those consumers.
 
 ## No automatic fan-out
 
@@ -419,10 +461,15 @@ A dependency commit is compatible with a consumer release when that consumer's g
 A commit being ahead of the pin is not, by itself, an incompatibility.
 A changelog line is not the test.
 
-On this desktop the included directory is the commit that is checked out, including commits that are not on
-`origin/master`.
-That is a stronger substitution than the default branch.
-In the multi-repo cloud environment the included directory is the default-branch commit the start pulled.
+`includeBuild` substitutes the commit that is checked out.
+That substitution is stronger than the published coordinate.
+On the desktop, a dependency the agent is not editing is `origin/master`, or the shared non-master branch tip.
+The agent does not move `refs/heads/master`.
+The repository the task is editing stays on its branch, which may contain commits that are not on `origin/master`.
+In the multi-repo cloud environment the included directory starts as the default-branch commit the start pulled.
+The agent detaches it to the join tip only when `git ls-remote` prints that branch.
+The staleness threshold is 0.
+That is why the agent does not detach merely to recreate `origin/master`.
 A one-repository cloud session has no sibling checkout, so the published coordinate wins.
 
 ## What the other layouts are buying
@@ -455,7 +502,8 @@ Central versions here cannot be replaced, and a push to `master` is not a releas
 
 Join-by-branch-name is the stand-in for one commit while the work is unfinished.
 Bullet Train and the Azure fallback use the default branch when the names do not match.
-The fallback here is the published coordinate.
+The fallback when the join names do not match is `origin/master` of the canonical dependency.
+Pins stay for a release, a tag checkout, `pulumi up`, Pages `actions/checkout`, and a one-repository cloud session.
 
 ## What the pin fallback costs
 
@@ -463,6 +511,7 @@ The pin fallback is what keeps a consumer `master` publishable, and what keeps o
 consumer with no commit of its own.
 The price is that GitHub CI of `master`, and of a pull request whose branch is not on the dependency, does not compile
 against a library change that is already on the library's `master`.
+That price is what ordinary CI of the repository that is running no longer pays.
 
 Following `origin/master` instead has four consequences.
 
@@ -474,7 +523,7 @@ If a breaking library change reaches `master` before the consumers that must cha
 red until their own commits land.
 Nothing starts that run from the library push.
 The weekly alarm is the run that still happens on its own.
-The pin fallback keeps that window on the feature branch.
+The pin fallback would keep that window on the feature branch.
 
 A consumer's own CI can stay green across a library push until that consumer runs again, or until the weekly alarm.
 Starting the consumer from the library push was considered and rejected.
@@ -494,13 +543,12 @@ Letting the fork choose the dependency SHA is not.
 Three choices follow from that.
 
 Published pins on GitHub, and the present checkout on the desktop and in the multi-repo cloud environment.
-This is what the checkout action does.
+This is what the checkout action did for ordinary CI of the repository that is running.
 `master` of a consumer stays a commit the pins-only release gate can publish.
-GitHub does not see a finished library change until the pin moves.
+Under that choice, GitHub does not see a finished library change until the pin moves.
 
-`origin/master` everywhere a build is not a release, including GitHub CI of the repository that is actually running,
-with a same-named feature branch still winning over `master`.
-This is the direction of the change under design.
+`origin/master` on the CI of the repository that is running, with a same-named feature branch still winning, is what the
+action does.
 A library push does not start the other repositories.
 The cost that is accepted is a stale green run on a consumer that has not itself been built since the library moved.
 The cost that is not accepted is rebuilding every consumer on every library push.
@@ -509,9 +557,9 @@ A pins-only failure does not fail `master` CI.
 A source-resolution failure does not, by itself, forbid publishing an older consumer that still passes the pins-only
 gate.
 
-`origin/master` on the desktop and in the cloud, and published pins on GitHub.
-Consumer `master` stays publishable.
-GitHub stays behind the checkout.
+`origin/master` on the desktop and in the cloud, and published pins on GitHub, is not chosen.
+Consumer `master` would stay publishable.
+GitHub would stay behind the checkout.
 
 Publishing a new Central or Portal version on every push to `master` was not chosen.
 One repository for the closure was not chosen.
@@ -522,12 +570,15 @@ One repository for the closure was not chosen.
 |---|---|---|
 | Manifest | `.podval/composites.yml` in each repository of the closure | on origin/master |
 | Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on origin/master |
-| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master |
-| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master |
+| Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master. The unattended sweep, including documentation commits, once a week. |
+| Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master. The same unattended sweep. |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. The published copy is [[Agent/account-rules]]. |
 | Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 0. |
+
+Ordinary CI `uses:` lines are pinned to the source-graph commit once that commit is what the callers name.
+Until those lines move, the old pin is still `pins` on `master`.
 
 The install script lists each clone as `owner/name` and an absolute path.
 It also searches `/agent`, because a Build that runs the script from `/agent/repos/podval-gradle` does not see those
@@ -565,10 +616,10 @@ Only `cross-compile-example` includeBuilds `scalajs-gradle`.
 
 ## Rejected
 
-- Checking `master` of every dependency out on every pull request is not what the checkout action does.
-  The costs of doing it, and the direction that accepts those costs, are in "What the pin fallback costs".
-  An unpublished `podval-gradle` commit would change every consumer's CI while those consumers still pin the released
-  plugin.
+- Checking `master` of every dependency out on the CI of the repository that is running.
+  This is not a rejection.
+  The costs, and the fact that ordinary CI of that repository now pays them, are in "What the pin fallback costs".
+  A library push does not start the other repositories.
 - `me.champeau.includegit`.
   It does not work for `pluginManagement { includeBuild }`.
   <https://melix.github.io/includegit-gradle-plugin/latest/index.html>

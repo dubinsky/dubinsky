@@ -181,6 +181,8 @@ The Portal release is one approval.
 Publishing does not run `pulumi up`.
 A consumer that pins the published coordinate is updated in that consumer's repository.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
+An infra pin bump is still what `pulumi up` compiles.
+Merging infra without the pins-only compile is still forbidden.
 Merging one of those pin changes runs `pulumi up`.
 
 That extra repository is more ceremony than the infra gate, for a smaller loss.
@@ -236,6 +238,8 @@ On `scalajs-gradle` the secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SEC
 Publishing does not run `pulumi up`.
 A consumer that pins the published coordinate is updated in that consumer's repository.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
+An infra pin bump is still what `pulumi up` compiles.
+Merging infra without the pins-only compile is still forbidden.
 Merging one of those pin changes runs `pulumi up`.
 
 The signing key can be printed by the workflow on `master`.
