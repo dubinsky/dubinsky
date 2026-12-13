@@ -67,6 +67,14 @@ Do not read it.
 The default branch is `master`, not `main`.
 Do not create or check out `main`.
 
+## Cloud Agent result
+
+A Cloud Agent opens a pull request.
+It does not push `master`.
+The VM is ephemeral, so a commit that stays only on that VM is discarded.
+The desktop procedure that lands a finished change on local `master` is not in this file.
+Do not follow that procedure on a Cloud Agent.
+
 ## Composite builds
 
 When a change spans more than one repository on a Gradle includeBuild edge, use one branch name in every repository you
