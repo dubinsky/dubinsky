@@ -130,6 +130,64 @@ In Grok Build, open the environment in the Cloud Agents dashboard and start an a
 On GitHub, an `@cursor` comment has no documented way to name the environment.
 The Grok Build steps, and what a GitHub comment can name, are [[Composite Builds#The cloud environment]].
 
+### Plan review
+
+The plan start returns the plan and stops.
+Discussion of that plan is the review.
+The plan prompt does not ask for `/review`, a reviewer subagent, or revision until a reviewer reports nothing.
+`/review` selects a code-review agent.
+The built-in list is [Agent skills](https://docs.grok.com/build/agents-window/skills).
+A revise-until-clean loop would settle open choices before the discussion.
+`/design` runs that loop on the desktop with a separate reviewer.
+The Cloud Agent does not load that skill.
+
+### Implementation review
+
+`/execute-plan` has a separate reviewer read the diff before a desktop run is finished.
+A Cloud Agent that only writes the change and opens the pull request leaves that diff unreviewed.
+The author rereading its own diff is a weaker check than a separate review agent.
+
+Copy the following paragraph into the implementation agent's prompt.
+Copy it as written.
+The plan prompt does not contain it.
+A start from the Cloud Agents dashboard does not read this section.
+That prompt contains the paragraph only when the paragraph is pasted into it.
+An `@cursor` comment that starts an agent cannot name `Podval+OpenTorah+CognoMath`.
+The paragraph is not added on that path.
+
+```
+Before opening the pull request, run /review so a separate review agent reads the diff.
+Fix the bugs from that review.
+Run /review once more.
+Stop after that second /review.
+Do not keep looping until the reviewer reports nothing.
+Open the pull request, list that review's remaining findings in the body, and do not fix them.
+After the pull request is open, watch it with /subscribe and address later review comments and CI on that same agent.
+```
+
+The second `/review` is the last one.
+Bugs from the first review are fixed.
+Anything still open after the second review is listed in the pull request body and left there.
+`/execute-plan` has no such cap.
+It also depends on local subagent personas, scratch files, and stack tooling, and the Cloud Agent does not load that
+skill.
+
+`/subscribe` after the pull request is open wakes that same agent for a later review comment or a CI result.
+Opening the pull request does not subscribe.
+`cursor review` and `bugbot run` post Bugbot's review on GitHub.
+How a comment arrives is [[#Reviewing the pull request]].
+
+The paragraph stays in this section.
+**Customize → Rules** stays the account rules and the release skill.
+Every web session, the desktop GUI, and every Cloud Agent loads that paste.
+A repository `AGENTS.md` stays free of this paragraph.
+The desktop Terminal UI loads `AGENTS.md` and already runs `/execute-plan`.
+**Sync Skills for Cloud Agents** uploads `~/.cursor/skills/` only.
+That directory is empty on this machine.
+Synced skills load for agents the user starts, and an automation does not load them.
+
+<https://docs.grok.com/build/agents-window/skills#use-personal-skills-with-cloud-agents>
+
 ## Reviewing the pull request
 
 Grok Bot does not receive the GitHub comment.
@@ -168,13 +226,17 @@ That wake is still the same agent and the same environment, and the comment has 
 The product adds that subscription when the prompt describes the wait, or when the agent is told to use `/subscribe`.
 Opening the pull request does not add it.
 
-An agent started from this remote loop does not get that prompt.
-The Bot paste and this section tell the Bot to name `Podval+OpenTorah+CognoMath` and to open the pull requests.
-They do not tell the Cloud Agent to watch the pull request.
+The implementation prompt in [[#Implementation review]] tells that agent to `/subscribe` after it opens the pull
+request.
+That subscription delivers later pull request comments, reviews, and CI results to the same conversation.
+The delivered comment has no `@cursor`.
+The plan start does not open a pull request and does not subscribe.
 **Customize → Rules** is the account rules and the release skill.
-Neither file tells the agent to subscribe.
+Neither file tells an agent to subscribe.
 A repository `AGENTS.md` in this closure does not either.
-The Cloud Agent therefore does not subscribe to review comments, reviews, or the pull request conversation.
+An agent whose prompt lacks the implementation paragraph does not subscribe to review comments, reviews, or the pull
+request conversation.
+A start from the Cloud Agents dashboard subscribes only when that paragraph was pasted into its prompt.
 
 GitHub Actions failures on a pull request the agent created are still a separate automatic follow-up, on Teams and
 Enterprise plans.
@@ -187,7 +249,10 @@ path.
 It is not a review comment.
 
 `cursor review` and `bugbot run` ask Bugbot to review.
-They do not send the comment to the implementing agent.
+The result stays on GitHub.
+It reaches the implementing agent when that agent subscribed in [[#Implementation review]], and then the comment needs
+no `@cursor`.
+Without that subscription, the result stays on GitHub until a comment contains `@cursor`.
 
 An `@cursor` comment on an issue, or on a pull request no agent is attached to, starts an agent.
 That start still has no `env=`.

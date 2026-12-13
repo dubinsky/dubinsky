@@ -287,6 +287,9 @@ A comment that starts an agent, and does not name this environment, uses the res
 An `@cursor` mention on a pull request an agent already opened is a follow-up to that agent.
 It keeps the environment of that start.
 How a review comment reaches that agent is [[Grok#Reviewing the pull request]].
+The implementation prompt in [[Grok#Implementation review]] subscribes the agent the Bot starts.
+A later review comment then arrives with no `@cursor`.
+A start whose prompt does not contain that paragraph still needs the mention.
 
 ## Cloud Agents API
 
