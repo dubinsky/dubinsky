@@ -3,9 +3,9 @@
 The originals are `~/.grok/rules/account-rules.md`, `~/.grok/skills/release/SKILL.md`, and `~/.grok/rules/published-copies.md`.
 When `~/Podval/dub.podval.org` is checked out, the copies are:
 
-- `notes/Programming/Agent/account-rules.md`
-- `notes/Programming/Agent/release.md`
-- `notes/Programming/Agent/published-copies.md`
+- `notes/Programming/grok/rules/account-rules.md`
+- `notes/Programming/grok/skills/release/SKILL.md`
+- `notes/Programming/grok/rules/published-copies.md`
 
 Keep each copy identical to its original, byte for byte, including YAML frontmatter.
 Do not pretty-print a copy.

@@ -337,7 +337,7 @@ The agent does.
 
 The instruction is the section "Composite builds" in the account rules.
 The original is `~/.grok/rules/account-rules.md`.
-The published copy is [[Agent/account-rules#Composite builds]].
+The published copy is [[grok/rules/account-rules#Composite builds]].
 That file is what gets pasted under **Customize → Rules** in the [web app](https://cursor.com/agents) and in the desktop
 app.
 The paste is the whole file, so the composite-build section is not the only text in the account rule.
@@ -580,7 +580,7 @@ One repository for the closure was not chosen.
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master. The same unattended sweep. |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
-| Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. The published copy is [[Agent/account-rules]]. |
+| Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. The published copy is [[grok/rules/account-rules]]. |
 | Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 0. |
 
 Ordinary CI `uses:` lines are pinned to the source-graph commit once that commit is what the callers name.
