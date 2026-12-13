@@ -32,6 +32,7 @@ The OpenTorah key is the other armored key.
 Gradle reads them as `signingKey` and `signingPassword`.
 The Podval `.envrc` loads the Central token and the `dub@podval.org` key from `~/Podval/Keys`.
 The OpenTorah `.envrc` loads that same token and the `dub@opentorah.org` key from `~/OpenTorah/Keys`.
+Which file feeds which variable is [[Keys]].
 A key that exists only on a YubiKey cannot be exported into those files.
 See [[YubiKey#Maven Central]].
 

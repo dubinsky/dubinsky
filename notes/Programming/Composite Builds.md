@@ -40,22 +40,33 @@ A pull request whose branch exists only in the triggering repository builds agai
 `master` does the same.
 A dependency is checked out only when it has a branch of the same name, and that name is not `master`.
 
-The desktop layout is the other special part.
-`pluginManagement` in `settings.gradle` includeBuilds `podval-gradle`, and `site-publisher` or `scalajs-gradle` where
-the plugin id comes from the checkout.
-`org.podval.conventions.settings` reads `.podval/composites.yml` and includeBuilds the library checkouts (`xml`,
-`pulumi`, and the `site-publisher` library child) when that directory contains `settings.gradle`.
-It skips `podval-gradle` and `scalajs-gradle`.
-The paths are overridable with `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, `pulumiDir`, and `scalajsGradleDir`.
+The layout is the other special part.
+Group directories are siblings.
+Each repository is a direct child of one group.
+The parent of the groups is the home directory.
+On GitHub Actions that parent is `GITHUB_WORKSPACE`.
+On this machine the groups are `Podval`, `OpenTorah`, and `CognoMath` under `/home/dub`.
+`Devsy` and `HoTT` are further group directories on this machine, and they are outside this closure.
+A path in the manifest is `group/name`.
+The group and the name are not an allow-list.
+
+`pluginManagement` in `settings.gradle` includeBuilds the conventions checkout, and the publisher or scalajs checkout
+where the plugin id comes from the checkout.
+`org.podval.conventions.settings` reads `.podval/composites.yml` and includeBuilds the library checkouts named there
+when that directory contains `settings.gradle`.
+It skips the conventions checkout and the scalajs checkout, because those are included from `pluginManagement`.
+On this machine those properties are `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, `pulumiDir`, and
+`scalajsGradleDir`.
 On this machine the directories exist, so every build substitutes the checkout.
 CI checks out one repository, so the directories are missing and the pins win.
 Besom is not an edge.
 Its `settings.gradle` still includeBuilds the Pulumi root.
 
 Each repository carries `.podval/composites.yml` listing its own path and its direct includes.
-Paths are relative to a root that stands in for `/home/dub`.
-The file names the GitHub repository as well as the path, because `dubinsky/dubinsky` lives at `Podval/dub.podval.org`
-and `opentorah/opentorah` lives at `OpenTorah/opentorah.org`.
+The file names the GitHub repository as well as the path, because the directory name can differ from the repository
+name.
+On this machine `dubinsky/dubinsky` lives at `Podval/dub.podval.org` and `opentorah/opentorah` lives at
+`OpenTorah/opentorah.org`.
 
 ```yaml
 repo: opentorah/opentorah
@@ -79,7 +90,7 @@ The checker-out walks those files and clones each GitHub repository once.
 The checker-out is a composite Action in `dubinsky/podval-gradle`, next to `dependency-updates.yml`.
 
 `actions/checkout` can write only under `GITHUB_WORKSPACE` (`/home/runner/work/<repo>/<repo>/`).
-That directory is the synthetic `/home/dub`.
+That directory is the parent of the groups.
 The triggering repository is checked out at `self`, dependencies at `path`, and `./gradlew` runs with
 `working-directory` set to `self`.
 From `OpenTorah/opentorah.org`, `../../Podval/xml` is `Podval/xml`.
@@ -116,15 +127,43 @@ That path leaves `GITHUB_WORKSPACE`.
 The `GITHUB_TOKEN` of a workflow can read the repository that contains the workflow.
 It cannot read the three private infra repositories from a workflow in public `podval-gradle`.
 
-A cloud Build clones the repositories selected for the environment, at their default branches.
-The docs do not name those directories.
-Listing Build on environment `Podval+OpenTorah+CognoMath` cloned the sixteen repositories as siblings under
-`/agent/repos/`.
-The two repositories named `infra` were checked out as `opentorah-infra` and `cognomath-infra`.
+Grok Build prepares a Cloud Agent Build before the agent starts.
+That Build is what this note means by the platform.
+It is not GitHub Actions, and it is not `layout-composites`.
+
+The Build clones the repositories selected for the environment, at their default branches, as sibling directories.
+It does not create the group directories.
+The product docs do not name the parent of those siblings, and they do not name how each directory is spelled.
+On the listing Build of environment `Podval+OpenTorah+CognoMath` the parent was `/agent/repos/`.
+A sibling directory cannot hold two checkouts of the same name.
+Two of the selected repositories are both named `infra`, `opentorah/infra` and `cognomath/infra`.
+On that Build the directories were `opentorah-infra` and `cognomath-infra`.
+Grok Build chose those names.
+`podval-gradle` does not.
 `domain-infra/besom` is inside the `pulumi` checkout.
 That Build's install working directory was `/agent`, and `HOME` was `/home/ubuntu`.
-It does not arrange `Podval/`, `OpenTorah/`, and `CognoMath/`.
-It does not check a feature branch out in any repository except the one the task was started on.
+
+`layout-composites` does not look a clone up by the directory name Grok Build picked.
+It walks `/agent`, the home directory, and the directory it was started in, for a `.git` next to a `settings.gradle`.
+For each one it reads `git remote get-url origin` and turns that URL into `owner/name`.
+`git@github.com:opentorah/infra.git` is `opentorah/infra` when the directory is `infra` and when it is `opentorah-infra`.
+The manifest's `repo` is that same `owner/name`.
+The manifest's `path` is the group layout, `OpenTorah/infra`, which is not the directory Grok Build created.
+
+The script joins that group's relative path onto the consumer's real directory.
+From `OpenTorah/infra` the relative path of `Podval/pulumi` is `../../Podval/pulumi`.
+From `/agent/repos/opentorah-infra` that resolves to `/agent/Podval/pulumi`.
+The clone whose origin is `dubinsky/pulumi` is `/agent/repos/pulumi`.
+Those two paths differ, so the script writes `pulumiDir=/agent/repos/pulumi` into `$HOME/.gradle/gradle.properties`.
+Gradle reads that file from any working directory.
+The agent runs Gradle in the directory Grok Build created.
+
+A symlink under `$HOME` is not on a relative path resolved from `/agent/repos/<name>`.
+Two groups that both have a checkout named `infra` would also both want the one sibling `/agent/repos/infra`.
+The absolute property is what the script writes.
+That is the current behavior, not a change still to make.
+
+The Build does not check a feature branch out in any repository except the one the task was started on.
 The other clones stay on the snapshot commit.
 <https://docs.grok.com/build/agents-window/cloud-agent/builds#how-builds-handle-git-state>
 
@@ -152,6 +191,8 @@ Set that location to `podval-gradle/.cursor/environment.json`.
 The file is on `origin/master` and sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
 A multi-repo environment reads the file only when the location points at it.
 Saving starts a Build.
+The Build clones the selected repositories as siblings.
+How a renamed directory is still found is the section above.
 The environment is ready when that Build succeeds.
 <https://docs.grok.com/build/agents-window/cloud-agent/configuration-in-code#how-environments-read-environmentjson>
 
@@ -230,12 +271,53 @@ for a pool.
 A GitHub comment has no documented `env=`.
 A comment that does not name this environment uses the resolution order above.
 
+## Cloud Agents API
+
+A script that creates this environment, or starts an agent on it, uses a Cursor API key.
+Create it at <https://grok.com/dashboard/api-keys>.
+That page offers two kinds.
+**Grok API** is a model key.
+It starts with `xai-` and it calls `https://api.x.ai`.
+`~/Podval/Keys/xai.key` is that kind, exported as `XAI_API_KEY`.
+**Cursor** is the kind this script uses.
+Give that key the **Agents** permission.
+Leave **Cursor CLI and SDK** off.
+That permission signs `cursor-agent` and the SDK in as you.
+It does not sign in the `grok` terminal, and this desktop does not run either.
+The key is not a Cursor session token, and it is not a GitHub token.
+
+The host is `https://api.cursor.com`.
+Send the Cursor key as the Basic username with an empty password, or as a Bearer token.
+A Grok API key is rejected there.
+The reference is [API keys](https://docs.grok.com/build/agents-window/security/api-keys) and
+[Cloud Agents API](https://docs.grok.com/build/agents-window/cloud-agent/api/endpoints).
+
+On this machine the file is `~/Podval/Keys/grok-build-api.key`, mode 600.
+It is not a git checkout and not an `.envrc` export.
+[[Keys]] lists it.
+Do not paste it into **Customize → Rules**, into `account-rules.md`, or into the release skill.
+A Cloud Agent does not need this key to be the agent.
+The desktop reads the file when it calls the API.
+
+`POST /v1/environments` creates the saved environment.
+The body is either inline `environmentJson` or `repoFile` pointing at `podval-gradle/.cursor/environment.json`.
+`POST /v1/agents` with `env.type` set to `cloud` and `env.name` set to `Podval+OpenTorah+CognoMath` starts an agent on
+it and does not send the repository list.
+The same key can start a Build.
+A key whose text starts with `grok_` is rejected on the secrets endpoints (`403 key_not_supported`).
+The key in this file is that form, so the script cannot set environment secrets with it.
+Set those in the Cloud Agents dashboard.
+It does not write **Customize → Rules**.
+It does not create the GitHub environment `publish`.
+
 ## What the agent does
 
 The platform will not join the repositories.
 The agent does.
 
-The instruction is the section "Composite builds" in `~/.grok/rules/account-rules.md`.
+The instruction is the section "Composite builds" in the account rules.
+The original is `~/.grok/rules/account-rules.md`.
+The published copy is [[Agent/account-rules#Composite builds]].
 That file is what gets pasted under **Customize → Rules** in the [web app](https://cursor.com/agents) and in the desktop
 app.
 The paste is the whole file, so the composite-build section is not the only text in the account rule.
@@ -247,25 +329,7 @@ Replacing the paste is a manual edit of **Customize → Rules**.
 An `AGENTS.md` line that names a file outside the repository does not load that file.
 Pointing every `AGENTS.md` at this note fails on a VM that has not opened `dubinsky/dubinsky`.
 Repository `AGENTS.md` files do not each carry a copy.
-The file is tracked with yadm in the private repository `dubinsky/dotfiles`.
-
-This is the text of that section:
-
-    When a change spans more than one repository on a Gradle includeBuild edge, use one branch name in every repository you
-    change.
-    Do not use master as that name.
-    
-    At the start of a feature-branch task, in the repository the task was started on, check that HEAD is that branch.
-    If HEAD is the default branch and a feature branch was requested, check the feature branch out before editing.
-    
-    In each other repository in the workspace, if a branch of that same name exists on the remote, check it out.
-    If it does not exist, leave the repository on its current commit.
-    Do not check out master to stand in for a missing branch.
-    The default branch is never a match.
-    
-    Create the shared branch in a second repository only when you are about to commit a change there.
-    master of a consumer must still build against the published Maven Central pins.
-    Publish the dependency, bump the pin, then merge the consumer.
+The original is tracked with yadm in the private repository `dubinsky/dotfiles`.
 
 
 ## A library with many consumers
@@ -306,7 +370,7 @@ Merging a consumer that does not compile against the old pin turns `master` red,
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master |
 | Install script | `podval-gradle/bin/layout-composites` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
-| Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. |
+| Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. The published copy is [[Agent/account-rules]]. |
 | Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 24 hours. |
 
 The install script lists each clone as `owner/name` and an absolute path.
@@ -314,6 +378,7 @@ It also searches `/agent`, because a Build that runs the script from `/agent/rep
 clones under `HOME`.
 The script reads `property` from each include, derives the relative path from `self` and `path`, and writes
 `$HOME/.gradle/gradle.properties` only when that relative does not land on the clone.
+How that comparison treats a directory Grok Build renamed is the section "What the platform does not do".
 On the sibling layout the written names are still `podvalGradleDir`, `xmlDir`, `sitePublisherDir`, and `pulumiDir`, each
 an absolute path under `/agent/repos`.
 `scalajsGradleDir` stays unset.

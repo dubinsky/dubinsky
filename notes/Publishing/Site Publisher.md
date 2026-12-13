@@ -131,6 +131,7 @@ off the Gradle daemon.
 The plugin only creates a `sitePublisher` configuration on the **consumer** and puts the library coordinate there.
 `generateSite` / `serveSite` / `prettyPrintSite` are `JavaExec` (Java 25, native-access flags, Playwright env).
 `generateSite` and `prettyPrintSite` are not dependencies of `build`.
+`check` does not depend on `generateSite`.
 `generateSite` and `serveSite` always pass `--pretty-print=false`.
 `prettyPrintSite` passes `--pretty-print` and does not declare the target directory as an output.
 `generateSite`'s declared output is the target directory; inputs are the source tree minus that directory and Gradle

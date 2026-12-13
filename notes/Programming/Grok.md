@@ -51,15 +51,31 @@ Replacing a paste is a manual edit there.
 The whole file `~/.grok/rules/account-rules.md`.
 The TUI reads that file.
 The desktop GUI reads the file and the paste, so that text is loaded twice.
+The filesystem section is in that file.
+A Cloud Agent sees it when the paste is replaced with the file.
 
-The body of `~/.grok/skills/release/SKILL.md`, except the `## Upload` section.
-`## Upload` stays in the skill file.
-The desktop TUI and GUI load the skill, and that section is the upload this machine runs.
-The web app and Cloud Agents do not receive it.
+The whole file `~/.grok/skills/release/SKILL.md`.
+`## Upload` applies on the desktop.
+A library is `podvalCentral=true`.
+A Portal plugin applies `com.gradle.plugin-publish` and does not set that.
+The variables are the ones direnv already exported.
+`## GitHub` applies to Grok Web and to a Cloud Agent.
+The caller workflow is whatever `.github/workflows` in that checkout dispatches.
+The skill does not name one.
+Remote publication is not running, and that section says so.
+The desktop TUI and GUI load the skill from `~/.grok/skills/`.
+The web app and Cloud Agents load the paste.
 
 The release paste is loaded on every session.
 It applies when a release is requested in a library checkout.
 That limit is the start of the pasted text, before the steps.
+
+Published copies, kept byte for byte with those two originals, are [[Agent/account-rules]] and [[Agent/release]].
+The desktop rule `~/.grok/rules/published-copies.md` copies them when this vault is checked out.
+It does not pretty-print them, and it does not update the paste.
+
+A Cursor API key for the Cloud Agents API is not one of those pastes.
+Where it is created, where the file goes, and which calls it makes are [[Composite Builds#Cloud Agents API]].
 
 A committed `AGENTS.md` is not pasted.
 It loads with the repository.
