@@ -365,6 +365,36 @@ checked-out consumers an agent runs before it calls a change done.
 GitHub CI does not read those files.
 The weekly alarm is the only automated build of every consumer against `master` of its dependencies.
 
+## No automatic fan-out
+
+A library commit does not start a consumer's build.
+That holds on the desktop, in the cloud, and on GitHub.
+
+The agent making the change is the one who can read the library's `AGENTS.md`.
+`podval-gradle` says a documentation-only change does not need the consumers.
+`site-publisher` says a publisher-code change is not done until each checked-out site has run the gate in that site's
+`AGENTS.md`.
+`xml`, `pulumi`, and `scalajs-gradle` each name their own consumers and their own kind of change.
+The agent runs those gates.
+A push does not.
+
+An automatic walk cannot tell those commits apart.
+A documentation commit on `podval-gradle` would rebuild `scalajs-gradle`, about 25 minutes of `./gradlew build` with no
+Gradle cache, and the other public compile consumers.
+The same walk on the desktop or in the cloud would also rebuild the sites `site-publisher` names.
+
+Once the checkout action resolves `origin/master`, a consumer's own CI compiles against that commit when that CI runs.
+Until the consumer is pushed, or a pull request is opened there, its last green run is from before the library commit.
+The weekly alarm is the unattended run that still builds every consumer against those masters, documentation commits
+included, once a week.
+That weekly cost is accepted.
+The same cost on every library push is not.
+
+Dispatching another repository's workflow would need a credential that can start Actions in `dubinsky` and `opentorah`
+and cannot read `dubinsky/podval-infra`, `opentorah/infra`, or `cognomath/infra`.
+That credential is not being created.
+The `GITHUB_TOKEN` of a workflow cannot start a workflow in another repository, and it does not have to.
+
 ## Two resolutions
 
 `includeBuild` and the published coordinate are two resolutions of one dependency.
@@ -434,21 +464,21 @@ consumer with no commit of its own.
 The price is that GitHub CI of `master`, and of a pull request whose branch is not on the dependency, does not compile
 against a library change that is already on the library's `master`.
 
-Following `origin/master` instead accepts four costs.
+Following `origin/master` instead has four consequences.
 
 There is no atomic commit across these repositories.
 They sit in three GitHub organizations, and `dubinsky/podval-infra`, `opentorah/infra`, and `cognomath/infra` are
 private.
 A public workflow cannot check those three out.
-If a breaking library change reaches `master` before the consumers that must change, those consumers are red until their
-own commits land.
+If a breaking library change reaches `master` before the consumers that must change, the next run of those consumers is
+red until their own commits land.
+Nothing starts that run from the library push.
+The weekly alarm is the run that still happens on its own.
 The pin fallback keeps that window on the feature branch.
 
-A push to `podval-gradle` would be able to turn almost every consumer's CI red.
-`scalajs-gradle` CI is about 25 minutes of `./gradlew build` with no Gradle cache.
-The weekly alarm is that signal today, delayed by up to a week, and it was kept off the pull-request gate on purpose.
-Making ordinary CI follow `origin/master` means a push to a library has to trigger the consumers whose manifest includes
-it, or "CI is green" is stale until the weekly run.
+A consumer's own CI can stay green across a library push until that consumer runs again, or until the weekly alarm.
+Starting the consumer from the library push was considered and rejected.
+The reason is "No automatic fan-out".
 
 A consumer commit stops being a complete description of the build.
 Checking the same consumer out next week compiles it against a new dependency tip unless the run recorded the dependency
@@ -468,10 +498,12 @@ This is what the checkout action does.
 `master` of a consumer stays a commit the pins-only release gate can publish.
 GitHub does not see a finished library change until the pin moves.
 
-`origin/master` everywhere a build is not a release, including GitHub CI, with a same-named feature branch still winning
-over `master`.
+`origin/master` everywhere a build is not a release, including GitHub CI of the repository that is actually running,
+with a same-named feature branch still winning over `master`.
 This is the direction of the change under design.
-The four costs above are accepted for ordinary CI.
+A library push does not start the other repositories.
+The cost that is accepted is a stale green run on a consumer that has not itself been built since the library moved.
+The cost that is not accepted is rebuilding every consumer on every library push.
 A release stays on the published resolution, which the release skill already runs with the checkout omitted.
 A pins-only failure does not fail `master` CI.
 A source-resolution failure does not, by itself, forbid publishing an older consumer that still passes the pins-only
