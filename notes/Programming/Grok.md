@@ -130,6 +130,69 @@ In Grok Build, open the environment in the Cloud Agents dashboard and start an a
 On GitHub, an `@cursor` comment has no documented way to name the environment.
 The Grok Build steps, and what a GitHub comment can name, are [[Composite Builds#The cloud environment]].
 
+## Reviewing the pull request
+
+Grok Bot does not receive the GitHub comment.
+The Cloud Agent that opened the pull request does.
+
+A review comment, a submitted review, and a comment on the pull request stay on GitHub until the text contains `@cursor`.
+The mention is the tag.
+The environment name is not a tag, and the comment does not name `Podval+OpenTorah+CognoMath`.
+
+Put `@cursor` in the inline review comment, or in a comment on the pull request conversation.
+[My Machines](https://docs.grok.com/build/agents-window/cloud-agent/self-hosted/my-machines) reads the mention in an
+issue, a pull request, or a review comment.
+The [Cloud Agents](https://docs.grok.com/build/agents-window/cloud-agent) page is the same mention: comment `@cursor` on
+the pull request or the issue.
+A submitted review (Approve, Request changes, or Comment) is not named as that mention.
+When the only instruction is the review body, put `@cursor` in a pull request comment or an inline review comment.
+
+On a pull request an agent already opened, that mention is a follow-up to that agent.
+A
+[Cursor staff reply](https://forum.cursor.com/t/default-github-cursor-agent-comments-to-send-immediately-not-queue/167668)
+says a GitHub `@cursor` comment is queued on the running session.
+It runs when the agent is idle, or after the current step.
+**Send now** is on that agent's page at <https://cursor.com/agents>.
+The follow-up uses that agent's conversation and workspace, so it keeps the environment the start used.
+It does not resolve a new environment.
+There is still no `env=`.
+
+A comment with no `@cursor` does not start that follow-up.
+
+The exception is a subscription.
+[Subscriptions](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#subscriptions) deliver pull request
+comments, reviews, and lifecycle changes to the same conversation when the prompt told the agent to watch that pull
+request.
+CI results on the branch do too.
+That wake is still the same agent and the same environment, and the comment has no mention.
+The product adds that subscription when the prompt describes the wait, or when the agent is told to use `/subscribe`.
+Opening the pull request does not add it.
+
+An agent started from this remote loop does not get that prompt.
+The Bot paste and this section tell the Bot to name `Podval+OpenTorah+CognoMath` and to open the pull requests.
+They do not tell the Cloud Agent to watch the pull request.
+**Customize → Rules** is the account rules and the release skill.
+Neither file tells the agent to subscribe.
+A repository `AGENTS.md` in this closure does not either.
+The Cloud Agent therefore does not subscribe to review comments, reviews, or the pull request conversation.
+
+GitHub Actions failures on a pull request the agent created are still a separate automatic follow-up, on Teams and
+Enterprise plans.
+That follow-up is CI.
+It is not the subscription, and it does not deliver a review comment.
+`@cursor autofix off` on that pull request disables it.
+`@cursor autofix on` enables it again.
+[Fixing CI failures](https://docs.grok.com/build/agents-window/cloud-agent/capabilities#fixing-ci-failures) is that
+path.
+It is not a review comment.
+
+`cursor review` and `bugbot run` ask Bugbot to review.
+They do not send the comment to the implementing agent.
+
+An `@cursor` comment on an issue, or on a pull request no agent is attached to, starts an agent.
+That start still has no `env=`.
+Which environment it gets is the resolution order in [[Composite Builds#The cloud environment]].
+
 A My Machines worker runs commands on this computer.
 It still does not read those three directories, and it does not read the paste.
 

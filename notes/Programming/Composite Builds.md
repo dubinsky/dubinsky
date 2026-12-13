@@ -283,7 +283,10 @@ for a pool.
 <https://docs.grok.com/build/agents-window/cloud-agent/self-hosted/pool>
 
 A GitHub comment has no documented `env=`.
-A comment that does not name this environment uses the resolution order above.
+A comment that starts an agent, and does not name this environment, uses the resolution order above.
+An `@cursor` mention on a pull request an agent already opened is a follow-up to that agent.
+It keeps the environment of that start.
+How a review comment reaches that agent is [[Grok#Reviewing the pull request]].
 
 ## Cloud Agents API
 
