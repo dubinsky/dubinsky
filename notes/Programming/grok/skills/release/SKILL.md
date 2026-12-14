@@ -70,6 +70,12 @@ Do not create `/pins-only-absent`.
 A command-line property overrides `gradle.properties` and `~/.gradle/gradle.properties`.
 `includeBuild` runs only when that path is a directory containing `settings.gradle`, so the missing path leaves the published coordinate in place.
 
+When `AGENTS.md` names how long to wait for a command, block the shell for that long.
+That bound is the whole command, not each shell call.
+A shell that returns at 10 minutes or at 15 minutes while the command is still running is not the result.
+Wait again for the remainder of that bound.
+Do not start the next step until the command has finished.
+
 When at least one such property is passed, the gate is a single `./gradlew clean <gate>` invocation with those flags.
 `clean` discards class files already compiled against a sibling checkout.
 When the checkout has no includeBuild property, run the gate as named.
@@ -215,6 +221,10 @@ A follow-up commit on that branch may have another subject.
 Open a pull request.
 Do not push `master`.
 Do not merge the pull request.
+Do not run `/review`.
+Do not write a review section in the pull request.
+A release commit is not an implementation change.
+The implementation-review paragraph does not apply.
 
 `master` is a straight line.
 Merge commits are disabled.
@@ -223,10 +233,12 @@ When the branch has more than one commit, the merge is a squash.
 A rebase would put every commit on `master`.
 The commit whose subject is `- release: x.y.z;` would then lack the follow-up, and that is the commit the tag points at.
 The first line of the squash message is `- release: x.y.z;`.
-GitHub may append ` (#<number>)` to that line.
+GitHub appends ` (#<number>)` to that line in the squash dialog.
+Leave that suffix.
+Do not tell Leonid to delete it.
 Chop that suffix off before comparing.
 A body that GitHub appends is not part of the subject.
-Say this in the pull request before the merge.
+In the pull request, say that he squash-merges and leaves the ` (#<number>)` GitHub put on the subject.
 
 Wait until that commit is on `origin/master`.
 Fetch `master` with `git fetch origin master:refs/remotes/origin/master`.
@@ -342,9 +354,31 @@ Do not start a watcher, a background sleep, or another process.
 A later message runs this check again.
 It does not republish.
 A Portal plugin (the `com.gradle.plugin-publish` case above, with no `podvalCentral=true`) has no repo1 POM.
-Its check is the caller job `portal` succeeding, and `resolve` not skipped.
+The caller job `portal` succeeding, and `resolve` not skipped, means `publishPlugins` finished.
 Do not call that job `publish`.
 Do not GET repo1 for that plugin.
+The Plugin Portal serving each marker is the check.
+Read each plugin id from the `gradlePlugin` block in the build files.
+Do not read it from the README, and do not run Gradle.
+The version is the version property.
+The marker is `<id>:<id>.gradle.plugin:<version>`.
+The group is the plugin id.
+`build.gradle` `group` is the library module.
+The artifact id is `<id>.gradle.plugin`.
+Request `https://plugins.gradle.org/m2/<group>/<artifactId>/<version>/<artifactId>-<version>.pom`, with each `.` in the group turned into `/`.
+A 404 from a path built out of a directory name, or out of `build.gradle` `group`, is the wrong coordinate.
+Stop and correct the path.
+Do not wait on that 404.
+A 404 on the correct coordinate is a wait.
+GET each POM URL at most 120 times.
+Sleep 60 seconds between attempts.
+Do not sleep after the last attempt.
+A failed request counts as one attempt.
+Stop if any POM is not 200 after its 120th attempt, and report that URL and the last status.
+Do not start a watcher, a background sleep, or another process.
+A later message runs this check again.
+It does not republish.
+HTTP 200 on each of those POMs is the check.
 Then open its pin pull requests the same way as a Central library.
 
 The previous version is the next `## [a.b.c]` heading after `## [x.y.z]` in `CHANGELOG.md`.
