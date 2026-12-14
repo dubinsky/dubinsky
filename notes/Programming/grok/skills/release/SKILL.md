@@ -118,7 +118,8 @@ A tip is contained when `git merge-base --is-ancestor <tip> <commit>` succeeds.
 Check `HEAD` and `master`.
 On `origin`, check the pushed `HEAD` and `origin/master` only.
 A local `master` that has not been pushed does not make an `origin` branch safe.
-A squash, or GitHub's rebase-and-merge, does not contain the pull-request tip, so that branch stays.
+A squash, or GitHub's rebase-and-merge, does not contain the pull-request tip.
+The GitHub section deletes the release branch anyway.
 
 Never delete the current branch, `master`, or `origin/HEAD`.
 
@@ -163,6 +164,15 @@ A Central status of `Deployment components info not found` while the deployment 
 normal, including when `purls` is empty.
 Report the deployment state.
 repo1 returning the artifacts is the check that the version is on Maven Central.
+Read the coordinates from the build, not from the README.
+`gradle.properties` `version` is the version.
+`build.gradle` `group` is the group.
+`settings.gradle` `rootProject.name` and `project(...).name` are the project names.
+A Maven publication that does not set `artifactId` uses the project name.
+Each `gradlePlugin` plugin id adds the marker `<id>:<id>.gradle.plugin:<version>`.
+Request `https://repo1.maven.org/maven2/<group>/<artifactId>/<version>/<artifactId>-<version>.pom`, with each `.` in the group turned into `/`.
+HTTP 200 on each of those POMs is the check.
+A 404 from a path built out of a directory name is the wrong coordinate.
 Run `./gradlew nmcpPublishDeployment -PnmcpDeploymentId=…` only after a release of that deployment is requested.
 
 A build that applies `com.gradle.plugin-publish`, and whose `gradle.properties` has no `podvalCentral=true`, publishes
@@ -172,7 +182,9 @@ Publish with `./gradlew publishPlugins` and the same `-P` flags as the gate.
 Do not run the nmcp tasks there.
 
 The changelog and the annotated tag are the release record.
-List coordinates that still pin the previous version, and wait.
+After the repo1 check succeeds, set this version in each consumer that pins the previous one.
+Commit that on the consumer's local master.
+Do not push.
 
 ## GitHub
 
@@ -222,11 +234,18 @@ The tag message is `x.y.z` and nothing else.
 Push the tag.
 Do not push `master`.
 Do not move a tag that already exists.
+Delete the branch this release opened, on origin.
+A squash does not contain that tip.
+The release commit on `origin/master` is that branch.
+Delete it with `git push origin :refs/heads/<name>`.
+Skip the name if it is already gone.
+Do not delete any other branch.
 
 ```
 git fetch origin master:refs/remotes/origin/master
 git tag -a vx.y.z <sha> -m x.y.z
 git push origin vx.y.z
+git push origin :refs/heads/<name>
 ```
 
 When the caller exists, and the tag is on `origin/master`, dispatch it.
@@ -248,7 +267,10 @@ A Portal plugin's secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 The values are the ones the group `.envrc` exports for that checkout.
 Dispatch does not select a key file.
 
-The release does not change a consumer's pin.
-List the coordinates that still name the previous version.
-Nothing updates those pins by itself.
-After repo1 serves this version, a separate change in each consumer repository sets the new coordinate.
+The release commit does not change a consumer's pin.
+After the repo1 check in Upload succeeds, set this version in each consumer that pins the previous one.
+Open a pull request in that repository.
+Do not merge it.
+Do not push that repository's master.
+Merging Podval infra, OpenTorah infra, or CognoMath infra runs `pulumi up --yes`.
+That pull request's CI does not run `pulumi preview`.
