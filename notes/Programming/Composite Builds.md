@@ -203,7 +203,10 @@ Create the environment in the [Cloud Agents dashboard](https://grok.com/dashboar
 The saved name is `Podval+OpenTorah+CognoMath`.
 A new environment starts with **environment.json location** at **None (skip environment.json)**.
 Set that location to `podval-gradle/.cursor/environment.json`.
-The file is on `origin/master` and sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
+The file is on `origin/master` and sets `install` to `/agent/repos/podval-gradle/bin/cloud-install`.
+`bin/cloud-install` installs Temurin 25 at `/usr/lib/jvm/temurin-25-jdk-amd64` for Gradle's `/usr/lib/jvm` probe and
+then runs `layout-composites`.
+A Build must succeed before new agent VMs have that JDK.
 A multi-repo environment reads the file only when the location points at it.
 Saving starts a Build.
 The Build clones the selected repositories as siblings.
@@ -578,7 +581,7 @@ One repository for the closure was not chosen.
 | Checkout Action | `dubinsky/podval-gradle/.github/actions/composite-checkout` | on origin/master |
 | Public weekly workflow | `dubinsky/podval-gradle/.github/workflows/composite-integration.yml` | on origin/master. The unattended sweep, including documentation commits, once a week. |
 | Private weekly workflows | the same file name in `dubinsky/podval-infra`, `opentorah/infra`, `cognomath/infra` | on origin/master. The same unattended sweep. |
-| Install script | `podval-gradle/bin/layout-composites` | on origin/master |
+| Install script | `podval-gradle/bin/cloud-install` | on origin/master |
 | Environment file | `podval-gradle/.cursor/environment.json` | on origin/master. The dashboard location points at this file. |
 | Rule file | `~/.grok/rules/account-rules.md` | Tracked with yadm in private `dubinsky/dotfiles`. The paste under **Customize → Rules** is this file. The published copy is [[grok/rules/account-rules]]. |
 | Cloud environment | `Podval+OpenTorah+CognoMath` | All sixteen closure repositories. Update stale builds is on, with a threshold of 0. |
@@ -600,7 +603,10 @@ A key the script owns sits under a full-line comment `# layout-composites <key>`
 A key without that comment is left in place.
 The nested `settings.gradle` under `pulumi/domain-infra/besom` is not an edge, because those relatives already land on
 both layouts.
-`.cursor/environment.json` sets `install` to `/agent/repos/podval-gradle/bin/layout-composites`.
+`.cursor/environment.json` sets `install` to `/agent/repos/podval-gradle/bin/cloud-install`.
+`bin/cloud-install` installs Temurin 25 at `/usr/lib/jvm/temurin-25-jdk-amd64` for Gradle's `/usr/lib/jvm` probe and
+then runs `layout-composites`.
+A Build must succeed before new agent VMs have that JDK.
 The multi-repo environment uses that file only after its environment.json location points at it.
 That location points at this file.
 The file is on origin/master.
