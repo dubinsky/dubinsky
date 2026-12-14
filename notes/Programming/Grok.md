@@ -155,6 +155,10 @@ The author rereading its own diff is a weaker check than a separate review agent
 Copy the following paragraph into the implementation agent's prompt.
 Copy it as written.
 The plan prompt does not contain it.
+A release is not that prompt.
+`Release <library>'s next version.` does not get this paragraph.
+Do not run `/review` for a release commit.
+Do not put a review write-up in that pull request.
 A start from the Cloud Agents dashboard does not read this section.
 That prompt contains the paragraph only when the paragraph is pasted into it.
 An `@cursor` comment that starts an agent cannot name `Podval+OpenTorah+CognoMath`.
