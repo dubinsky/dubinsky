@@ -120,12 +120,23 @@ A non-zero exit is a failure, not an absent branch.
 When ls-remote prints one SHA, fetch +refs/heads/<branch>:refs/remotes/origin/<branch> and the target is
 origin/<branch>.
 Otherwise the target is origin/master.
-Before git switch --detach, report the path, the previous branch or the detached SHA, and the target.
+The local branch of the target is master when the target is origin/master, and <branch> when the target is origin/<branch>.
+Report the path, the previous branch or the detached SHA, and the target.
 Do that even when HEAD is already the target.
-Then git switch --detach <target>.
-Do not run git checkout master, git switch master, git merge, git reset, or git pull.
+If the previous position is a branch whose tip is the target, leave that branch checked out.
+If HEAD is detached and the local branch of the target already points at the same SHA, git switch that branch.
+That switch does not move the ref.
+If a branch is checked out and its tip is not the target, remember the branch name and git switch --detach <target> before the Gradle run.
+After the Gradle run, git switch the remembered branch.
+Do that when the run fails too.
+That switch does not move the ref.
+If HEAD was already detached at a SHA other than the target, git switch --detach <target> before the Gradle run.
+After that run, git switch the local branch of the target if that branch already points at the detached SHA.
+If it does not, leave HEAD detached and report the path and the SHA.
+Do not run git merge, git reset, or git pull.
+Do not run git checkout or git switch to choose the commit includeBuild compiles.
 Unpushed commits stay on their branch.
-Do not leave that branch, or a local master that differs from origin/master, as the checkout includeBuild compiles.
+Do not leave a branch, or a local master that differs from origin/master, checked out while includeBuild compiles.
 
 Do not run layout-composites on the desktop.
 The relative path in settings.gradle already names this checkout.
