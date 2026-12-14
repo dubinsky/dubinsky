@@ -179,7 +179,8 @@ The library runner would never see the token or the key.
 Central stays two approvals: the upload, then `nmcpPublishDeployment`.
 The Portal release is one approval.
 Publishing does not run `pulumi up`.
-A consumer that pins the published coordinate is updated in that consumer's repository.
+The release does not change a consumer's pin.
+A consumer that pins the published coordinate is updated in that consumer's repository, after repo1 serves the version.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
 An infra pin bump is still what `pulumi up` compiles.
 Merging infra without the pins-only compile is still forbidden.
@@ -204,15 +205,26 @@ That is [[Grok#Remote work]] on [dubinsky/podval-gradle#4](https://github.com/du
 
 The release commit is one commit on a branch.
 Its subject is `- release: x.y.z;`.
+A follow-up commit on that branch may have another subject.
+The heading date is the calendar day in America/New_York.
 The remote agent opens a pull request.
 It does not push `master`, and it does not merge the pull request.
 `master` is a straight line.
 Merge commits are disabled on the closure repositories.
-Rebase and squash each land a new SHA.
-The squash message has to be that same subject.
+When the branch has one commit, rebase or squash lands that subject on a new SHA.
+When the branch has more than one commit, the merge is a squash.
+A rebase would put every commit on `master`.
+The commit whose subject is `- release: x.y.z;` would then lack the follow-up, and that is the commit the tag points at.
+The first line of the squash message is that subject.
+A body that GitHub appends is not part of the subject.
 A tag on the pull-request commit is not an ancestor of `master`, so the publish workflow refuses it.
 After that commit is on `master`, the agent tags that SHA and pushes the tag.
 The workflow does not create the tag.
+The agent's GitHub credential can push that tag.
+It cannot create a `workflow_dispatch`.
+GitHub returns 403, `Resource not accessible by integration`.
+The dispatch is `gh workflow run` from a credential that can, on `master`, with the inputs the caller declares.
+Each run waits for approval on the `publish` environment.
 
 Each library has a short workflow on `master`.
 `workflow_dispatch` runs that file.
@@ -248,7 +260,8 @@ On `opentorah/opentorah` the signing pair is the OpenTorah key.
 On `scalajs-gradle` the secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 
 Publishing does not run `pulumi up`.
-A consumer that pins the published coordinate is updated in that consumer's repository.
+The release does not change a consumer's pin.
+A consumer that pins the published coordinate is updated in that consumer's repository, after repo1 serves the version.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
 An infra pin bump is still what `pulumi up` compiles.
 Merging infra without the pins-only compile is still forbidden.

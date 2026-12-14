@@ -52,7 +52,8 @@ That is `version` in `gradle.properties`, unless the build assigns `version = ve
 `version_plugin`.
 
 Insert a blank line and `## [x.y.z] - YYYY-MM-DD` under `## [Unreleased]`.
-The date is the day of the release.
+The date is the calendar day in America/New_York.
+The clock on a cloud VM is not that day.
 Leave `## [Unreleased]` with no bullets.
 The bullets that were under it belong to the new heading.
 
@@ -193,21 +194,26 @@ It does not include sibling checkouts, so that build is already pins-only.
 Do not add `-P` flags to the dispatch.
 
 The release commit is one commit on a branch.
-The subject is `- release: x.y.z;`.
+Its subject is `- release: x.y.z;`.
+A follow-up commit on that branch may have another subject.
 Open a pull request.
 Do not push `master`.
 Do not merge the pull request.
 
 `master` is a straight line.
 Merge commits are disabled.
-Rebase lands that subject on a new SHA.
-Squash lands a new SHA too.
-The squash message has to be exactly `- release: x.y.z;`.
+When the branch has one commit, rebase or squash lands that subject on a new SHA.
+When the branch has more than one commit, the merge is a squash.
+A rebase would put every commit on `master`.
+The commit whose subject is `- release: x.y.z;` would then lack the follow-up, and that is the commit the tag points at.
+The first line of the squash message is exactly `- release: x.y.z;`.
+A body that GitHub appends is not part of the subject.
+Say this in the pull request before the merge.
 
 Wait until that commit is on `origin/master`.
 Fetch `master` with `git fetch origin master:refs/remotes/origin/master`.
 That does not move `refs/heads/master`.
-Find the commit on `origin/master` whose subject is exactly `- release: x.y.z;`.
+Find the commit on `origin/master` whose first line is exactly `- release: x.y.z;`.
 Stop if there is not exactly one.
 Read the version property on that commit and stop if it is not `x.y.z`.
 Create the annotated tag on that commit.
@@ -223,11 +229,20 @@ git tag -a vx.y.z <sha> -m x.y.z
 git push origin vx.y.z
 ```
 
-When the caller exists, and the tag is on `origin/master`, dispatch it.
-A Central library (`podvalCentral=true`) is two dispatches.
-The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and records the deployment id.
-The second runs `nmcpPublishDeployment` for that id.
-A Portal plugin (the `com.gradle.plugin-publish` case above) is one dispatch.
+When the caller exists, and the tag is on `origin/master`, the dispatch is next.
+A Cloud Agent credential can push the tag.
+It cannot create a `workflow_dispatch`.
+GitHub returns 403, `Resource not accessible by integration`.
+Do not dispatch.
+Report the `gh workflow run` commands for a credential that can.
+Read the inputs from the caller file.
+A Central library (`podvalCentral=true`) is two commands.
+The first is the upload.
+It runs `nmcpZipAggregation` and `publishAggregationToCentralPortal`.
+The job summary line is `Central deployment id: `.
+The second command passes that id and runs `nmcpPublishDeployment`.
+A Portal plugin (the `com.gradle.plugin-publish` case above) is one command.
+Each run waits for approval on the `publish` environment.
 
 The secrets live on the GitHub environment `publish`.
 That environment allows the default branch only.
@@ -235,3 +250,7 @@ A Central library's secrets are the four `ORG_GRADLE_PROJECT_*` names above.
 A Portal plugin's secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 The values are the ones the group `.envrc` exports for that checkout.
 Dispatch does not select a key file.
+
+The release does not change a consumer's pin.
+List the coordinates that still name the previous version.
+The pin moves in that consumer's repository after repo1 serves this version.
