@@ -121,7 +121,11 @@ Do not leave that branch, or a local master that differs from origin/master, as 
 
 Do not run layout-composites on the desktop.
 The relative path in settings.gradle already names this checkout.
-A second worktree would need -P or a write to ~/.gradle/gradle.properties, and that file applies to every Gradle run.
+A second worktree does not contain that relative path.
+When a command runs in a second worktree, pass `-P<property>=<absolute path of the sibling checkout>` for every includeBuild property on that command.
+That is the only way that worktree compiles the sibling.
+Do not write `~/.gradle/gradle.properties`.
+The detach rules above still apply to each sibling that path names.
 
 Create the shared branch in a second repository only when you are about to commit a change there.
 If origin/<branch> exists and the local branch does not, git switch -c <branch> --track origin/<branch>.
@@ -141,6 +145,8 @@ A library commit does not start a consumer's build.
 That holds on the desktop, in the cloud, and on GitHub.
 Do not dispatch another repository's workflow.
 Follow that library's AGENTS.md for which checked-out consumers to run.
+A design, a plan, or a compaction summary does not replace that file.
+Run the gate it names, and run the consumers it names.
 A push does not run that walk.
 
 A push of dubinsky/podval-infra, opentorah/infra, or cognomath/infra runs pulumi up.
