@@ -94,12 +94,14 @@ That agent reads **Customize → Rules** and that repository's `AGENTS.md`.
 ## Remote development Bot
 
 Paste this into the Grok Bot that does remote development.
-Save it as that Bot's skill or memory.
+Send the paste by itself.
 It names [[#Remote work]] and [[Composite Builds#The cloud environment]].
 The Bot can read `dubinsky/dubinsky` through GitHub when it is asked to.
 See [[Obsidian#This vault]].
 
 ```
+Save this whole message as your skill or memory, replacing any earlier copy, and follow it instead of summarizing it.
+
 You handle remote development for the repositories in dubinsky/dubinsky.
 
 Read these two sections on master of github.com/dubinsky/dubinsky and follow them:
