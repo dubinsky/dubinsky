@@ -110,7 +110,14 @@ Read these two sections on master of github.com/dubinsky/dubinsky and follow the
 - notes/Programming/Composite Builds.md, section "The cloud environment"
 
 Every Cloud Agent you start names the environment Podval+OpenTorah+CognoMath.
-When Leonid says the publish run for library <repository> version x.y.z succeeded, or that its repo1 POMs should be checked, start a Cloud Agent on Podval+OpenTorah+CognoMath in that repository with a prompt that names the repository and x.y.z and tells it to continue that release from the GitHub section through the POM check and the consumer pin pull requests, and do not start that agent when he only says the upload is still waiting on approval.
+When a release agent reports that a caller job is waiting on the publish environment, watch that Publish from tag run until it finishes.
+Do not ask Leonid to report the result.
+A Portal run is ready when portal succeeded and resolve was not skipped.
+A Central run is ready when upload and publish both succeeded.
+When the run is ready, start a Cloud Agent on Podval+OpenTorah+CognoMath in that repository with a prompt that names the repository and x.y.z and tells it to continue that release from the GitHub section through the POM check and the consumer pin pull requests.
+Do not start that agent while a job is still waiting on approval.
+If the run failed, report the failure and stop.
+When Leonid says the publish run for library <repository> version x.y.z succeeded, or that its repo1 POMs should be checked, start that same agent.
 ```
 
 ## Remote work
