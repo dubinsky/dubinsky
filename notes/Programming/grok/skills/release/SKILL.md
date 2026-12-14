@@ -43,7 +43,7 @@ The pins-only gate is the compatibility test.
 Propose the next minor version and quote any `Breaking:` lines.
 Wait for the version before editing.
 On the desktop, also wait for a yes on the push and the upload.
-On Grok Web or a Cloud Agent, also wait for a yes on the pull request and the dispatch.
+On Grok Web or a Cloud Agent, also wait for a yes on the pull request.
 
 ## Cut
 
@@ -193,17 +193,21 @@ It does not apply on the desktop.
 The desktop path is the previous section.
 
 Look in this checkout's `.github/workflows`.
-More than one file can include `workflow_dispatch`.
-The release caller is the one that calls one reusable workflow and checks out the annotated tag `vX.Y.Z` that points at a commit on the default branch.
-It does not run a workflow file from inside the tag.
-Read that file.
-Its name is the workflow to dispatch, and its `workflow_dispatch` inputs are the inputs to pass.
-Do not pass a workflow name or an input name from memory.
-If that caller is not on the default branch, remote publication is not set up.
+Publication starts when the annotated tag is pushed.
+`publish-tag.yaml` runs on that push.
+Read its `name`.
+That file checks nothing out and holds no secrets.
+`publish-from-tag.yaml` runs when that workflow completes.
+Read its `name`.
+GitHub loads `publish-from-tag.yaml` from the default branch.
+Before pushing the tag, `publish-tag.yaml` must be in the release commit and `publish-from-tag.yaml` must be on `origin/master`.
+If either file is missing, remote publication is not set up.
 Do not invent a workflow file, and do not run the desktop upload tasks.
-The dispatched workflow checks out this repository only.
+`publish.yaml` stays `workflow_dispatch` for a person to retry by hand.
+The agent does not call it.
+`publish-from-tag.yaml` checks out this repository only.
 It does not include sibling checkouts, so that build is already pins-only.
-Do not add `-P` flags to the dispatch.
+Do not add `-P` flags.
 
 The release commit is one commit on a branch.
 Its subject is `- release: x.y.z;`.
@@ -248,24 +252,28 @@ git push origin vx.y.z
 git push origin :refs/heads/<name>
 ```
 
-When the caller exists, and the tag is on `origin/master`, dispatch it.
-Read the inputs from the caller file.
-A Central library (`podvalCentral=true`) is two dispatches.
+Pushing the tag starts the workflow named in `publish-tag.yaml`.
+Do not dispatch a workflow.
+A 403 from `workflow_dispatch` is not the result of the release.
+Do not hand the release back as commands for a person to run.
+
+Wait for the run of the workflow named in `publish-from-tag.yaml`.
+If the resolve job was skipped, nothing was uploaded, so report the actor login from the tag-push run and stop.
+If the run failed, stop.
+A Central library (`podvalCentral=true`) is two jobs in that run.
 The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and records the deployment id.
 The job summary line is `Central deployment id: `.
-The second dispatch passes that id and runs `nmcpPublishDeployment`.
-A Portal plugin (the `com.gradle.plugin-publish` case above) is one dispatch.
-Each run waits for approval on the `publish` environment.
-A 403, `Resource not accessible by integration`, means this credential cannot create a `workflow_dispatch`.
-That is a failed release.
-Do not replace the dispatch with commands for a person to run.
+The second job reads that id and runs `nmcpPublishDeployment`.
+A Portal plugin (the `com.gradle.plugin-publish` case above) is one job.
+Each of those jobs waits for approval on the `publish` environment.
+The agent does not approve.
 
 The secrets live on the GitHub environment `publish`.
 That environment allows the default branch only.
 A Central library's secrets are the four `ORG_GRADLE_PROJECT_*` names above.
 A Portal plugin's secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 The values are the ones the group `.envrc` exports for that checkout.
-Dispatch does not select a key file.
+The workflow does not select a key file.
 
 The release commit does not change a consumer's pin.
 After the repo1 check in Upload succeeds, set this version in each consumer that pins the previous one.

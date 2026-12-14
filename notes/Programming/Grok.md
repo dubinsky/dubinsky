@@ -61,9 +61,11 @@ A library is `podvalCentral=true`.
 A Portal plugin applies `com.gradle.plugin-publish` and does not set that.
 The variables are the ones direnv already exported.
 `## GitHub` applies to Grok Web and to a Cloud Agent.
-The caller workflow is whatever `.github/workflows` in that checkout dispatches.
-The skill does not name one.
-Remote publication is not running, and that section says so.
+Publication starts when the agent pushes the annotated tag.
+`publish-tag.yaml` runs on that push and holds no secrets.
+`publish-from-tag.yaml` is loaded from the default branch and does the upload.
+The agent does not dispatch.
+Remote publication is not running until a cloud agent completes one, and that section says so.
 The desktop TUI and GUI load the skill from `~/.grok/skills/`.
 The web app and Cloud Agents load the paste.
 

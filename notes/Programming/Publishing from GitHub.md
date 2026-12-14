@@ -223,19 +223,21 @@ A body that GitHub appends is not part of the subject.
 A tag on the pull-request commit is not an ancestor of `master`, so the publish workflow refuses it.
 After that commit is on `master`, the agent tags that SHA and pushes the tag.
 The workflow does not create the tag.
-The agent dispatches that workflow after the tag is on `master`.
-Each run waits for approval on the `publish` environment.
-A 403, `Resource not accessible by integration`, means the agent's credential cannot create a `workflow_dispatch`.
-That is a failed release.
-It is not a handoff to a person with `gh`.
+Pushing the tag starts publication.
+The agent does not dispatch a workflow.
+A 403 from `workflow_dispatch` is not the result of the release.
 
-Each library has a short workflow on `master`.
-`workflow_dispatch` runs that file.
+`publish-tag.yaml` runs on the tag push.
+It checks nothing out and holds no secrets.
+A tag push runs the file stored in the tag, so that file is on `master` before the tag.
+`publish-from-tag.yaml` runs when that workflow completes.
+GitHub loads it from the default branch.
 It calls one shared workflow in `dubinsky/podval-gradle`, pinned to a commit.
-It checks out an annotated tag `vX.Y.Z` that points at a commit on `master`.
-It does not run a workflow file from inside the tag.
+It checks out the annotated tag that points at the tagged commit.
 `scalajs-gradle` calls the Portal publish.
 The other libraries call the Central tasks.
+Each of those jobs waits for approval on the `publish` environment.
+The agent does not approve.
 
 The Central token and the signing key are secrets on the environment `publish`.
 The environment allows `master` only.
@@ -246,9 +248,9 @@ Admins do not bypass the rule.
 A session that can act as `dubinsky` can approve a run that account started.
 That is the same limit as an infra merge.
 
-Central stays two dispatches.
+Central stays two jobs in that run.
 The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and records the deployment id.
-The second runs `nmcpPublishDeployment` for that id.
+The second reads that id and runs `nmcpPublishDeployment`.
 The Plugin Portal repository runs the one task it already runs from this desktop.
 
 `dubinsky/pulumi`, `dubinsky/xml`, `dubinsky/site-publisher`, and `dubinsky/podval-gradle` share one token and the key
