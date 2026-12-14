@@ -101,8 +101,9 @@ on origin.
 master is not a join key.
 Do not check local master out to mean current source.
 
-Running a consumer gate is this task.
-The checkout under test stays where it is.
+A Gradle run in a checkout that includeBuilds a sibling is this task.
+That includes the checkout's own gate and a consumer gate.
+The checkout whose sources this task changes stays where it is.
 Every other included checkout is a dependency this task is not editing.
 
 For each such dependency, stop if git status --porcelain is non-empty.
@@ -149,7 +150,7 @@ A library commit does not start a consumer's build.
 That holds on the desktop, in the cloud, and on GitHub.
 Do not dispatch another repository's workflow.
 Follow that library's AGENTS.md for which checked-out consumers to run.
-A design, a plan, or a compaction summary does not replace that file.
+A design, a plan, a compaction summary, or workspace memory does not replace that file.
 Run the gate it names, and run the consumers it names.
 A push does not run that walk.
 
