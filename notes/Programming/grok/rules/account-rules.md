@@ -101,6 +101,10 @@ on origin.
 master is not a join key.
 Do not check local master out to mean current source.
 
+Running a consumer gate is this task.
+The checkout under test stays where it is.
+Every other included checkout is a dependency this task is not editing.
+
 For each such dependency, stop if git status --porcelain is non-empty.
 Report the path and the status.
 Do not stash, reset, or clean.
