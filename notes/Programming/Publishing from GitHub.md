@@ -278,16 +278,9 @@ The agent does not look for a tag when the message names the version.
 If a message names the repository and not the version, the version is the newest annotated tag on `origin/master` whose
 peeled commit subject, after chopping a trailing ` (#<number>)`, is `- release: <that version>;`.
 The agent fetches `origin/master` first.
-A tag counts when it is annotated, it is reachable from `origin/master`, and the peeled commit's first line, after
-chopping a trailing ` (#<number>)`, is `- release: <that version>;`.
-The version inside that subject is the version of that tag.
-Newest means the peeled commit that is the latest on `origin/master`.
-Every other such commit is its ancestor.
-`master` is a straight line, so that commit is the one closest to the tip.
 The agent stops if there is no such tag.
 More than one tag is not a stop.
 xml has `v0.1.0` through `v0.10.0`.
-That set is not a reason to stop.
 That run does not cut another version, push another tag, or upload again.
 It does not dispatch a workflow, and it does not approve.
 
@@ -343,8 +336,6 @@ In file order that heading is below the release just cut.
 `## [Unreleased]` is the heading above it, and it is not a version.
 The previous version is not read from the README.
 A hit is a same-line Maven coordinate or `id '…' version '…'` in a `*.gradle` file on the post-pull default branch.
-A hit is one line whose coordinate is a Maven `group:artifactId` from the POM list, or a plugin id from that list, and
-whose version on that same line is the previous version.
 The plugin-id line is `id '<id>' version '<previous>'` in `settings.gradle` or `build.gradle`.
 The search does not look for the marker artifact `<id>.gradle.plugin`.
 A line with no version, such as `id 'org.podval.conventions'` with the version only on the settings plugin, is not a
