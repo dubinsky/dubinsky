@@ -219,6 +219,8 @@ When the branch has more than one commit, the merge is a squash.
 A rebase would put every commit on `master`.
 The commit whose subject is `- release: x.y.z;` would then lack the follow-up, and that is the commit the tag points at.
 The first line of the squash message is that subject.
+GitHub may append ` (#<number>)` to that line.
+Chop that suffix off before comparing.
 A body that GitHub appends is not part of the subject.
 A tag on the pull-request commit is not an ancestor of `master`, so the publish workflow refuses it.
 After that commit is on `master`, the agent tags that SHA and pushes the tag.
@@ -264,16 +266,161 @@ Those are the environment variable names Gradle already reads.
 On `opentorah/opentorah` the signing pair is the OpenTorah key.
 On `scalajs-gradle` the secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 
-Publishing does not run `pulumi up`.
+Reporting the approval wait is not the end of the release.
+The run that reports it is finished, and that finished run does not resume.
+An approval does not resume that run.
+A later message starts a new Cloud Agent only after the publish run for a named repository and `x.y.z` succeeded, or
+repo1 should be checked.
+A message that the upload is still waiting on approval does not start that agent.
+The prompt names the repository and `x.y.z`, and the skill uses that pair.
+The version `x.y.z` is the version that message names.
+The agent does not look for a tag when the message names the version.
+If a message names the repository and not the version, the version is the newest annotated tag on `origin/master` whose
+peeled commit subject, after chopping a trailing ` (#<number>)`, is `- release: <that version>;`.
+The agent fetches `origin/master` first.
+A tag counts when it is annotated, it is reachable from `origin/master`, and the peeled commit's first line, after
+chopping a trailing ` (#<number>)`, is `- release: <that version>;`.
+The version inside that subject is the version of that tag.
+Newest means the peeled commit that is the latest on `origin/master`.
+Every other such commit is its ancestor.
+`master` is a straight line, so that commit is the one closest to the tip.
+The agent stops if there is no such tag.
+More than one tag is not a stop.
+xml has `v0.1.0` through `v0.10.0`.
+That set is not a reason to stop.
+That run does not cut another version, push another tag, or upload again.
+It does not dispatch a workflow, and it does not approve.
+
+Before any GET, the agent reads the run of the workflow named in `publish-from-tag.yaml`, and `resolve` must not have
+been skipped.
+If the `resolve` job was skipped, nothing was uploaded, and the agent stops.
+A green workflow with `resolve` skipped is a stop.
+A skipped `resolve` can still leave the workflow conclusion green, and that conclusion is not the check.
+If the run failed, the agent stops.
+Central caller jobs are `upload` and `publish`.
+`xml/.github/workflows/publish-from-tag.yaml` is that shape.
+The Portal caller job is `portal`, not a job named `publish` on that workflow.
+`scalajs-gradle/.github/workflows/publish-from-tag.yaml` has `resolve` and `portal`.
+The called `publish-library.yaml` job id is also `publish`.
+The agent does not look for a job named `publish` on the Portal caller.
+A job still waiting on approval is a stop, not a poll.
+If a caller job this library has is still waiting on the `publish` environment, the agent stops and does not poll.
+A Central library requires `upload` and `publish` both succeeded.
+A Portal plugin requires `portal` succeeded.
+The agent does not require a job the caller workflow does not have.
+
 The release commit does not change a consumer's pin.
-After repo1 serves the version, the release agent sets that version in each consumer.
-On the desktop that commit is on local master, and it is not pushed.
-A cloud agent opens a pull request and does not merge it.
-Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
-An infra pin bump is still what `pulumi up` compiles.
-Merging infra without the pins-only compile is still forbidden.
-Merging one of those pin changes runs `pulumi up --yes`.
+The agent does not run the desktop upload tasks, and it does not use Upload for this check.
+Upload does not apply on a Cloud Agent.
+A Central library (`podvalCentral=true`) is on Maven Central only when each POM returns HTTP 200.
+The Actions run succeeding is not the check.
+The coordinates are read from the build files, not from the README, and not by running Gradle.
+`gradle.properties` `version` is the version.
+`build.gradle` `group` is the group.
+`settings.gradle` `rootProject.name` and `project(...).name` are the project names.
+A Maven publication that does not set `artifactId` uses the project name.
+Each `gradlePlugin` plugin id adds the marker `<id>:<id>.gradle.plugin:<version>`.
+The request is `https://repo1.maven.org/maven2/<group>/<artifactId>/<version>/<artifactId>-<version>.pom`, with each `.`
+in the group turned into `/`.
+A directory-name 404 does not wait.
+A 404 from a path built out of a directory name is the wrong coordinate.
+The agent stops and corrects the path.
+A 404 on the correct coordinate waits.
+Then at most 120 GETs per POM, 60 seconds between attempts, about two hours.
+The agent does not sleep after the last attempt.
+A failed request counts as one attempt.
+The agent stops if any POM is not 200 after its 120th attempt, and reports that URL and the last status.
+It does not start a watcher, a background sleep, or another process.
+A later message runs this check again.
+It does not republish.
+A Portal plugin (the `com.gradle.plugin-publish` case, with no `podvalCentral=true`) has no repo1 POM.
+Its check is the caller job `portal` succeeding, and `resolve` not skipped.
+The agent does not call that job `publish`, and it does not GET repo1 for that plugin.
+It then opens that plugin's pin pull requests the same way as a Central library.
+
+The previous version is the next `## [a.b.c]` heading after `## [x.y.z]`, ignoring `## [Unreleased]`.
+In file order that heading is below the release just cut.
+`## [Unreleased]` is the heading above it, and it is not a version.
+The previous version is not read from the README.
+A hit is a same-line Maven coordinate or `id '…' version '…'` in a `*.gradle` file on the post-pull default branch.
+A hit is one line whose coordinate is a Maven `group:artifactId` from the POM list, or a plugin id from that list, and
+whose version on that same line is the previous version.
+The plugin-id line is `id '<id>' version '<previous>'` in `settings.gradle` or `build.gradle`.
+The search does not look for the marker artifact `<id>.gradle.plugin`.
+A line with no version, such as `id 'org.podval.conventions'` with the version only on the settings plugin, is not a
+hit.
+Changelog prose and README examples are not hits.
+`opentorah.org/CHANGELOG.md` still has old `Pin xml` bullets under `## [Unreleased]`.
+Those are not hits.
+These trees have no version-catalog pin and no `gradle.properties` indirection for these coordinates.
+Same-line version only.
+The search reads the working tree after the start pull.
+Update stale builds is on and the threshold is 0, so that pull moves each clone to the current default-branch tip before
+this search.
+The agent does not read the Build snapshot SHA.
+The clones are the checkouts under `/agent/repos`.
+The agent does not clone a repository that is not already there, and it does not run the consumer's Gradle.
+It does not search the library repository being released.
+For xml `0.9.1` the hits were `implementation 'org.podval:org.podval.xml:0.9.1'` in `dubinsky/site-publisher`
+`publisher/build.gradle` and `api 'org.podval:org.podval.xml:0.9.1'` in `opentorah/opentorah` `core/build.gradle`.
+That pair is one shape.
+Another shape is `id 'org.podval.conventions.settings' version '0.6.0'` and
+`id 'org.podval.tools.site-publisher' version '0.13.0'`.
+`podval-gradle` publishes plugin ids and no consumer pins its Maven module the way xml is pinned.
+A pin of a different library is not this release.
+One pull request per consumer may change every hit.
+
+An infra repository gets a pull request only when it has a hit.
+Podval infra, OpenTorah infra, and CognoMath infra are consumers when they have a hit, and they are not consumers when
+they do not.
+The agent does not skip them only because the library is not `org.podval.tools.pulumi`.
+It does not open an infra pull request when the post-pull tree has no hit.
+xml does not.
+pulumi and podval-gradle do.
+A pulumi release has `implementation 'org.podval.tools:org.podval.tools.pulumi:0.7.0'` in each infra `build.gradle`.
+A podval-gradle release has `id 'org.podval.conventions.settings' version '0.6.0'` in each infra `settings.gradle`.
+The agent opens one pull request per infra repository that has a hit.
+Do not merge.
+Merging runs `pulumi up --yes`.
 That pull request's CI does not run `pulumi preview`.
+The only besom exception is an `org.podval.tools.pulumi` line inside the pulumi repository.
+`pulumi/domain-infra/besom` is inside the pulumi repository.
+`pulumi/settings.gradle` does not `include` that sample.
+The search already skips the library repository, so a pulumi release does not edit that line and does not edit any other
+file under `besom`.
+The release commit does not change that line, and the release commit does not change a consumer's pin.
+A pin pull request in any other repository still edits every same-line hit under `besom`, including
+`pulumi/domain-infra/besom/settings.gradle` when the library is podval-gradle.
+
+Naming the consumers is not the end.
+For each other repository whose post-pull default branch still has a hit, the agent sets this version on every such
+line.
+If the line is already this version, it skips that line.
+If every hit in that repository is already this version, it does not open a pull request.
+That is the duplicate guard.
+An open pull request that already sets this version is a second reason not to open another.
+It is not what protects xml `0.10.0`.
+Those two pull requests are merged, and `origin` already has `0.10.0`.
+If that consumer has `## [Unreleased]` in `CHANGELOG.md`, the pin commit adds one bullet `Pin <rootProject.name> x.y.z.`
+under it.
+The agent does not change the consumer's own version.
+`<rootProject.name>` is `settings.gradle` `rootProject.name` of the library being released, not each artifact id.
+One subject covers every line the pull request changes.
+The subject is `- chore: pin <rootProject.name> x.y.z;`.
+For xml, `rootProject.name` is `org.podval.xml`, so the subject is `- chore: pin org.podval.xml 0.10.0;`.
+For site-publisher it is `site-publisher`, and that one subject covers both `org.podval.tools.publisher` and
+`org.podval.tools.site-publisher`.
+For podval-gradle it is `org.podval.conventions`, and that one subject covers the three plugin ids.
+The branch is `pin-<rootProject.name>-x.y.z`.
+The same branch name in two consumer repositories is fine.
+The agent does not create that branch in the library repository.
+This is not one includeBuild change, so it is not one shared feature branch across the library and the consumers.
+The agent opens a pull request in that consumer.
+The pull request title is the commit subject.
+No merge.
+No push of that repository's `master`.
+
+Desktop still commits pins on the consumer's local master and does not push.
 
 The signing key can be printed by the workflow on `master`.
 That is accepted.

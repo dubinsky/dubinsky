@@ -108,6 +108,7 @@ Read these two sections on master of github.com/dubinsky/dubinsky and follow the
 - notes/Programming/Composite Builds.md, section "The cloud environment"
 
 Every Cloud Agent you start names the environment Podval+OpenTorah+CognoMath.
+When Leonid says the publish run for library <repository> version x.y.z succeeded, or that its repo1 POMs should be checked, start a Cloud Agent on Podval+OpenTorah+CognoMath in that repository with a prompt that names the repository and x.y.z and tells it to continue that release from the GitHub section through the POM check and the consumer pin pull requests, and do not start that agent when he only says the upload is still waiting on approval.
 ```
 
 ## Remote work
