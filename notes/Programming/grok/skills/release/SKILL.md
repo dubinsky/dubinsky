@@ -229,20 +229,17 @@ git tag -a vx.y.z <sha> -m x.y.z
 git push origin vx.y.z
 ```
 
-When the caller exists, and the tag is on `origin/master`, the dispatch is next.
-A Cloud Agent credential can push the tag.
-It cannot create a `workflow_dispatch`.
-GitHub returns 403, `Resource not accessible by integration`.
-Do not dispatch.
-Report the `gh workflow run` commands for a credential that can.
+When the caller exists, and the tag is on `origin/master`, dispatch it.
 Read the inputs from the caller file.
-A Central library (`podvalCentral=true`) is two commands.
-The first is the upload.
-It runs `nmcpZipAggregation` and `publishAggregationToCentralPortal`.
+A Central library (`podvalCentral=true`) is two dispatches.
+The first runs `nmcpZipAggregation` and `publishAggregationToCentralPortal` and records the deployment id.
 The job summary line is `Central deployment id: `.
-The second command passes that id and runs `nmcpPublishDeployment`.
-A Portal plugin (the `com.gradle.plugin-publish` case above) is one command.
+The second dispatch passes that id and runs `nmcpPublishDeployment`.
+A Portal plugin (the `com.gradle.plugin-publish` case above) is one dispatch.
 Each run waits for approval on the `publish` environment.
+A 403, `Resource not accessible by integration`, means this credential cannot create a `workflow_dispatch`.
+That is a failed release.
+Do not replace the dispatch with commands for a person to run.
 
 The secrets live on the GitHub environment `publish`.
 That environment allows the default branch only.
@@ -253,4 +250,5 @@ Dispatch does not select a key file.
 
 The release does not change a consumer's pin.
 List the coordinates that still name the previous version.
-The pin moves in that consumer's repository after repo1 serves this version.
+Nothing updates those pins by itself.
+After repo1 serves this version, a separate change in each consumer repository sets the new coordinate.

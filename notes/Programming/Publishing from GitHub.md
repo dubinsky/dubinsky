@@ -180,7 +180,9 @@ Central stays two approvals: the upload, then `nmcpPublishDeployment`.
 The Portal release is one approval.
 Publishing does not run `pulumi up`.
 The release does not change a consumer's pin.
-A consumer that pins the published coordinate is updated in that consumer's repository, after repo1 serves the version.
+Nothing updates those pins by itself.
+A consumer that pins the published coordinate is updated by a separate change in that consumer's repository, after repo1
+serves the version.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
 An infra pin bump is still what `pulumi up` compiles.
 Merging infra without the pins-only compile is still forbidden.
@@ -220,11 +222,11 @@ A body that GitHub appends is not part of the subject.
 A tag on the pull-request commit is not an ancestor of `master`, so the publish workflow refuses it.
 After that commit is on `master`, the agent tags that SHA and pushes the tag.
 The workflow does not create the tag.
-The agent's GitHub credential can push that tag.
-It cannot create a `workflow_dispatch`.
-GitHub returns 403, `Resource not accessible by integration`.
-The dispatch is `gh workflow run` from a credential that can, on `master`, with the inputs the caller declares.
+The agent dispatches that workflow after the tag is on `master`.
 Each run waits for approval on the `publish` environment.
+A 403, `Resource not accessible by integration`, means the agent's credential cannot create a `workflow_dispatch`.
+That is a failed release.
+It is not a handoff to a person with `gh`.
 
 Each library has a short workflow on `master`.
 `workflow_dispatch` runs that file.
@@ -261,7 +263,9 @@ On `scalajs-gradle` the secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SEC
 
 Publishing does not run `pulumi up`.
 The release does not change a consumer's pin.
-A consumer that pins the published coordinate is updated in that consumer's repository, after repo1 serves the version.
+Nothing updates those pins by itself.
+A consumer that pins the published coordinate is updated by a separate change in that consumer's repository, after repo1
+serves the version.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
 An infra pin bump is still what `pulumi up` compiles.
 Merging infra without the pins-only compile is still forbidden.
