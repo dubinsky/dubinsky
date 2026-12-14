@@ -179,14 +179,15 @@ The library runner would never see the token or the key.
 Central stays two approvals: the upload, then `nmcpPublishDeployment`.
 The Portal release is one approval.
 Publishing does not run `pulumi up`.
-The release does not change a consumer's pin.
-Nothing updates those pins by itself.
-A consumer that pins the published coordinate is updated by a separate change in that consumer's repository, after repo1
-serves the version.
+The release commit does not change a consumer's pin.
+After repo1 serves the version, the release agent sets that version in each consumer.
+On the desktop that commit is on local master, and it is not pushed.
+A cloud agent opens a pull request and does not merge it.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
 An infra pin bump is still what `pulumi up` compiles.
 Merging infra without the pins-only compile is still forbidden.
-Merging one of those pin changes runs `pulumi up`.
+Merging one of those pin changes runs `pulumi up --yes`.
+That pull request's CI does not run `pulumi preview`.
 
 That extra repository is more ceremony than the infra gate, for a smaller loss.
 I am not building it as the way to turn remote publication on.
@@ -262,14 +263,15 @@ On `opentorah/opentorah` the signing pair is the OpenTorah key.
 On `scalajs-gradle` the secrets are `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 
 Publishing does not run `pulumi up`.
-The release does not change a consumer's pin.
-Nothing updates those pins by itself.
-A consumer that pins the published coordinate is updated by a separate change in that consumer's repository, after repo1
-serves the version.
+The release commit does not change a consumer's pin.
+After repo1 serves the version, the release agent sets that version in each consumer.
+On the desktop that commit is on local master, and it is not pushed.
+A cloud agent opens a pull request and does not merge it.
 Podval infra, OpenTorah infra, and CognoMath infra pin `org.podval.tools.pulumi`.
 An infra pin bump is still what `pulumi up` compiles.
 Merging infra without the pins-only compile is still forbidden.
-Merging one of those pin changes runs `pulumi up`.
+Merging one of those pin changes runs `pulumi up --yes`.
+That pull request's CI does not run `pulumi preview`.
 
 The signing key can be printed by the workflow on `master`.
 That is accepted.
