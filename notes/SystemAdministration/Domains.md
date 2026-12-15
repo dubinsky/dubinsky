@@ -190,9 +190,7 @@ Pulumi stack `cognomath-infra` / `dev` is clean (redirect ruleset for `cognomath
 
 Do not put token values here.
 
-Pulumi tokens (`~/Podval/Keys/podval-cloudflare-api-token.txt`, `~/OpenTorah/Keys/opentorah-cloudflare-api-token.txt`,
-`~/CognoMath/Keys/cognomath-cloudflare-api-token.txt`) are **account-owned** (user-token verify 401; account-token
-verify 200).
+The Pulumi tokens are **account-owned** (user-token verify 401; account-token verify 200).
 That is the right kind for automation — keep them; do not switch to user tokens.
 Each `.envrc` sets `CLOUDFLARE_API_TOKEN`.
 Grants are consistent enough to run `DnsZone`: Zone DNS Edit, Zone Edit, Zone Settings Edit, and Single Redirects
@@ -223,12 +221,12 @@ Other tokens:
 - OpenTorah worker token: GitHub Actions on `opentorah/alter-rebbe.org` deploys Worker `alter-rebbe-aliases` (`site-publisher.yml`
   → repo secret `CLOUDFLARE_API_TOKEN`).
   The live Worker does not use the token; only **redeploy** does.
-  Local copy: `~/OpenTorah/Keys/alter-rebbe-org-cloudflare-worker-api-token.txt`.
+  Keep a local copy of the token beside the repositories.
   Account token UI (2026-09): **Manage Account → Account API Tokens**.
   Workers grant is role **Editor** on **Specified Workers** → `alter-rebbe-aliases` (legacy name was Account → Workers
   Scripts → Edit).
   Also **Zone → Workers Routes → Write** on `alter-rebbe.org`.
-  Put the value in both the Keys file and that GitHub secret.
+  Put the value in both that file and the GitHub secret.
   Do not reuse the Pulumi token.
 
 ## Dynamic DNS

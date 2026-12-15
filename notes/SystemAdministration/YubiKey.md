@@ -321,8 +321,7 @@ Publishing still requires an OpenPGP signature.
 The Central Portal also accepts a Sigstore bundle.
 A missing Sigstore bundle does not fail the publish.
 The Gradle publisher signs from armored secrets, one for `dub@podval.org` and one for `dub@opentorah.org`.
-The Podval `.envrc` loads its key from `~/Podval/Keys`.
-The OpenTorah `.envrc` loads its key from `~/OpenTorah/Keys`.
+Each group's `.envrc` loads its key.
 A key that exists only on a YubiKey cannot be exported into those files, and a release would need a touch per artifact.
 Those desktop keys stay where they are.
 Old artifacts keep verifying against the keys that signed them.

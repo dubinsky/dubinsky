@@ -108,7 +108,7 @@ pulumi config set --secret googleOAuth:grampsClientSecret '<secret>'
 ## Secrets
 
 Secrets are secret stack outputs.
-The program no longer writes a sibling `Keys/` directory, and `KeyFile` is gone.
+The program no longer writes key files beside the repository, and `KeyFile` is gone.
 `pulumi preview` and `pulumi up` print `[secret]`.
 The value is printed only by name:
 
@@ -140,8 +140,8 @@ It does not ask before a decrypt.
 It does not make a credential stored in GitHub Actions safer.
 See [[Cloud Infrastructure#Apply]].
 
-After a `pulumi up` that includes this library, and again after any key rotation, I regenerate each org's
-`~/<Org>/Keys/grok-bot-<org>-infra.json` from `grokBotKey`.
+After a `pulumi up` that includes this library, and again after any key rotation, I regenerate each org's bot key file
+from `grokBotKey`.
 The bot uses that file for read-only preview.
 It does not produce the file.
 See [[Cloud Infrastructure]].

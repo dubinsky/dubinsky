@@ -35,7 +35,6 @@ Merging to an infra repository's `master` runs `pulumi up --yes`.
 I publish the library to Maven Central myself.
 The other libraries go out the same way, from this desktop.
 Publishing a release from GitHub is [[Grok]].
-The manual's threat model is in `dubinsky/podval-gradle`.
 A library pull request has to merge, and the infra pin has to name that published version, before an infra change that
 depends on it.
 The bot does not run `pulumi up`.
@@ -73,7 +72,6 @@ The default branch is not a join key, so `pulumi` and `podval-gradle` are not ch
 Gradle resolves `org.podval.tools:org.podval.tools.pulumi:0.7.0` from Maven Central.
 An infra change that needs a newer library waits until I have published the library and bumped that pin.
 See [[Grok]].
-The manual's environment steps are in `dubinsky/podval-gradle`.
 On this desktop a sibling `pulumi` checkout is substituted in, and that preview is a different program from the one the
 job applies.
 The preview I merge on is the one that does not substitute it.
@@ -135,24 +133,14 @@ The job runs `pulumi stack select organization/<name>/dev`, then `pulumi up --ye
 The project backend is enough, so the job does not run `pulumi login`.
 It does not pass `--refresh` or `--target`.
 
-I set the secrets from this desktop with `gh` on 2026-12-08, before either workflow file existed.
+I set `TERRAFORM_GOOGLE_CREDENTIALS` and `CLOUDFLARE_API_TOKEN` from this desktop with `gh` on 2026-12-08, on
+`dubinsky/podval-infra`, `opentorah/infra`, and `cognomath/infra`, before either workflow file existed.
 The first applies, on 2026-12-09, changed no resources.
 Merging the called workflow is not an apply.
 `gh` cannot read the values back.
-`TERRAFORM_GOOGLE_CREDENTIALS` is the key file.
-The token secret is the file read in a command substitution, which drops the trailing newline, the way `.envrc` reads
-it.
-
-```shell
-gh secret set TERRAFORM_GOOGLE_CREDENTIALS --repo dubinsky/podval-infra < ~/Podval/Keys/terraform-podval-infra.json
-gh secret set CLOUDFLARE_API_TOKEN --repo dubinsky/podval-infra --body "$(cat ~/Podval/Keys/podval-cloudflare-api-token.txt)"
-
-gh secret set TERRAFORM_GOOGLE_CREDENTIALS --repo opentorah/infra < ~/OpenTorah/Keys/terraform-opentorah-infra.json
-gh secret set CLOUDFLARE_API_TOKEN --repo opentorah/infra --body "$(cat ~/OpenTorah/Keys/opentorah-cloudflare-api-token.txt)"
-
-gh secret set TERRAFORM_GOOGLE_CREDENTIALS --repo cognomath/infra < ~/CognoMath/Keys/terraform-cognomath-infra.json
-gh secret set CLOUDFLARE_API_TOKEN --repo cognomath/infra --body "$(cat ~/CognoMath/Keys/cognomath-cloudflare-api-token.txt)"
-```
+`TERRAFORM_GOOGLE_CREDENTIALS` is the key file the infra `.envrc` reads.
+The token secret is the token file read in a command substitution, which drops the trailing newline, the way `.envrc`
+reads it.
 
 A failed or half-finished up is repaired on this desktop or a laptop, with the local key.
 The job does not run `pulumi cancel`.
@@ -196,28 +184,12 @@ This apply path does not.
 
 ## Credentials
 
-`.envrc` in each infra repo uses `terraform-<project>.json` and `<org>-cloudflare-api-token.txt` when those files are
-present.
-That is this desktop.
-Otherwise it falls back to `grok-bot-<org>-infra.json` and `grok-bot-<org>-cloudflare-api-token.txt`.
-That is the bot's computer.
-`<org>` is `podval`, `opentorah`, or `cognomath`.
-On this desktop the files are in `~/<Org>/Keys/`.
-
-| Org | Desktop, when present | Bot fallback |
-|---|---|---|
-| Podval | `terraform-podval-infra.json`, `podval-cloudflare-api-token.txt` | `grok-bot-podval-infra.json`, `grok-bot-podval-cloudflare-api-token.txt` |
-| OpenTorah | `terraform-opentorah-infra.json`, `opentorah-cloudflare-api-token.txt` | `grok-bot-opentorah-infra.json`, `grok-bot-opentorah-cloudflare-api-token.txt` |
-| CognoMath | `terraform-cognomath-infra.json`, `cognomath-cloudflare-api-token.txt` | `grok-bot-cognomath-infra.json`, `grok-bot-cognomath-cloudflare-api-token.txt` |
-
-The program no longer writes `grok-bot-<org>-infra.json`.
-That file is the secret stack output `grokBotKey`.
-After a `pulumi up` that includes the library, and again after a key rotation, I regenerate it on this desktop:
-
-```shell
-pulumi stack output --show-secrets grokBotKey > ~/<Org>/Keys/grok-bot-<org>-infra.json
-```
-
+Each infra `.envrc` reads the Google key and the Cloudflare token.
+On this desktop those are one pair of files.
+On the bot's computer the same variables fall back to the other pair.
+The bot's Google key is the secret stack output `grokBotKey`.
+After a `pulumi up` that includes the library, and again after a key rotation, I regenerate that file on this desktop
+from the stack output.
 The bot uses the file.
 It does not produce it.
 See [[Pulumi#Secrets]].

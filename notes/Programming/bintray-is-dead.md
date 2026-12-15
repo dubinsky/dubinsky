@@ -17,7 +17,7 @@ There is still no official Gradle support, but I found a great unofficial Gradle
 [Nmcp: New Maven Central Publishing](https://github.com/GradleUp/nmcp).
 It published Maven publications defined in the Gradle project.
 Publishing a release from GitHub, while this desktop is off, is [[Grok]].
-A GitHub release is the manual in `dubinsky/podval-gradle`, not a section named Work.
+That release is not a section named Work.
 
 * TOC
 {:toc}
@@ -51,8 +51,7 @@ Token needs to be [generated](https://central.sonatype.org/publish/generate-toke
 credentials.
 
 Gradle reads `mavenCentralUsername` and `mavenCentralPassword`.
-The Podval `.envrc` loads both from `~/Podval/Keys`.
-The OpenTorah `.envrc` loads those same two files.
+The Podval `.envrc` and the OpenTorah `.envrc` load both.
 The environment names are `ORG_GRADLE_PROJECT_mavenCentralUsername` and `ORG_GRADLE_PROJECT_mavenCentralPassword`.
 
 The same properties in `~/.gradle/gradle.properties` are the alternative:
@@ -130,8 +129,8 @@ I prefer to use explicit configuration, but more importantly, I need the flexibi
 artifacts of different projects.
 
 Gradle reads `signingKey` and `signingPassword`.
-The Podval `.envrc` loads the `dub@podval.org` key and password from `~/Podval/Keys`.
-The OpenTorah `.envrc` loads the `dub@opentorah.org` key and password from `~/OpenTorah/Keys`.
+The Podval `.envrc` loads the `dub@podval.org` key and password.
+The OpenTorah `.envrc` loads the `dub@opentorah.org` key and password.
 `org.podval.conventions` passes those properties to `useInMemoryPgpKeys`.
 
 The same two properties in `~/.gradle/gradle.properties` are the alternative.
