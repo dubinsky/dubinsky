@@ -34,7 +34,8 @@ I review and merge.
 Merging to an infra repository's `master` runs `pulumi up --yes`.
 I publish the library to Maven Central myself.
 The other libraries go out the same way, from this desktop.
-Publishing a release from GitHub is [[Publishing from GitHub]].
+Publishing a release from GitHub is [[Grok]].
+The manual's threat model is in `dubinsky/podval-gradle`.
 A library pull request has to merge, and the infra pin has to name that published version, before an infra change that
 depends on it.
 The bot does not run `pulumi up`.
@@ -71,7 +72,8 @@ A push to `master` uses the composite checkout in pins mode, which is what CI do
 The default branch is not a join key, so `pulumi` and `podval-gradle` are not checked out.
 Gradle resolves `org.podval.tools:org.podval.tools.pulumi:0.7.0` from Maven Central.
 An infra change that needs a newer library waits until I have published the library and bumped that pin.
-See [[Composite Builds]].
+See [[Grok]].
+The manual's environment steps are in `dubinsky/podval-gradle`.
 On this desktop a sibling `pulumi` checkout is substituted in, and that preview is a different program from the one the
 job applies.
 The preview I merge on is the one that does not substitute it.
