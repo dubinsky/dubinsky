@@ -99,6 +99,20 @@ It names [[#Remote work]] and [[Composite Builds#The cloud environment]].
 The Bot can read `dubinsky/dubinsky` through GitHub when it is asked to.
 See [[Obsidian#This vault]].
 
+The standing report for a publish environment wait is a Grok Bot routine, not this fence.
+It covers Publish from tag and Publish on dubinsky/xml, dubinsky/site-publisher, dubinsky/podval-gradle,
+dubinsky/pulumi, dubinsky/scalajs-gradle, and opentorah/opentorah.
+The routine posts the repository, the run, the numeric job id, and the job, and links the run.
+It does not approve.
+It does not start the continuation in the block below.
+A release-agent report starts the existing watch.
+The continuation starts only when that watch sees the run ready, or when Leonid says the run succeeded, including when
+the routine has also posted about the same run.
+The routine is a separate paste from this block.
+If the Bot's GitHub connection cannot be read-only, that connection can approve a pending deployment as dubinsky,
+because prevent_self_review is false on these environments.
+The routine's test must not add an approval.
+
 ```
 Save this whole message as your skill or memory, replacing any earlier copy, and follow it instead of summarizing it.
 
@@ -118,6 +132,11 @@ When the run is ready, start a Cloud Agent on Podval+OpenTorah+CognoMath in that
 Do not start that agent while a job is still waiting on approval.
 If the run failed, report the failure and stop.
 When Leonid says the publish run for library <repository> version x.y.z succeeded, or that its repo1 POMs should be checked, start that same agent.
+A message from the publish-environment routine is not a release-agent report.
+Do not start the continuation from that message.
+Do not approve.
+A release-agent report still starts the existing watch of that run, even if the routine also posted about the same run.
+Do not add a second watch.
 ```
 
 ## Remote work
