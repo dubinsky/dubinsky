@@ -457,6 +457,14 @@ The display title is the sidecar title when a store or collection has one, and `
 Description and author fall back to the site.
 Canonical and `og:url` are `https://` plus `domain` plus the public path from Site domain.
 A directory index uses the directory form only when that directory will not 301 to another file.
+That path string is percent-encoded per segment when it is written.
+Space is `%20`, `?` is `%3F`, `#` is `%23`, `%` is `%25`, and the ASCII controls and the characters `"`, `<`, `>`, `\`, backtick, `{`, `}`, `|`, and `^` are encoded.
+A `#fragment` stays raw.
+Letters, digits, `-._~`, sub-delimiters, `@`, and non-ASCII characters stay raw, so a Cyrillic segment is still Cyrillic.
+`Path.toString` and `Path.publicPath` stay the written path.
+The same encoder is used for every internal href, the Atom links, search and graph JSON hrefs, and asset URLs.
+The sitemap lists that canonical URL and omits an alias refresh page, because the alias and its target share one canonical URL.
+It also omits HTML under `/assets/`.
 `og:type` is `article` when the page has a date, else `website`.
 JSON-LD `@type` is `WebSite` (home), `BlogPosting` (dated/post), or `WebPage`; the article `itemtype` matches.
 Generator is this publisher (`https://github.com/dubinsky/site-publisher`), including Atom `<generator>`.
@@ -968,6 +976,11 @@ written `…/029/facsimile.html` (reorder `facsimile` after the document; then `
 `#p{n}` fragments are unchanged.
 Alias prefix + `.html` alone would look for `…/facsimile/029.html` and 404.
 `Pages.find` / `rewriteRequest` / local `serve()` already do this; the Worker must too.
+The alias table stores raw segments.
+The local server matches `URI.getPath()`, which is already decoded, so a request for `%3F` or `%20` sees `?` or a space.
+The Worker decodes `url.pathname` one segment at a time before the same match.
+`%3F`, `%20`, `%25`, and UTF-8 bytes become the raw prefix.
+A segment that is not a UTF-8 percent-encoding is left for the host.
 
 Cloudflare does **not** auto longest-match.
 Slash-delimited patterns avoid `lvia1799-2` vs `lvia1799-2-2`.
