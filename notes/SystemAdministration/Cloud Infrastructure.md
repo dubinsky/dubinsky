@@ -1,6 +1,6 @@
 The Cloud Infrastructure Grok Bot runs Pulumi for Podval, OpenTorah, and CognoMath on its own computer.
 It runs only `pulumi preview`, and `pulumi preview --refresh` for drift checks.
-A push to an infra repository's `master` runs `pulumi up --yes`.
+A push to an infra repository's `master`, and a `workflow_dispatch` on that `master`, run `pulumi up --yes`.
 I run refresh, import, and state surgery on this desktop, with the `terraform` keys.
 Code changes go through pull requests.
 Domain and DNS state stays in [[Domains]].
@@ -35,8 +35,8 @@ Merging to an infra repository's `master` runs `pulumi up --yes`.
 I publish the library to Maven Central myself.
 The other libraries go out the same way, from this desktop.
 Publishing a release from GitHub is [[Grok]].
-A library pull request has to merge, and the infra pin has to name that published version, before an infra change that
-depends on it.
+A library pull request has to merge to `master` before an infra change that depends on it.
+The next apply checks out that `master`.
 The bot does not run `pulumi up`.
 
 ## Apply
@@ -46,6 +46,7 @@ The cloud bot shows me `pulumi preview` before I merge.
 That is the diff I read.
 There is no preview job on the pull request and no approval after the merge.
 The push to `master` runs `pulumi up --yes`.
+A `workflow_dispatch` on `master` runs the same job.
 The result of that run is the Resources report at the end of the `pulumi up` step log.
 The dropped alternatives are a second preview on the pull request, an environment approval after the merge, Workload
 Identity Federation, and a homelab guest.
@@ -66,38 +67,37 @@ The cloud agent acts as `dubinsky`, so that approver would be a second GitHub ac
 That account is out of scope for this apply path.
 Paying for GitHub does not change root on Proxmox.
 
-The preview and the apply build the published library.
-A push to `master` uses the composite checkout in pins mode, which is what CI does on `master`.
-The default branch is not a join key, so `pulumi` and `podval-gradle` are not checked out.
-Gradle resolves `org.podval.tools:org.podval.tools.pulumi:0.7.0` from Maven Central.
-An infra change that needs a newer library waits until I have published the library and bumped that pin.
+The preview and the apply build the source graph.
+A push to `master` uses the composite checkout in auto mode.
+On `master`, auto resolves to source, so `pulumi` and `podval-gradle` are checked out at `master`.
+Gradle compiles those checkouts.
+An infra change that needs a newer library waits until that library change is on `master`.
 See [[Grok]].
-On this desktop a sibling `pulumi` checkout is substituted in, and that preview is a different program from the one the
-job applies.
-The preview I merge on is the one that does not substitute it.
+On this desktop a sibling `pulumi` checkout on `master` is the same program the job applies.
+The preview I merge on is that includeBuild preview.
 
 The called workflow is on `master`.
-The three callers are on `master`.
+The three callers pin `dubinsky/pulumi/.github/workflows/pulumi-up.yaml@a4886effab40e6f29a05d95e972d6b0cd09899bb`.
 
 The steps live once, in `dubinsky/pulumi/.github/workflows/pulumi-up.yaml`.
 That file is `on: workflow_call` only.
 A push to the library does not apply.
+A merge to the library `master` is what the next infra apply checks out.
 Each infra repository has a short caller, also named `.github/workflows/pulumi-up.yaml`.
-The caller runs on a push to `master` only.
+The caller runs on a push to `master` and on `workflow_dispatch`.
 Its `permissions` is `contents: read`, which the called workflow cannot widen.
-There is no `pull_request` trigger and no `workflow_dispatch`.
+There is no `pull_request` trigger.
 The caller pins a commit, the way CI pins the composite checkout.
-A `@master` reference would let a push to the library change how all three organizations apply.
+A `@master` reference would let a push to the library change the workflow steps all three organizations run.
 The caller passes `TERRAFORM_GOOGLE_CREDENTIALS` and `CLOUDFLARE_API_TOKEN` by name.
 It does not use `secrets: inherit`.
 `cognomath/infra` also has `TERRAFORM_KEY`, from 2022-08-29.
 The caller does not pass it.
 
 Inside the called workflow the `github` context is the caller's, and the composite checkout checks out the caller.
-The step passes `mode: pins`.
-A push to `master` would also resolve the action's default mode to pins, because the called workflow sees the caller's
-event and ref name.
-Passing pins keeps a different ref from checking `pulumi` out.
+The step leaves composite-checkout at its default `auto` mode.
+The called workflow sees the caller's event and ref name.
+A push to `master`, and a `workflow_dispatch` on `master`, resolve `auto` to `source`.
 `TERRAFORM_GOOGLE_CREDENTIALS` and `CLOUDFLARE_API_TOKEN` are `required: true` on `workflow_call`.
 A missing secret fails the run before `pulumi up`.
 One run at a time per repository.
@@ -108,7 +108,8 @@ The caller holds the group while the called job waits for it.
 A run in progress is not cancelled.
 Cancelling an up can leave the stack locked.
 The job times out at 45 minutes.
-Re-running the failed job on GitHub runs the same commit again.
+Re-running the failed job on GitHub runs the same infra commit again.
+Source mode checks out `master` of `pulumi` and `podval-gradle` at the time of the re-run.
 
 Java is Temurin 25, then the Gradle setup CI uses.
 The Pulumi CLI is `3.278.0`, the version on this desktop.
@@ -152,7 +153,9 @@ This does not hide those write credentials from the bot.
 The pull requests are opened as `dubinsky`.
 A pull request on an infra repository can change that repository's caller and read a secret before I merge.
 The secret is usable when it is stored.
-A pull request on `dubinsky/pulumi` does not change the apply until a caller pin moves.
+A pull request on `dubinsky/pulumi` does not change the apply until it merges to `master`.
+The next apply then checks out that `master`.
+The caller pin still names the workflow file.
 A lock that this account can open is not a lock.
 The homelab is already in that set: the bot is root on Proxmox.
 Putting the keys in Actions adds write access to the three cloud accounts.
@@ -241,8 +244,8 @@ Upstream plugins can be newer and still have no Besom jar.
 
 Bump `besom-core_3`, `besom-gcp_3`, and `besom-cloudflare_3` together in `~/Podval/pulumi` and in each infra
 `build.gradle`.
-The infra builds also depend on published `org.podval.tools.pulumi`.
-`includeBuild` of `~/Podval/pulumi` replaces that when the checkout is present.
+The infra builds declare published `org.podval.tools.pulumi`.
+GitHub apply and a present `~/Podval/pulumi` checkout substitute that library from source.
 
 Change the version literals in `gcpResourceOptions` and `cloudflareResourceOptions`.
 Besom accepts a string literal there and rejects a `val`.
