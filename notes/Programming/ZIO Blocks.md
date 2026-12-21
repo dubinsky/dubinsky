@@ -181,9 +181,9 @@ ignores the rest, which is _definitely_ not the right thing.
 
 ## XML codec
 
-I tried to data-bind TEI (`TEI` / `teiHeader` / `Entity` / `store` / `entityLists`) with `Schema.derived` and `XmlFormat` (`zio-blocks-schema-xml` 0.0.51). The AST is fine; the deriver is a JSON-shaped record mapper, not a document binder. Workarounds were `RawXml` / `WithRawXml`; they are gone. Use `XmlExtras` (leftovers) and `XmlNode.Element` (named opaque child) with `org.podval.xml.XmlCodec`. File the zio-blocks bugs against [zio-blocks](https://github.com/zio/zio-blocks) when I get to it.
+I tried to data-bind TEI (`TEI` / `teiHeader` / `Entity` / `store` / `entityLists`) with `Schema.derived` and `XmlFormat` (`zio-blocks-schema-xml` 0.0.51). The AST is fine; the deriver is a JSON-shaped record mapper, not a document binder. Workarounds were `RawXml` / `WithRawXml`; they are gone. Leftover parent content is an error unless `@Modifier.config(XmlCodec.IgnoreUnknown, "")`; an identity child is `Xml.Element`. File the zio-blocks bugs against [zio-blocks](https://github.com/zio/zio-blocks) when I get to it.
 
-I wrote a document binder in `org.podval.xml.XmlCodec` (published with the XML library) instead of using `XmlFormat`. It walks `Schema.derived` but treats `Seq` as unwrapped siblings, keeps attributes on leaf records, and encodes/decodes any `XmlAst`. Binding hints are still `@Modifier.config` because `Modifier` is sealed.
+I wrote a document binder in `org.podval.xml.XmlCodec` (published with the XML library) instead of using `XmlFormat`. It walks `Schema.derived` but treats `Seq` as unwrapped siblings, keeps attributes on leaf records, and encodes/decodes `Xml.Element`. Binding hints are still `@Modifier.config` because `Modifier` is sealed.
 
 ### `@xmlAttribute` / `@xmlNamespace` are documentation-only
 
@@ -195,18 +195,18 @@ Ask: either make `@xmlAttribute` / `@xmlNamespace` subtypes of `Modifier` (and h
 
 ### Unwrapped sibling sequences
 
-TEI and friends repeat the **same child name** as siblings (`<language ident="ru"/>` next to `<language ident="he"/>`, several `<title>` / `<author>` / `<name>`, `xi:include`). The deriver:
+TEI and friends repeat the **same child name** as siblings (`<language ident="ru"/>` next to `<language ident="he"/>`, several `<title>` / `<author>` / `<name>`, `xi:include`). The zio-blocks deriver:
 
 - looks up children in a `HashMap[localName → last element]`, so repeats collapse to one;
 - encodes `Seq[A]` as `<fieldName><item>…</item>…</fieldName>` and decodes a **wrapper** element’s children, not sibling repeats of the item’s name.
 
-Need an unwrapped-sequence mode (field name = item element name, all matching siblings). Without it, derived codecs cannot bind real TEI / Atom / store indexes.
+`org.podval.xml.XmlCodec` treats `Seq` as unwrapped siblings. `XmlCodecSpec` ("unwrapped sibling sequences") decodes `<LangUsage><language ident="ru"/><language ident="he"/></LangUsage>` to both languages and encodes the same sibling `<language>` tags.
 
 ### Leaf records drop attributes
 
-In `XmlCodecDeriver.deriveRecord`, if a child has **no nested elements**, decode unwraps to a nameless `<value>` with only the text children — **attributes of that child are discarded**. So `<date when="1800"/>` and `<language ident="ru"/>` lose `@when` / `@ident`.
+In the zio-blocks `XmlCodecDeriver.deriveRecord`, if a child has **no nested elements**, decode unwraps to a nameless `<value>` with only the text children — **attributes of that child are discarded**. So `<date when="1800"/>` and `<language ident="ru"/>` lose `@when` / `@ident`.
 
-Workaround in Site Publisher: inject a dummy child element so the deriver keeps the original element. The deriver should pass the element through when the field is a record (attributes + optional text), not only when it has element children.
+Site Publisher used to inject a dummy child element so that deriver kept the original element. `XmlCodec` keeps attributes on leaf records. `XmlCodecSpec` ("leaf record keeps attributes") round-trips `<Language ident="ru"/>` with no child elements.
 
 ## HTML
 

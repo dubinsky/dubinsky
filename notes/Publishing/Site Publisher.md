@@ -173,7 +173,9 @@ A catalog is a named wrapper whose children are one record type: `codec.decodeCa
 ### XML codec
 
 `org.podval.xml.XmlCodec` is a ZIO Schema `Deriver` that binds Scala records to XML *documents*, not JSON-shaped trees.
-Methods are polymorphic over `XmlAst` (ZIO XML, Scala XML, HTML).
+Decode and encode take `Xml.Element`.
+A foreign tree is `element.to[Xml.Element]` before decode (`ScalaXml.converted` when `NodeSeq.to` would shadow it), and
+`codec.encode(value).to[TO]` after encode.
 YAML in the publisher stays on Schema + YamlFormat.
 Collection `<part>` and `entityLists` decode with it; `org.podval.store.Selector` does too, in the xml library.
 
@@ -186,18 +188,21 @@ Mapping:
 - one case class = one element (name = `XmlCodec.Element` or the type name)
 - `@Modifier.config(XmlCodec.Attribute, "")` / `"xml:id"` = attribute
 - `@Modifier.config(XmlCodec.Text, "")` = character content of this element
-- unannotated field = child element (`XmlCodec.Element` / `Modifier.rename` / nested type name / field name)
+- unannotated primitive, or `Option` of a primitive = attribute (field name; `@Modifier.rename`; a non-empty `@Modifier.config(XmlCodec.Attribute, qName)` wins over rename). An absent `Option` is `None` and is omitted on encode. A missing required attribute uses its default or fails
+- `@Modifier.config(XmlCodec.Element, name)` on a primitive = child element (that `name`)
+- unannotated record, `Xml.Element`, or `Seq` = child element (`XmlCodec.Element` / `Modifier.rename` / nested type name / field name)
 - `Seq[A]` = unwrapped siblings (item name from the field or from `A`; tagged/variant codecs supply all item names)
 - nested records keep attributes (no dummy child)
 - sealed trait = element name per case
-- `XmlCodec.derived("kind", XmlTag)` binds a field from the element name (`EntityKind.asRoot` / `asName` / `asList`);
+- `XmlCodec.derived("kind", XmlTag)` binds a field from the element name (`EntityKind.asList`);
   encode uses that field.
-  Nested tagged types need `.instance(TypeId.of[Nested], Nested.codec)`
-- leftover attributes/elements are errors unless a field is `XmlExtras` (or `XmlCodec.Extras`)
-- `XmlNode.Element` is identity: copy the child through any `XmlAst`
-- `RawXml` / `WithRawXml` are gone (`Entity` / `EntityReference` use `extras: XmlExtras`)
+  Nested tagged types pass the child codec: `XmlCodec.derived(Nested.codec)` (`EntityListSpec.Index` does
+  `XmlCodec.derived(EntityList.codec)`)
+- leftover parent content is an error unless `@Modifier.config(XmlCodec.IgnoreUnknown, "")`
+- `Xml.Element` is identity: copy the child; mixed content is kept
+- `RawXml` / `WithRawXml` / `XmlNode` / `XmlExtras` are gone
 - booleans decode `true`/`false`/`yes`/`no`/`1`/`0`; encode `true`/`false`
-- decode is `Either[XmlError, A]`; pin `encode` with a type ascription when more than one `XmlAst` is in scope
+- decode is `Either[XmlError, A]`; encode returns `Xml.Element`
 
 This replaces zio-blocks `XmlFormat` for document types and is meant to replace OpenTorah `ElementTo`/`Parser`/`Unparser`
 later.
