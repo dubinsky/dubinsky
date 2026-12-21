@@ -200,7 +200,7 @@ Mapping:
   `XmlCodec.derived(EntityList.codec)`)
 - leftover parent content is an error unless `@Modifier.config(XmlCodec.IgnoreUnknown, "")`
 - `Xml.Element` is identity: copy the child; mixed content is kept
-- `RawXml` / `WithRawXml` / `XmlNode` / `XmlExtras` are gone
+- `RawXml` / `WithRawXml` / `XmlExtras` are gone
 - booleans decode `true`/`false`/`yes`/`no`/`1`/`0`; encode `true`/`false`
 - decode is `Either[XmlError, A]`; encode returns `Xml.Element`
 
