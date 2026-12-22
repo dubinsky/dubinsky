@@ -216,7 +216,9 @@ TEI harvest in the publisher is not migrated yet.
 
 Per document:
 
-1. Dialect `Markup` (`md` / `adoc` / `html` / `tei` / `docbook`) plus `FrontMatter` → `Xml.Element`
+1. Dialect `Markup` (`md` / `adoc` / `html` / `tei` / `docbook`) plus `FrontMatter` → `Xml.Element`.
+   HTML, Markdown, and AsciiDoc parse with `parseHtmlFragment`. Several roots, text, and comments wrap in a `div`.
+   A single `html` element stays that document root.
 2. `Content.parse` on the **raw** root (mutually exclusive; field on `PageContent` is `doc` because `Page.content` is
    already `PageContent`):
     - `store` / `collection` → `StoreContent` (no dialect `process`)
@@ -1999,6 +2001,7 @@ Un-ignore in `_site_ignore` to copy one to the site.
 Cited-only list: `Bibliography.resolve` fills an empty placeholder, or appends if there is none; it does not replace a
 native list.
 Unknown keys → `span.unresolved-citation` and a page error (not reported on chunks).
+Citeproc HTML is parsed with `parseHtmlFragment`. A parse failure records `MalformedXml` and leaves the cite or list empty (full page only).
 Resolved in-text cites become `a.citation` linking to `#bibl-{key}` on the matching `csl-entry` (first key if several).
 
 AsciiDoc: Java extensions (`cite`, `citenp`, `bibliography::[]`); no Ruby gem.
