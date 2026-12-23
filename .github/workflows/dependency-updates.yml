@@ -14,4 +14,4 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    uses: dubinsky/podval-gradle/.github/workflows/dependency-updates.yml@6046f14854ab04899fbe1d7a6218fe039aa782d7 # v0.8.0
+    uses: dubinsky/podval-gradle/.github/workflows/dependency-updates.yml@248ede356f5b0ea60153bc64d40c4074fee63587 # v0.10.0
