@@ -213,6 +213,9 @@ TEI harvest in the publisher is not migrated yet.
 `Site` coordinates.
 `Pages` scans the source tree and builds the page graph, including synthetic pages (`/posts`, `/tags`, `/errors`,
 `sitemap.xml`, `/graph.html` when `graph.enabled`, …).
+`/tags.html` ids use `IdGenerator.toId` (trim, spaces to hyphens).
+When two tags share that slug, the later tag in sorted order gets `-2`, `-3`, ….
+Heading and glossary ids stay on the slug alone.
 
 Per document:
 
@@ -1752,7 +1755,8 @@ The block is not registered under a label.
 number in source order.
 The same extension is on `extensionsCommon`, and the pretty-printer already treats a `Footnote` as one atom, so reflow
 does not wrap the note.
-Bracket matching is code-span-aware and nested.
+Bracket matching is code-span-aware and nested, including an ordinary `[` / `]` pair such as a Markdown link.
+An unmatched backtick run is literal text.
 A `^` inside an open link or image bracket is left alone, same as `[^id]`.
 FlexMark finds table pipes with the inline parser.
 A `|` inside `^[…]` is part of the note, so it does not split the cell.
