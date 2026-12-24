@@ -139,7 +139,7 @@ No new port opens on the router.
 Cloudflare Access is the edge gate.
 Only an allow-listed Google account reaches this guest.
 Sign-in is Google only, and the browser is sent straight to Google.
-The allow list is the reusable policy `allow-emails`.
+The allow list is the inline policy `allow-emails` on the Access application.
 It starts with me.
 The Access application session in code is 24 hours.
 The Zero Trust organization has its own session length.
