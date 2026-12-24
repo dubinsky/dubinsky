@@ -766,8 +766,11 @@ joined onto the real page’s directory (`/short/child` → `child` next to `/al
 That is the old collector `alias/@n` + `alias/@to` rule used in alter-rebbe TEI (`/lvia1868-3470/006`).
 Remainder under a non-directory alias is unresolved.
 Lookup does not recurse through `find` (the expanded path still starts with the alias prefix).
-`Path.fromHref` treats a last-dot suffix as an extension unless it is all digits, so ids like `255.2` stay one segment
-and `/dubnov/255.2` can prefix-resolve.
+`Path.fromHref` treats a last-dot suffix as an extension only when it is a published file type
+(`html`, `md`, `png`, `json`, and the other markup, asset, and generated suffixes).
+A digit-only suffix (`255.2`) stays one segment, so `/dubnov/255.2` can prefix-resolve.
+A suffix that is not a published type (`v1.2b`, `Scala 3.5 notes`) stays in the name, so wiki links, post aliases, and
+permalinks keep that name.
 Obsidian block ids (`^id` at the end of a paragraph, or a following line after a list/table/quote/code fence) become
 `id` plus `class="wiki-block"` on that element; `[[note#^id]]` resolves through `WikiBlocks`.
 The id is `[A-Za-z0-9-]+` only (`MarkdownWikiBlock.blockIdIn`).
