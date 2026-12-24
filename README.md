@@ -51,7 +51,8 @@ Archived:
   _[4371](https://github.com/scala-native/scala-native/pull/4371)_,
   [4372](https://github.com/scala-native/scala-native/issues/4372),
   [4421](https://github.com/scala-native/scala-native/issues/4421),
-  _[4427](https://github.com/scala-native/scala-native/pull/4427)_.
+  _[4427](https://github.com/scala-native/scala-native/pull/4427)_,
+  [5898](https://github.com/scala-native/scala-native/issues/5898).
 - [Scala XML](https://github.com/scala/scala-xml): [506](https://github.com/scala/scala-xml/issues/506),
   [508](https://github.com/scala/scala-xml/issues/508), _[549](https://github.com/scala/scala-xml/pull/549)_,
   _[558](https://github.com/scala/scala-xml/pull/558)_, _[560](https://github.com/scala/scala-xml/pull/560)_,
