@@ -992,7 +992,9 @@ The alias table stores raw segments.
 The local server matches `URI.getPath()`, which is already decoded, so a request for `%3F` or `%20` sees `?` or a space.
 The Worker decodes `url.pathname` one segment at a time before the same match.
 `%3F`, `%20`, `%25`, and UTF-8 bytes become the raw prefix.
+A decoded slash stays inside its segment as `%2F`, so it does not become a path separator.
 A segment that is not a UTF-8 percent-encoding is left for the host.
+The 301 `Location` percent-encodes the redirect target per segment, the same reserved set as published hrefs, including `%`.
 
 Cloudflare does **not** auto longest-match.
 Slash-delimited patterns avoid `lvia1799-2` vs `lvia1799-2-2`.
