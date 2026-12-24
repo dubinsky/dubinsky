@@ -471,7 +471,8 @@ Letters, digits, `-._~`, sub-delimiters, `@`, and non-ASCII characters stay raw,
 `Path.toString` and `Path.publicPath` stay the written path.
 The same encoder is used for every internal href, the Atom links, search and graph JSON hrefs, and asset URLs.
 The sitemap lists that canonical URL and omits an alias refresh page, because the alias and its target share one canonical URL.
-It also omits HTML under `/assets/`.
+It also omits HTML under `/assets/` and `/errors.html`.
+A shallow clone omits sitemap `lastmod`, because every path would otherwise share the grafted tip.
 `og:type` is `article` when the page has a date, else `website`.
 JSON-LD `@type` is `WebSite` (home), `BlogPosting` (dated/post), or `WebPage`; the article `itemtype` matches.
 Generator is this publisher (`https://github.com/dubinsky/site-publisher`), including Atom `<generator>`.
@@ -688,7 +689,8 @@ The default was always present, so a Russian site still published `html lang="en
 Removing it lets the site language be the fallback the configuration already named.
 The cascade that stores the code is in Alternates.
 
-`html lang` is the document, not the interface.
+`html lang` is the site language token, not the document.
+The document language stays on the content.
 The interface is the site language: `dir` and `data-interface-lang` on `<html>`.
 The existing `[lang]` rules set both `direction` and `text-align`, and alignment inherits.
 `direction` on `html[dir]` alone would leave `text-align: right` from `<html lang="he" dir="ltr">`.
@@ -724,7 +726,7 @@ The heading line does not.
 `div.page-body` does not carry the document language.
 The transcription's `text` does.
 A non-TEI prose root is stamped with the owning page's document language only when it has no `lang`.
-On a chunk that owner is the full page, and the chunk's `html lang` stays the site language.
+On a chunk that owner is the full page, and every page's `html lang` is the site language token.
 TEI footnote lists carry the interface language and direction when those differ.
 A note with `xml:lang` keeps `lang` and `dir` on `span.footnote`.
 Markdown, AsciiDoc, and DocBook lists are not stamped.
@@ -1261,9 +1263,10 @@ The original is the page that is neither a suffix translation nor under a langua
 A cluster is that original plus the other readings.
 A lone `001-ru.xml` or a lone `en/about.md` has no original, so it is not a cluster: no header link and no `hreflang`.
 
-`html lang` is one stored code.
+The stored document language is one code.
 The cascade is `text/@xml:lang`, then the suffix, then the directory, then front matter, then the site language, then
 `en`.
+`<html lang>` is the site language token.
 Suffix before directory is why `ru/about-en.md` is stored as `en`.
 
 The signals on this file are front matter, `text/@xml:lang`, `text/@lang`, the suffix, and the directory.
