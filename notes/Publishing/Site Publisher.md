@@ -851,7 +851,7 @@ Default look is the box (left accent border).
 Settings **Seamless transclusions** (`data-setting="transclusion-clean"`, same `localStorage` / `<html>` class as
 glossary-expand) hides header and border.
 Print follows the class; Playwright PDFs have empty `localStorage` → boxed.
-`p > aside` is invalid: child-first walk, replace or split the paragraph.
+`p > aside` is invalid: child-first walk, replace or split the paragraph. A split keeps the paragraph `id` on the first piece only.
 
 **Backlinks:** do not harvest transclude stubs (`BackLink.apply` returns `None`).
 Reverse discovery is **Embedded in** from resolved `TransclusionEdge`s on the unwrapped owning `FullMarkupPage` (skip
