@@ -161,10 +161,10 @@ more one has to pay $50/year or refer someone and get 2500 more items.
 There is no Android application yet.
 
 There are many more alternatives, for example: Wunderlist (not more advanced than Google Tasks, but not from Google);
-Remember The Milk (too complex; sync allowed only once per day - unless you buy a "pro" account for <span>$25</span>/year);
-conqu (synchronization costs <span>$53</span>/year); Doit.im (one sync a day - or <span>$20</span>/year); Any.do (not a
+Remember The Milk (too complex; sync allowed only once per day - unless you buy a "pro" account for $25/year);
+conqu (synchronization costs $53/year); Doit.im (one sync a day - or $20/year); Any.do (not a
 full GTD application); Toodledo (not a full GTD application?); Todoist (not a full GTD application?; calendar
-integration only in paid version, <span>$29</span>/year); producteev (not a full GTD application?); zendone; Asana.
+integration only in paid version, $29/year); producteev (not a full GTD application?); zendone; Asana.
 
 IQTell is a full GTD application and has email, calendar and Evernote integrations.
 I used it while it was free, but it is too complex and difficult to use.

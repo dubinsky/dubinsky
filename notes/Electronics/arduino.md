@@ -116,9 +116,9 @@ Of course, it would be nice to be able to program an embedded board in Java.
 Indeed, single-board computers that run Linux and Java are available - for instance,
 [this one](http://www.phidgets.com/products.php?category=0&amp;product_id=1070) from Phidgets is very nice.
 It costs $265.
-Also, there is [BeagleBoard](http://beagleboard.org/) for <span>$150</span>.
+Also, there is [BeagleBoard](http://beagleboard.org/) for $150.
 Arduino board, on the other hand, has to be programmed in single-threaded simplified C++.
-But it costs <span>$30</span>.
+But it costs $30.
 
 And if embedding an $30 board in a project is not feasible, there are cheaper Arduino boards specifically designed to be
 embedded.

@@ -12,11 +12,11 @@ I ordered additional accessories that are not a part of the bundle: ankle straps
 - Tonal: $4,295
 - Accessories Bundle: $495 (free with code)
 - Delivery and Installation: $295
-- Extended Warranty: 4 years <span>$424</span>; 5 years <span>$449</span> - I paid for 5 years
+- Extended Warranty: 4 years $424; 5 years $449 - I paid for 5 years
 - [Ankle Straps](https://tonal.com/collections/accessories/products/tonal-ankle-straps?variant=51036311388442) $40
 - [Pilates Loops](https://tonal.com/collections/accessories/products/pilates-loops?variant=51163687321882) $100
 
-The total: <span>$5,179</span> plus <span>$277.19</span> in taxes.
+The total: $5,179 plus $277.19 in taxes.
 
 Subscription that is needed for the normal functioning of the machine is $59.95/month.
 

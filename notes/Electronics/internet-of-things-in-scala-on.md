@@ -170,8 +170,8 @@ Ethernet shield for Arduino costs $[45](https://www.sparkfun.com/products/9026).
 WiFi shield costs $[85](https://www.sparkfun.com/products/11287)!
 A ZigBee radio is $[23](https://www.sparkfun.com/products/8665) (without adaptor board), and requires a gateway for the
 Internet connection.
-Compare to Raspberry Pi Model B with built-in Ethernet port for <span>$35</span> or Raspberry Pi Model A (<span>$25</span>)
-with WiFi dongle (<span>$12</span>)...
+Compare to Raspberry Pi Model B with built-in Ethernet port for $35 or Raspberry Pi Model A ($25)
+with WiFi dongle ($12)...
 
 Maybe things are a bit better with Arduino Due ($[50](https://www.adafruit.com/products/1076)), since it has a USB port,
 but I am not sure.

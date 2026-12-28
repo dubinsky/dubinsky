@@ -42,7 +42,7 @@ $$ \frac {A \land B} A \land_E $$
 
 #### Prawitz ####
 
-Assumption (premis $A$ of a hypothetical derivation of $C$): $ C (A) $
+Assumption (premis $A$ of a hypothetical derivation of $C$): $C (A)$
 
 $$ \frac {A \quad B}{(A \land B)} \land_I \qquad \qquad \frac {A \land B} A {\land_E}_1 \qquad \frac {A \land B} B
 {\land_E}_2 $$

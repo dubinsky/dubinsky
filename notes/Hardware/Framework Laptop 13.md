@@ -11,10 +11,10 @@ SD, SD, Storage 250G
 Total: $1,474
 
 RAM:
-- 2x48G DDR5-5600 SO-DIMM: <span>$480</span> @Framework, <span>$260</span> elsewhere (e.g. **CT2K48G56C46S5**).
+- 2x48G DDR5-5600 SO-DIMM: $480 @Framework, $260 elsewhere (e.g. **CT2K48G56C46S5**).
 
 SSD:
-- WD_BLACK SN850X 4TB <span>$350</span> @Framework, <span>$265</span> elsewhere
+- WD_BLACK SN850X 4TB $350 @Framework, $265 elsewhere
 - Samsung 990 Pro 4TB  $280
 - Latest Samsung **9100** Pro 4TB to swap for the 990 Pro in my desktop: $400
 

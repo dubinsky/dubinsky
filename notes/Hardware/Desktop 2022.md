@@ -13,9 +13,9 @@ Requirements
   - how to cool, how many case fans, where, do I want mesh case and/or mid-tower for cooling?
   - does the PSU I choose require mid-tower or is mini-ITX ok?
   - what are those x-1-1 power thingies and what do I need?
-- CPU: **i9-12900K**    <span>$589</span> BH / <span>$520</span> NE; now <span>$617</span>
+- CPU: **i9-12900K**    $589 BH / $520 NE; now $617
   - I know that i7-12700K is almost half price, but...
-    <span>$383</span> BH / <span>$375</span> NE; now <span>$375</span>
+    $383 BH / $375 NE; now $375
 - Thermal paste: **Thermal Grizzly Kryonaut**
   - [review](https://www.tomshardware.com/best-picks/best-thermal-paste)
   - how to apply?

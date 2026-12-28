@@ -115,7 +115,7 @@ A free account is worth creating even when the best features are paid, because s
 - [JewishGen](https://www.jewishgen.org/HowToFAQ/howto.html) — Free registration.
   Unified Search and the basic country-database searches stay free.
   [Value-Added Services](https://www.jewishgen.org/JewishGen-erosity/valueadded.html) (Boolean / multi-criteria search,
-  JGFFAlert) currently come with a <span>$180+</span> annual General Fund gift; existing VAS donors can renew at <span>$100</span>
+  JGFFAlert) currently come with a $180+ annual General Fund gift; existing VAS donors can renew at $100
   until 2026-12-31.
 - [JRI-Poland](https://jri-poland.org/search/) — Indexed Polish Jewish vital records; searchable after creating a
   researcher account, without a paid membership.

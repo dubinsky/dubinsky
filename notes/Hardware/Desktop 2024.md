@@ -41,8 +41,8 @@ Got egowz for $53 at Amazon.
 Instructions: https://www.zwzdiy.cc/M/Product/24LHST/, more specifically:
 https://www.zwzdiy.cc/M/Product/3875925916.html.
 
-*SSD*: **Samsung 990 Pro** 4TB <span>$320</span> - preferably without the heatsink, so I can use the one on the
-motherboard (although model with heatsink is cheaper at <span>$300</span>). - got for <span>$322</span> at Amazon
+*SSD*: **Samsung 990 Pro** 4TB $320 - preferably without the heatsink, so I can use the one on the
+motherboard (although model with heatsink is cheaper at $300). - got for $322 at Amazon
 
 *RAM*: CUDIMMS 2x64 are not yet available; I can give up on CUDIMMS or buy something for the new build that I will stick
 into the previous desktop when CUDIMMS become available...
@@ -50,9 +50,9 @@ into the previous desktop when CUDIMMS become available...
 RAM in the 2022 desktop with the MSI PRO Z690-A WiFi motherboard: max 128/192, 5600 JDEC 6400+ OC; currently, 4x16
 Corsair CMK32GX5M2B5600C36 DDR5 5600 MT/s 1.1 V `$ sudo dmidecode -t memory` 2x48GB:
 - CORSAIR Dominator Titanium  6800 (54400) MP96GX5M2B6800C40 (Z890 also) $360 Amazon
-- CORSAIR Vengeance RGB 7200 (PC5 57600) CMH96GX5M2B7200C40 <span>$380</span> (Z890 also) OOS NewEgg; <span>$419</span>
+- CORSAIR Vengeance RGB 7200 (PC5 57600) CMH96GX5M2B7200C40 $380 (Z890 also) OOS NewEgg; $419
   Amazon
-- CORSAIR Vengeance 7000 (56000) CMK96GX5M2B7000C40 <span>$350</span> OOS NewEgg; <span>$385</span> Amazon - **got from
+- CORSAIR Vengeance 7000 (56000) CMK96GX5M2B7000C40 $350 OOS NewEgg; $385 Amazon - **got from
   Amazon!**
 
 around $1,855 without PSU

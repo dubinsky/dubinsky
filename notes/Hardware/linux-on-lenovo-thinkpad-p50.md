@@ -18,9 +18,9 @@ I am writing this mainly for the entertainment value.
 
 Since Lenovo RAM and storage upgrade prices are outrageous (2-4 times the market price!), it makes sense to buy their
 base RAM and storage options and upgrade with aftermarket parts.
-On the other hand, their base storage option is a <span>$140</span> hard drive, which is at this point completely
+On the other hand, their base storage option is a $140 hard drive, which is at this point completely
 useless.
-And the next one is a <span>$400</span> 256G SSD, which is around 5 times overpriced...
+And the next one is a $400 256G SSD, which is around 5 times overpriced...
 For me, the decision was made by the fact that Lenovo promised to ship in 10-12 business days, but NewEgg had
 pre-configured  model with the CPU I wanted ready to ship.
 Since NewEgg - unlike Lenovo - doesn't take taxes, their price was comparable with the Lenovo's even with the "friends

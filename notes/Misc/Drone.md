@@ -7,9 +7,9 @@ Non-professional drone market is completely dominated by DJI; only professional 
 So, *which* DJI?
 
 For serious users:
-- Mini 5 Pro <span>$770</span> at DJI; <span>$760</span> with controller at Amazon; too advanced; with "plus" battery -
+- Mini 5 Pro $770 at DJI; $760 with controller at Amazon; too advanced; with "plus" battery -
   too heavy
-- *Mini 4 Pro* <span>$650</span> out of stock at DJI; <span>$294</span> bundle at Amazon
+- *Mini 4 Pro* $650 out of stock at DJI; $294 bundle at Amazon
 - Mini 3 Pro $500  too dated
 
 Dedicated FPV:
