@@ -86,3 +86,9 @@ See [[Domains]] and [[Tailscale]].
 
 Fixed addresses for UniFi's own devices are still a TODO: the gear has addresses, and I have not written down a
 procedure I trust for pinning the devices themselves.
+
+Client reservations are a different matter.
+On 2026-12-29 the refrigerator got a fixed-IP reservation so LocalThings can keep finding it.
+Grok Bot made that change through the controller's local Network API; see [[Grok Bot Access]].
+The address is not written in these notes.
+See [[Home Assistant]].

@@ -3,7 +3,8 @@ tags: [sysadmin]
 ---
 
 How Grok Bot reaches the homelab.
-Checked 2026-11-18, read-only.
+SSH path checked 2026-11-18, read-only.
+UniFi Network API access added 2026-12-29.
 The bot's own `ssh` config is not on this desktop, so the alias lines below are the intended client config, and the
 allow-list is what the jump host actually enforces.
 No key material is written here.
@@ -48,13 +49,29 @@ the LAN.
 The desktop does not accept it.
 They then SSH as they do on the LAN, with the [[YubiKey]].
 Grok Bot does not get that route.
-Its key cannot open the rest of the LAN, and it cannot open anything except port 22 on those four hosts.
+Its key cannot open the rest of the LAN, and SSH cannot open anything except port 22 on those four hosts.
+UniFi Network changes use the local Network API, below.
+
+## UniFi Network API
+
+Grok Bot changes UniFi Network settings, such as DHCP reservations, through the controller's local Network API.
+The call is from Grok Bot's own computer, via the [[ProxMox]] host, over the Grok Bot jump host.
+
+The credential is a local API key, created in the UniFi UI under Integrations.
+It lives in Grok Bot's vault as an environment secret.
+The key is not written in these notes, and it does not go in a repository.
+Requests send it as the `X-API-KEY` header.
+
+On 2026-12-29 the refrigerator got a fixed-IP reservation this way.
+The address is not written in these notes.
+See [[UniFi]] and [[Home Assistant]].
 
 ## Revoke
 
 Delete `/home/grokbot/.ssh/authorized_keys` on the Tailscale container.
-That removes the only key.
+That removes the only SSH key.
 The user account can stay.
+The UniFi API key is a separate credential: revoke it in the UniFi UI under Integrations.
 
 ## Assistants
 
