@@ -157,6 +157,7 @@ I also added [HACS - Home Assistant Community Store](https://www.hacs.xyz/).
 
 Integrations I use:
 - ESPHome
+- LocalThings (Samsung refrigerator — see below)
 - MQTT
 - Opower (Eversource electric — see below)
 - Viessmann ViCare
@@ -223,6 +224,46 @@ Today/yesterday on that dashboard will often be empty; look back two days.
 Gas is **National Grid**, a different login.
 There is no Opower gas statistic yet.
 Do not point Energy at the ViCare `*_gas_consumption_today` sensors — those reset every day.
+
+## Samsung refrigerator
+
+Until December 2026 the fridge came into Home Assistant through the official SmartThings integration, which talks to
+Samsung's cloud.
+From 2026-12-15 SmartThings requires a paid API plan (Developer Plan, $4.99/month) for third-party platforms like Home
+Assistant.
+The old integration stopped working, and the fridge's Sabbath-mode switch went unavailable.
+That switch is what the Shabbos/Yom Tov automations and scenes use.
+
+On 2026-12-29 I decided not to pay.
+I switched to [LocalThings](https://github.com/mbillow/localthings), a community integration installed from Home
+Assistant's built-in Marketplace.
+It talks to Samsung appliances locally over OCF (CoAP/DTLS), with no Samsung cloud and no Samsung account.
+
+The appliance's SmartThings device Type has to be `OCF`.
+That is shown on [my.smartthings.com/advanced](https://my.smartthings.com/advanced).
+`MQTT` would mean cloud-only.
+The fridge stays registered in the SmartThings app: removing it there resets its network settings.
+
+Setup is the appliance's IP.
+That works with a fixed DHCP reservation in [[UniFi]].
+The address is not written in these notes.
+Grok Bot made that reservation on 2026-12-29; see [[Grok Bot Access]].
+
+LocalThings exposes doors, temperatures and setpoints, Sabbath mode, rapid cooling and freezing, ice maker, water
+filter, power and energy, defrost, and diagnostics.
+
+I considered:
+- paying for the SmartThings Developer Plan
+- Home Assistant's Family Hub integration (camera only, and only Family Hub models)
+- Matter (Samsung fridges are not Matter-certified)
+- door and temperature sensors (monitoring only; they cannot set Sabbath mode)
+
+Migration, as of 2026-12-29:
+LocalThings is added alongside SmartThings.
+After testing, the new Sabbath switch takes over the old entity ID, so automations and scenes do not change.
+The SmartThings integration comes out of Home Assistant after one Shabbat works.
+The fridge stays in the SmartThings app.
+Installing anything from the Marketplace first needs accepting its one-time community-content warning.
 
 ## Garage Door Opener
 When I replaced my garage door openers in 2015, I wanted to be able to open the doors with my phone - just for fun!
@@ -427,9 +468,11 @@ entity, so do not combine the bathroom fans into one automation.
   A follower automation sends the switch command when Shabbos, Night, or Day is actually activated, and when issur
   melacha turns on or off.
   Do not use the older master-bedroom-only Shabbos scene.
-- **Fridge Sabbath mode** is a Samsung / SmartThings switch.
+- **Fridge Sabbath mode** was a Samsung / SmartThings switch.
+  From 2026-12-29 it is moving to LocalThings; see Samsung refrigerator above.
   An explicit on or off does reach the appliance (the door light follows).
   Night and Day both list that switch off.
+  After testing, the LocalThings switch takes over the old entity ID, so these automations and scenes stay as they are.
 - Doorbell notification goes to the phones on the Reolink button, or on a person whose feet are in the stoop zone.
   Anyone merely in frame is not a notify.
   On the button, create a short Frigate visitor event.
