@@ -21,7 +21,7 @@ ZIO Blocks JSON support that I actually use works flawlessly.
 
 For reasons unknown, ZIO Blocks YAML hard-codes kebab case for the fields, making it impossible to work with - for instance - standard YAML front-matter fields tlike `modified_time`.
 
-Filed an issue https://github.com/zio/zio-blocks/issues/1327; with no reaction so far, I am reluctant to work on a pull request making this configurable...
+Filed an issue https://github.com/zio/zio-blocks/issues/1327; with no reaction so far, I am reluctant to work on a pull request making this configurable... - wow! it was fixed on 28/12/2026!
 
 When a type is an enumeration, i.e. it is a sealed hierarchy with all leaves being objects (or an `enum`), JSON Codec Deriver handles it correctly: objects are coded by their class names (`Regular`); YAML Codec Deriver does not: objects are coded as nullary records:
 
