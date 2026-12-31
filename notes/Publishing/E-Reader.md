@@ -4,7 +4,9 @@
 
 E-Books
 - not the closed Kindle
-- not Onyx Books: no metadata search in the native reader app
+- Onyx BOOX: author and title search work in Library Scan Mode.
+  Directory Mode only shows the Latin filenames Calibre writes.
+  See [[Onyx Boox]].
 - Kobo
 
 Size:
