@@ -13,10 +13,44 @@ A reader that has never been plugged in does not inherit that.
 Until its entry exists, Calibre sends files as `{title} - {authors}`, with no author folder.
 
 The old USB BOOX driver configuration was removed.
-Current readers connect as MTP.
+Palma 3, Go 10.3, Go7, and Tab X connect as MTP.
 That driver ships inside Calibre and was not a separate plugin.
 
+## Picco
+
+The Picco is a USB drive, not an MTP device.
+Plug it in and choose file transfer.
+The card mounts as `BOOX TILE`.
+Books go in the `books` folder on that card.
+On this machine that path is `/run/media/dub/BOOX TILE/books`.
+
+Calibre does not detect the Picco.
+Use Connect/share, then Connect to folder, and choose that `books` folder.
+
+On the device button, choose Configure this device.
+Save template: `{author_sort}/{title}`
+
+That is one folder per author sort (`Last, First`), with the book file inside it.
+Cyrillic names stay as they are in Calibre.
+The MTP driver transliterates them.
+This copy does not.
+
+Select the books and send them as EPUB: Send to device, then Send specific format to device, then EPUB.
+A book that is only FB2, or another format, is converted on the way.
+Preferred output format is already EPUB.
+
+On the Picco, open the author folder on the card.
+The bookshelf stays one list.
+
+Eject the folder device in Calibre, eject `BOOX TILE`, then unplug.
+
+The booxtiles.com USB transfer rewrites the file as OPUB.
+Sending from Calibre leaves the EPUB as it is.
+
 ## Finding a book by Russian author or title
+
+This is how the Android readers find a Russian book.
+The Picco keeps the Cyrillic folder name.
 
 Send-to-device writes the real title and author into the EPUB.
 The file and folder names are transliterated to Latin.
