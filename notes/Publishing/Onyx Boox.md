@@ -7,13 +7,14 @@ tags:
 - make sure `Books` folder exists on the device: Calibre will put the books there but won't create it;
 - save template: `{author_sort}/{title}`
 
-The template is stored on the connected MTP device, not on the old USB BOOX driver.
-A new reader does not inherit it.
-Until it is set, Calibre sends files as `{title} - {authors}`, with no author folder.
-Set it with the reader plugged in: device menu, Configure this device, Save template.
+Each MTP device stores its own copy of the template and the destination folder.
+Palma 3, Go 10.3, Go7, and Tab X are set to `{author_sort}/{title}` into `Books`.
+A reader that has never been plugged in does not inherit that.
+Until its entry exists, Calibre sends files as `{title} - {authors}`, with no author folder.
 
-The Go 10.3 uses `{author_sort}/{title}`.
-The Go7 uses `{author_sort}/{title} - {authors}`.
+The old USB BOOX driver configuration was removed.
+Current readers connect as MTP.
+That driver ships inside Calibre and was not a separate plugin.
 
 ## Finding a book by Russian author or title
 
