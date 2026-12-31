@@ -314,6 +314,27 @@ Tools:
 - Protractor
 - Ruler
 
+## EDC Hip Pack Choice (Dec 2026)
+
+**Goal:** Light, mostly-home EDC. Small flashlight, medium Swiss Army knife, YubiKey + flash drive on clip, phone (optionally in the pack), possible future Boox Palma. Prefer nylon, low-profile / non-tactical look. No belt currently; phone clipped to jeans.
+
+**Process:**
+- Rejected military/tactical styles (Maxpedition etc.) as too rough.
+- Narrowed to clean nylon hip packs.
+- Compared Cotopaxi Allpa X 1.5L vs Bellroy Venture Hip Pack 1.5L.
+- Adding the phone did not change the ranking (both fit it; Bellroy has a dedicated soft-lined sleeve).
+
+**Decision: Bellroy Venture Hip Pack 1.5L**
+- Cleaner, more refined urban look.
+- Recycled nylon, magnetic buckle, soft-lined phone sleeve, key clip, good organization.
+- ~$79. Available from Bellroy.com or Amazon (sold by Bellroy).
+- Amazon rating ~4.4 mainly due to capacity feeling tighter than 1.5 L and price-for-size expectations, not quality issues.
+
+**Notes:**
+- Cotopaxi is solid and slightly cheaper (~$65), but more outdoor-oriented.
+- No loyalty discount from recent Cotopaxi purchase.
+- Phone fits both; Bellroy is better optimized for it.
+
 ## Sources
 
 Juice S2 measured size and weight:
