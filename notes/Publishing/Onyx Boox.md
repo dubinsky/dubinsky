@@ -8,7 +8,7 @@ tags:
 - save template: `{author_sort}/{title}`
 
 Each MTP device stores its own copy of the template and the destination folder.
-Palma 3, Go 10.3, and Go7 are set to `{author_sort}/{title}` into `Books`.
+Palma 3, Go 10.3, Go7, and Tab X are set to `{author_sort}/{title}` into `Books`.
 A reader that has never been plugged in does not inherit that.
 Until its entry exists, Calibre sends files as `{title} - {authors}`, with no author folder.
 
