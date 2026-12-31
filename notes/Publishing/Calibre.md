@@ -28,4 +28,3 @@ To load Nina's reader, connect it, switch to the Nina virtual library, and send 
 Calibre remembers which of those books are already on that device.
 Reading progress stays on the device that has the file.
 
-See [[Kobo]] for the Kobo author-name plugboard, and [[Onyx Boox]] for how a BOOX finds a book by its Russian author.

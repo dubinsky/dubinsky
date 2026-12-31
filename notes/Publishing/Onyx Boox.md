@@ -8,13 +8,6 @@ tags:
 - save template: `{author_sort}/{title}`
 
 Each MTP device stores its own copy of the template and the destination folder.
-Palma 3, Go 10.3, Go7, and Tab X are set to `{author_sort}/{title}` into `Books`.
-A reader that has never been plugged in does not inherit that.
-Until its entry exists, Calibre sends files as `{title} - {authors}`, with no author folder.
-
-The old USB BOOX driver configuration was removed.
-Palma 3, Go 10.3, Go7, and Tab X connect as MTP.
-That driver ships inside Calibre and was not a separate plugin.
 
 ## Picco
 
@@ -75,5 +68,6 @@ This is separate from the Kobo firmware, which has no Russian keyboard.
 See [[Kobo]].
 
 Who reads which book is in [[Calibre]].
+
 ## Hacking
   - [Hacking](https://blog.tho.ms/hacks/2021/03/27/hacking-onyx-boox-note-air.html)
