@@ -32,6 +32,8 @@ Get rid of CETEIcean:
 - [x] save/restore window position;
 - [x] remove CETEicean;
 
+Restricting CSS by namespace did not work. The pages were served as HTML (`text/html`), and the HTML parser assigns namespaces itself: XHTML for ordinary elements, SVG inside `<svg>`, MathML inside `<math>`. `xmlns` / `xmlns:tei` attributes in HTML syntax declare nothing, so embedded TEI elements landed in the XHTML namespace (a prefixed `tei:p` becomes an HTML element literally named `tei:p`), and CSS `@namespace` selectors, which match the namespaces in the DOM, could not tell TEI from HTML. Namespace-restricted CSS works only with XML syntax (XHTML served as `application/xhtml+xml`) or with TEI elements created via `document.createElementNS`.
+
 Blog (include parts of the `xml` README):
 - TEI Boilerplate;
 - CETEIcean;
